@@ -115,11 +115,21 @@ Backend runs on: http://localhost:5000
 - `JWT_EXPIRE` - Token expiration (e.g., 7d)
 - `CLIENT_URL` - Client URL for CORS
 - `COOKIE_SECRET` - Cookie encryption secret
+- `RAZORPAY_KEY_ID` - Razorpay test/live public key ID
+- `RAZORPAY_KEY_SECRET` - Razorpay secret key (server-only)
+- `RAZORPAY_WEBHOOK_SECRET` - Razorpay webhook secret (server-only)
+- `MEMBERSHIP_EXPIRY_CRON` - Optional expiry cron expression (default: hourly)
 
 ## API Endpoints
 
 ### Health Check
 - `GET /api/v1/health` - Server health status
+
+### Razorpay Payments
+
+See [docs/RAZORPAY_INTEGRATION.md](docs/RAZORPAY_INTEGRATION.md) for the
+test-mode setup, API contract, webhook configuration, and frontend checkout
+integration contract.
 
 ## Development
 

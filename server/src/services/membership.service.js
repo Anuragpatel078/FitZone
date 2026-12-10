@@ -191,9 +191,11 @@ async function preparePurchase({ userId, planId, idempotencyKey = null }) {
 async function activateMembershipFromVerifiedPayment({
   paymentId,
   razorpayPaymentId = null,
+  paidAt = null,
   activationDate = new Date(),
+  session: externalSession = null,
 }) {
-  return runWithTransaction(async (session) => {
+  const execute = async (session) => {
     const opts = session ? { session } : {};
     const payment = await Payment.findById(paymentId, null, opts);
     if (!payment) {
@@ -203,6 +205,13 @@ async function activateMembershipFromVerifiedPayment({
     if (payment.status === 'success' && payment.membership) {
       const existingMembership = await Membership.findById(payment.membership, null, opts);
       return { alreadyActivated: true, membership: existingMembership, payment };
+    }
+
+    if (payment.status === 'failed' || payment.status === 'refunded') {
+      throw createHttpError(
+        `Cannot activate membership for a ${payment.status} payment`,
+        409
+      );
     }
 
     const plan = await Plan.findById(payment.plan, null, opts);
@@ -238,11 +247,17 @@ async function activateMembershipFromVerifiedPayment({
     await membership.save(opts);
 
     payment.status = 'success';
+    payment.paidAt = paidAt || payment.paidAt || activationDate;
     if (razorpayPaymentId) payment.razorpayPaymentId = razorpayPaymentId;
     await payment.save(opts);
 
     return { alreadyActivated: false, membership, payment };
-  });
+  };
+
+  if (externalSession) {
+    return execute(externalSession);
+  }
+  return runWithTransaction(execute);
 }
 
 async function listMembershipsAdmin({ page = 1, limit = 10, status, search } = {}) {

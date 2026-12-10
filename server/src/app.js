@@ -4,6 +4,7 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const cookieParser = require('cookie-parser');
 const apiRoutes = require('./routes/index');
+const paymentWebhookRoutes = require('./routes/paymentWebhook.routes');
 const errorHandler = require('./middleware/errorHandler');
 const notFound = require('./middleware/notFound');
 
@@ -27,6 +28,14 @@ if (process.env.NODE_ENV === 'development') {
 } else if (process.env.NODE_ENV !== 'test') {
   app.use(morgan('combined'));
 }
+
+// Razorpay verifies the exact bytes received, so this route must be parsed
+// before the JSON middleware used by the rest of the API.
+app.use(
+  '/api/v1/payments/webhook',
+  express.raw({ type: '*/*', limit: '1mb' }),
+  paymentWebhookRoutes
+);
 
 // Parsing Middleware
 app.use(express.json({ limit: '10mb' }));

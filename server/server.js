@@ -4,6 +4,10 @@ dotenv.config({ path: './.env' });
 const mongoose = require('mongoose');
 const connectDB = require('./src/config/db');
 const app = require('./src/app');
+const {
+  startMembershipExpiryScheduler,
+  stopMembershipExpiryScheduler,
+} = require('./src/services/membershipExpiry.scheduler');
 
 const PORT = process.env.PORT || 5000;
 
@@ -16,9 +20,14 @@ const startServer = async () => {
       console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
     });
 
+    if (process.env.NODE_ENV !== 'test') {
+      startMembershipExpiryScheduler();
+    }
+
     const gracefulShutdown = async (signal) => {
       console.log(`\nReceived ${signal}. Shutting down gracefully...`);
 
+      stopMembershipExpiryScheduler();
       server.close(async () => {
         console.log('HTTP server closed');
         await mongoose.connection.close(false);
