@@ -1,0 +1,387 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FITZONE — Trainers</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-bg': '#0B0B0D',
+        'secondary-bg': '#151518',
+        'card-bg': '#1C1C20',
+        'primary-accent': '#B4FF39',
+        'on-primary-accent': '#000000',
+        'secondary-accent': '#C8FF6B',
+        'on-secondary-accent': '#000000',
+        'primary-text': '#FFFFFF',
+        'secondary-text': '#A1A1AA',
+        'border-subtle': '#303036',
+        'surface': '#0B0B0D',
+        'on-surface': '#FFFFFF',
+        'surface-container-low': '#151518',
+        'surface-container': '#1C1C20',
+        'surface-container-high': '#25252B',
+        'on-surface-variant': '#A1A1AA',
+        'outline': '#303036',
+        'outline-variant': '#47464A',
+        'primary': '#B4FF39',
+        'on-primary': '#000000',
+        'primary-container': '#1F2E00',
+        'on-primary-container': '#E2FFAD',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'error': '#FF5449',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mona Sans"', 'sans-serif'],
+        'headline': ['"Mona Sans"', 'sans-serif'],
+        'title': ['"Mona Sans"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Mona Sans"', 'sans-serif'],
+        'mono': ['"Reddit Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '800' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.8px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400..800&amp;family=Commissioner:wght@400..700&amp;family=Reddit+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-primary-bg text-primary-text font-body antialiased selection:bg-primary-accent selection:text-on-primary-accent">
+  <div class="min-h-[1024px] flex flex-col bg-primary-bg text-primary-text" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- GLOBAL NAVBAR -->
+    <header class="sticky top-0 z-50 bg-primary-bg border-b border-border-subtle">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg h-20 flex items-center justify-between gap-gutter-md">
+        <a href="../home/Home.html" class="flex items-center gap-gutter-sm shrink-0">
+          <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="36" height="36" rx="6" fill="#1C1C20" stroke="#303036"></rect>
+            <path d="M9 11H27V15H14V17.5H23V21.5H14V26H9V11Z" fill="#FFFFFF"></path>
+            <path d="M23 11L27 11L21 26H17L23 11Z" fill="#B4FF39"></path>
+          </svg>
+          <span class="font-display text-title-lg tracking-wider uppercase text-primary-text" data-design-text-token="title-lg">FITZONE</span>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-gutter-lg">
+          <a href="../home/Home.html" class="font-label text-label-md uppercase text-secondary-text hover:text-primary-text transition-colors duration-state-change" data-design-text-token="label-md">Home</a>
+          <a href="../about/About.html" class="font-label text-label-md uppercase text-secondary-text hover:text-primary-text transition-colors duration-state-change" data-design-text-token="label-md">About</a>
+          <a href="../facilities/Facilities.html" class="font-label text-label-md uppercase text-secondary-text hover:text-primary-text transition-colors duration-state-change" data-design-text-token="label-md">Facilities</a>
+          <a href="../trainers/Trainers.html" class="font-label text-label-md uppercase text-primary-text hover:text-primary-accent transition-colors duration-state-change" data-design-text-token="label-md">Trainers</a>
+          <a href="../membership/Membership.html" class="font-label text-label-md uppercase text-secondary-text hover:text-primary-text transition-colors duration-state-change" data-design-text-token="label-md">Membership</a>
+          <a href="../contact/Contact.html" class="font-label text-label-md uppercase text-secondary-text hover:text-primary-text transition-colors duration-state-change" data-design-text-token="label-md">Contact</a>
+        </nav>
+
+        <div class="hidden lg:flex items-center gap-gutter-sm shrink-0">
+          <a href="#login" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded text-primary-text hover:bg-card-bg transition-colors duration-state-change uppercase font-label text-label-lg">
+            <span data-design-text-token="label-lg">Login</span>
+          </a>
+          <a href="../membership/Membership.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-primary-accent text-on-primary-accent hover:bg-secondary-accent transition-colors duration-state-change uppercase font-label text-label-lg">
+            <span data-design-text-token="label-lg">Join Now</span>
+          </a>
+        </div>
+
+        <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-card-bg text-primary-text border border-border-subtle hover:bg-surface-container-high cursor-pointer">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+        </button>
+      </div>
+
+      <div id="mobile-nav-drawer" class="hidden lg:hidden bg-secondary-bg border-t border-border-subtle px-gutter-md py-gutter-lg">
+        <nav aria-label="Mobile Navigation" class="flex flex-col gap-gutter-md">
+          <a href="../home/Home.html" class="font-label text-label-lg uppercase text-secondary-text hover:text-primary-text py-gutter-xs">Home</a>
+          <a href="../about/About.html" class="font-label text-label-lg uppercase text-secondary-text hover:text-primary-text py-gutter-xs">About</a>
+          <a href="../facilities/Facilities.html" class="font-label text-label-lg uppercase text-secondary-text hover:text-primary-text py-gutter-xs">Facilities</a>
+          <a href="../trainers/Trainers.html" class="font-label text-label-lg uppercase text-primary-text py-gutter-xs">Trainers</a>
+          <a href="../membership/Membership.html" class="font-label text-label-lg uppercase text-secondary-text hover:text-primary-text py-gutter-xs">Membership</a>
+          <a href="../contact/Contact.html" class="font-label text-label-lg uppercase text-secondary-text hover:text-primary-text py-gutter-xs">Contact</a>
+          <div class="pt-gutter-md border-t border-border-subtle grid grid-cols-2 gap-gutter-sm">
+            <a href="#login" class="inline-flex items-center justify-center py-gutter-sm px-gutter-md rounded bg-card-bg border border-border-subtle text-primary-text font-label text-label-lg uppercase">Login</a>
+            <a href="../membership/Membership.html" class="inline-flex items-center justify-center py-gutter-sm px-gutter-md rounded bg-primary-accent text-on-primary-accent font-label text-label-lg uppercase">Join Now</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <section class="bg-secondary-bg border-b border-border-subtle py-section-sm">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-sm">
+          <span class="font-label text-label-md uppercase text-primary-accent" data-design-text-token="label-md">Coaching Directory</span>
+          <h1 class="font-display text-display-lg-mobile md:text-display-lg uppercase text-primary-text text-balance" data-design-text-token="display-lg">
+            CERTIFIED TRAINERS
+          </h1>
+          <p class="font-body text-body-lg text-secondary-text max-w-2xl text-pretty" data-design-text-token="body-lg">
+            Work directly with strength, hypertrophy, conditioning, and mobility specialists dedicated to measurable progress.
+          </p>
+        </div>
+      </section>
+
+      <section class="bg-primary-bg py-section-sm md:py-section-lg border-b border-border-subtle">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+          <!-- Trainer 1 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-card-bg border border-border-subtle rounded-lg overflow-hidden flex flex-col justify-between h-full">
+            <div>
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAstoU31wa5aX1HLcuu2YsY9CawdTJJB0O9md40IS-d6DU5VdZErb-ubxR3CJDVe8mqX4aQQTaU03fza53S8zMzcpxf5Nj12TEtNsS0Utzu20oMRVCa8v5O4_qu_pxf8tQfykjv9ScYLPxJDSZaqCszdQDlRmWtrut2kj8CDVMYoVH-ucxF8KEdFqh6nfY2suQ0PNR-NxYM2lp2QtPIb8s7BBjwu5YLcE80hPglUSiSc3-jTiQKbafMdA" alt="Marcus Vance" class="w-full h-72 object-cover object-top">
+              <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <h2 class="font-headline text-title-lg uppercase text-primary-text" data-design-text-token="title-lg">Marcus Vance</h2>
+                  <span class="font-mono text-mono-md text-primary-accent tabular-nums" data-design-text-token="mono-md">11 YRS</span>
+                </div>
+                <p class="font-label text-label-md uppercase text-primary-text" data-design-text-token="label-md">Head Strength Coach</p>
+                <p class="font-body text-body-sm text-secondary-text" data-design-text-token="body-sm">Powerlifting &amp; Barbell</p>
+                <p class="font-body text-body-sm text-secondary-text pt-gutter-xs text-pretty" data-design-text-token="body-sm">
+                  Former national powerlifter coaching squat, bench, and deadlift mechanics for lifters of every level.
+                </p>
+              </div>
+            </div>
+            <footer class="px-gutter-lg pb-gutter-lg">
+              <button type="button" onclick="openTrainerModal(&#39;Marcus Vance&#39;, &#39;Head Strength Coach · 11 Years Experience&#39;, &#39;Powerlifting &amp; Barbell&#39;, &#39;Marcus has coached over 300 athletes to new personal records. His sessions focus on bracing, bar path efficiency, and structured periodization.&#39;, &#39;CSCS, USAPL Club Coach&#39;)" class="w-full py-gutter-sm px-gutter-md rounded bg-secondary-bg border border-border-subtle hover:border-primary-accent text-primary-text font-label text-label-lg uppercase cursor-pointer">
+                <span data-design-text-token="label-lg">View Profile</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Trainer 2 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-card-bg border border-border-subtle rounded-lg overflow-hidden flex flex-col justify-between h-full">
+            <div>
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDiwzN3bRBt2gUHq0ZJkZdlGFF56M6JPTo3zIj0aGtamHR1vq4EcL07XDlP5U7faN-jhEFod9DpUNZoxJ8r4inJkpNfZ6GsfuzwxPaaC7EZMuX55Qz2zMCamhFi8K5LzQDu-NdV4pqEXW87bWrWFD985cH1Z_drRvnfBsofz9dmyg5faPhckMF0XpbH5Ui-_pvERlZcr2VzQcj0T7xOiegSRPDiG7vMaWcuq-Sm8W9G7QjfTI-AK6qi" alt="Elena Rostova" class="w-full h-72 object-cover object-top">
+              <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <h2 class="font-headline text-title-lg uppercase text-primary-text" data-design-text-token="title-lg">Elena Rostova</h2>
+                  <span class="font-mono text-mono-md text-primary-accent tabular-nums" data-design-text-token="mono-md">8 YRS</span>
+                </div>
+                <p class="font-label text-label-md uppercase text-primary-text" data-design-text-token="label-md">Conditioning Lead</p>
+                <p class="font-body text-body-sm text-secondary-text" data-design-text-token="body-sm">Fat Loss &amp; Engine</p>
+                <p class="font-body text-body-sm text-secondary-text pt-gutter-xs text-pretty" data-design-text-token="body-sm">
+                  Builds high-output aerobic capacity and sustainable body recomposition programs for busy members.
+                </p>
+              </div>
+            </div>
+            <footer class="px-gutter-lg pb-gutter-lg">
+              <button type="button" onclick="openTrainerModal(&#39;Elena Rostova&#39;, &#39;Conditioning Lead · 8 Years Experience&#39;, &#39;Fat Loss &amp; Engine&#39;, &#39;Elena combines heart-rate zone conditioning with compound strength work to accelerate fat loss without sacrificing lean muscle.&#39;, &#39;NSCA-CSCS, Precision Nutrition L2&#39;)" class="w-full py-gutter-sm px-gutter-md rounded bg-secondary-bg border border-border-subtle hover:border-primary-accent text-primary-text font-label text-label-lg uppercase cursor-pointer">
+                <span data-design-text-token="label-lg">View Profile</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Trainer 3 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-card-bg border border-border-subtle rounded-lg overflow-hidden flex flex-col justify-between h-full">
+            <div>
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCZUplQAeaEoj5ljdoBEPsFzfaG3uPN9K_rtuqc0bDhLpFcT5ltCdxug86rF6uFwsuNm-3AR22idSu6iwQAIG9rm2_koM5PO0QnE2R3YDMtlf2SqoG7s8cEF2FCyRllOXsX6Npv9x8TWhmXk027nHQf3hUh_0NNu24i63JXcII4BhO64YmGBrCBJ5zAhzLemkUu1Q4WhnwdD7FdKmJ37WTT8qtnBt2Td0uze-wW9Up5tJl2djz3QKM" alt="Devon Brooks" class="w-full h-72 object-cover object-top">
+              <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <h2 class="font-headline text-title-lg uppercase text-primary-text" data-design-text-token="title-lg">Devon Brooks</h2>
+                  <span class="font-mono text-mono-md text-primary-accent tabular-nums" data-design-text-token="mono-md">9 YRS</span>
+                </div>
+                <p class="font-label text-label-md uppercase text-primary-text" data-design-text-token="label-md">Hypertrophy Coach</p>
+                <p class="font-body text-body-sm text-secondary-text" data-design-text-token="body-sm">Bodybuilding &amp; Physique</p>
+                <p class="font-body text-body-sm text-secondary-text pt-gutter-xs text-pretty" data-design-text-token="body-sm">
+                  Specializes in muscle symmetry, biomechanical exercise selection, and progressive volume blocks.
+                </p>
+              </div>
+            </div>
+            <footer class="px-gutter-lg pb-gutter-lg">
+              <button type="button" onclick="openTrainerModal(&#39;Devon Brooks&#39;, &#39;Hypertrophy Coach · 9 Years Experience&#39;, &#39;Bodybuilding &amp; Physique&#39;, &#39;Devon structures hypertrophy splits tailored to each member’s limb lengths, recovery capacity, and physique goals.&#39;, &#39;ACE-CPT, IFBB Prep Specialist&#39;)" class="w-full py-gutter-sm px-gutter-md rounded bg-secondary-bg border border-border-subtle hover:border-primary-accent text-primary-text font-label text-label-lg uppercase cursor-pointer">
+                <span data-design-text-token="label-lg">View Profile</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Trainer 4 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-card-bg border border-border-subtle rounded-lg overflow-hidden flex flex-col justify-between h-full">
+            <div>
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBz5Jz2YXVxIWdpnmKz02uGig-BcsinFyjhXv3WiwcAzfCo1LJPlgqO21R4lGw0f0fcZRWeUxLgyhqoQuVMqiMaXw5IDrhkf1A16zuirQCDQw_DJ2lPk6uxlRjLpmrDJC5gn0RDGY-ItgL8SrWg2ob1IZBDopBoyU58JWqv2WoU_zWUonHMBvUJVKzB_5pM7LavDdZQfJpCm5eI64FKz_KKbTfCG2zj2ixYADVsth5vgnwjbriNWw" alt="Sara Chen" class="w-full h-72 object-cover object-top">
+              <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <h2 class="font-headline text-title-lg uppercase text-primary-text" data-design-text-token="title-lg">Sara Chen</h2>
+                  <span class="font-mono text-mono-md text-primary-accent tabular-nums" data-design-text-token="mono-md">7 YRS</span>
+                </div>
+                <p class="font-label text-label-md uppercase text-primary-text" data-design-text-token="label-md">Mobility Specialist</p>
+                <p class="font-body text-body-sm text-secondary-text" data-design-text-token="body-sm">Joint Health &amp; Functional</p>
+                <p class="font-body text-body-sm text-secondary-text pt-gutter-xs text-pretty" data-design-text-token="body-sm">
+                  Focuses on end-range strength, shoulder and hip longevity, and injury-resilient athletic movement.
+                </p>
+              </div>
+            </div>
+            <footer class="px-gutter-lg pb-gutter-lg">
+              <button type="button" onclick="openTrainerModal(&#39;Sara Chen&#39;, &#39;Mobility Specialist · 7 Years Experience&#39;, &#39;Joint Health &amp; Functional&#39;, &#39;Sara leads movement assessments for new Half-Year and Annual members, ensuring safe progression under heavy loads.&#39;, &#39;FRCms, NASM-CES&#39;)" class="w-full py-gutter-sm px-gutter-md rounded bg-secondary-bg border border-border-subtle hover:border-primary-accent text-primary-text font-label text-label-lg uppercase cursor-pointer">
+                <span data-design-text-token="label-lg">View Profile</span>
+              </button>
+            </footer>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-secondary-bg text-secondary-text py-section-sm">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-gutter-xl pb-gutter-xl border-b border-border-subtle">
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <svg width="28" height="28" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect width="36" height="36" rx="6" fill="#1C1C20" stroke="#303036"></rect>
+                <path d="M9 11H27V15H14V17.5H23V21.5H14V26H9V11Z" fill="#FFFFFF"></path>
+                <path d="M23 11L27 11L21 26H17L23 11Z" fill="#B4FF39"></path>
+              </svg>
+              <span class="font-display text-title-lg uppercase text-primary-text" data-design-text-token="title-lg">FITZONE</span>
+            </div>
+            <p class="font-body text-body-sm text-secondary-text text-balance" data-design-text-token="body-sm">
+              BUILD YOUR STRONGEST SELF. Strength, conditioning, and personal coaching.
+            </p>
+          </div>
+          <div class="flex flex-col gap-gutter-sm">
+            <h3 class="font-label text-label-md uppercase text-primary-text" data-design-text-token="label-md">Navigation</h3>
+            <a href="../home/Home.html" class="font-body text-body-sm hover:text-primary-text">Home</a>
+            <a href="../about/About.html" class="font-body text-body-sm hover:text-primary-text">About</a>
+            <a href="../facilities/Facilities.html" class="font-body text-body-sm hover:text-primary-text">Facilities</a>
+            <a href="../trainers/Trainers.html" class="font-body text-body-sm hover:text-primary-text">Trainers</a>
+            <a href="../membership/Membership.html" class="font-body text-body-sm hover:text-primary-text">Membership</a>
+          </div>
+          <div class="flex flex-col gap-gutter-sm">
+            <h3 class="font-label text-label-md uppercase text-primary-text" data-design-text-token="label-md">Contact</h3>
+            <p class="font-body text-body-sm" data-design-text-token="body-sm">480 Ironworks Ave, Downtown District</p>
+            <p class="font-body text-body-sm" data-design-text-token="body-sm">support@fitzone.club</p>
+            <p class="font-mono text-mono-md text-primary-text tabular-nums" data-design-text-token="mono-md">+1 (555) 284-9900</p>
+            <p class="font-body text-body-sm" data-design-text-token="body-sm">Mon–Sun: 5:00 AM – 11:00 PM</p>
+          </div>
+          <div class="flex flex-col gap-gutter-sm">
+            <h3 class="font-label text-label-md uppercase text-primary-text" data-design-text-token="label-md">Connect</h3>
+            <div class="flex items-center gap-gutter-sm">
+              <a href="#instagram" aria-label="FITZONE Instagram" class="w-10 h-10 rounded bg-card-bg border border-border-subtle flex items-center justify-center text-primary-text hover:border-primary-accent">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera</span>
+              </a>
+              <a href="#youtube" aria-label="FITZONE YouTube" class="w-10 h-10 rounded bg-card-bg border border-border-subtle flex items-center justify-center text-primary-text hover:border-primary-accent">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_circle</span>
+              </a>
+              <a href="../contact/Contact.html" aria-label="FITZONE Location" class="w-10 h-10 rounded bg-card-bg border border-border-subtle flex items-center justify-center text-primary-text hover:border-primary-accent">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">location_on</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="pt-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+          <p class="font-body text-body-sm text-secondary-text" data-design-text-token="body-sm">© 2026 FITZONE Athletic Club. All rights reserved.</p>
+          <div class="flex items-center gap-gutter-md">
+            <a href="#privacy" class="font-body text-body-sm hover:text-primary-text">Privacy Policy</a>
+            <a href="#terms" class="font-body text-body-sm hover:text-primary-text">Terms of Service</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- DETAILED TRAINER PROFILE MODAL -->
+  <div id="trainer-modal" class="hidden fixed inset-0 z-50 bg-primary-bg/80 flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="modal-trainer-name">
+    <div class="bg-card-bg border border-border-subtle rounded-lg max-w-lg w-full p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-start justify-between gap-gutter-md">
+        <div>
+          <span id="modal-trainer-specialty" class="font-label text-label-sm uppercase text-primary-accent"></span>
+          <h3 id="modal-trainer-name" class="font-headline text-headline-md uppercase text-primary-text mt-gutter-xs"></h3>
+          <p id="modal-trainer-meta" class="font-body text-body-sm text-secondary-text"></p>
+        </div>
+        <button type="button" onclick="closeTrainerModal()" aria-label="Close trainer profile" class="w-9 h-9 rounded bg-secondary-bg border border-border-subtle text-primary-text flex items-center justify-center hover:border-primary-accent cursor-pointer">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <p id="modal-trainer-bio" class="font-body text-body-md text-secondary-text text-pretty"></p>
+      <div class="p-gutter-sm rounded bg-secondary-bg border border-border-subtle">
+        <span class="font-label text-label-sm uppercase text-secondary-text">Credentials</span>
+        <p id="modal-trainer-creds" class="font-mono text-mono-md text-primary-text mt-gutter-xs"></p>
+      </div>
+      <div class="pt-gutter-sm flex justify-end gap-gutter-sm">
+        <button type="button" onclick="closeTrainerModal()" class="px-gutter-md py-gutter-sm rounded bg-secondary-bg border border-border-subtle text-primary-text font-label text-label-md uppercase cursor-pointer">Close</button>
+        <a href="../membership/Membership.html" onclick="closeTrainerModal()" class="px-gutter-lg py-gutter-sm rounded bg-primary-accent text-on-primary-accent font-label text-label-md uppercase">Choose Membership</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    const mobileDrawer = document.getElementById('mobile-nav-drawer');
+    if (menuBtn && mobileDrawer) {
+      menuBtn.addEventListener('click', () => {
+        const isOpen = !mobileDrawer.classList.contains('hidden');
+        mobileDrawer.classList.toggle('hidden', isOpen);
+        menuBtn.setAttribute('aria-expanded', String(!isOpen));
+      });
+    }
+    function openTrainerModal(name, meta, specialty, bio, creds) {
+      document.getElementById('modal-trainer-name').textContent = name;
+      document.getElementById('modal-trainer-meta').textContent = meta;
+      document.getElementById('modal-trainer-specialty').textContent = specialty;
+      document.getElementById('modal-trainer-bio').textContent = bio;
+      document.getElementById('modal-trainer-creds').textContent = creds;
+      document.getElementById('trainer-modal').classList.remove('hidden');
+    }
+    function closeTrainerModal() {
+      document.getElementById('trainer-modal').classList.add('hidden');
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,470 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FITZONE — Membership Plans</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-bg': '#0B0B0D',
+        'secondary-bg': '#151518',
+        'card-bg': '#1C1C20',
+        'primary-accent': '#B4FF39',
+        'on-primary-accent': '#000000',
+        'secondary-accent': '#C8FF6B',
+        'on-secondary-accent': '#000000',
+        'primary-text': '#FFFFFF',
+        'secondary-text': '#A1A1AA',
+        'border-subtle': '#303036',
+        'surface': '#0B0B0D',
+        'on-surface': '#FFFFFF',
+        'surface-container-low': '#151518',
+        'surface-container': '#1C1C20',
+        'surface-container-high': '#25252B',
+        'on-surface-variant': '#A1A1AA',
+        'outline': '#303036',
+        'outline-variant': '#47464A',
+        'primary': '#B4FF39',
+        'on-primary': '#000000',
+        'primary-container': '#1F2E00',
+        'on-primary-container': '#E2FFAD',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'error': '#FF5449',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mona Sans"', 'sans-serif'],
+        'headline': ['"Mona Sans"', 'sans-serif'],
+        'title': ['"Mona Sans"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Mona Sans"', 'sans-serif'],
+        'mono': ['"Reddit Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '800' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.8px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400..800&amp;family=Commissioner:wght@400..700&amp;family=Reddit+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-primary-bg text-primary-text font-body antialiased selection:bg-primary-accent selection:text-on-primary-accent">
+  <div class="min-h-[1024px] flex flex-col bg-primary-bg text-primary-text" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- GLOBAL NAVBAR -->
+    <header class="sticky top-0 z-50 bg-primary-bg border-b border-border-subtle">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg h-20 flex items-center justify-between gap-gutter-md">
+        <a href="../home/Home.html" class="flex items-center gap-gutter-sm shrink-0">
+          <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="36" height="36" rx="6" fill="#1C1C20" stroke="#303036"></rect>
+            <path d="M9 11H27V15H14V17.5H23V21.5H14V26H9V11Z" fill="#FFFFFF"></path>
+            <path d="M23 11L27 11L21 26H17L23 11Z" fill="#B4FF39"></path>
+          </svg>
+          <span class="font-display text-title-lg tracking-wider uppercase text-primary-text" data-design-text-token="title-lg">FITZONE</span>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-gutter-lg">
+          <a href="../home/Home.html" class="font-label text-label-md uppercase text-secondary-text hover:text-primary-text transition-colors duration-state-change" data-design-text-token="label-md">Home</a>
+          <a href="../about/About.html" class="font-label text-label-md uppercase text-secondary-text hover:text-primary-text transition-colors duration-state-change" data-design-text-token="label-md">About</a>
+          <a href="../facilities/Facilities.html" class="font-label text-label-md uppercase text-secondary-text hover:text-primary-text transition-colors duration-state-change" data-design-text-token="label-md">Facilities</a>
+          <a href="../trainers/Trainers.html" class="font-label text-label-md uppercase text-secondary-text hover:text-primary-text transition-colors duration-state-change" data-design-text-token="label-md">Trainers</a>
+          <a href="../membership/Membership.html" class="font-label text-label-md uppercase text-primary-text hover:text-primary-accent transition-colors duration-state-change" data-design-text-token="label-md">Membership</a>
+          <a href="../contact/Contact.html" class="font-label text-label-md uppercase text-secondary-text hover:text-primary-text transition-colors duration-state-change" data-design-text-token="label-md">Contact</a>
+        </nav>
+
+        <div class="hidden lg:flex items-center gap-gutter-sm shrink-0">
+          <a href="#login" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded text-primary-text hover:bg-card-bg transition-colors duration-state-change uppercase font-label text-label-lg">
+            <span data-design-text-token="label-lg">Login</span>
+          </a>
+          <a href="#plans" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-primary-accent text-on-primary-accent hover:bg-secondary-accent transition-colors duration-state-change uppercase font-label text-label-lg">
+            <span data-design-text-token="label-lg">Join Now</span>
+          </a>
+        </div>
+
+        <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-card-bg text-primary-text border border-border-subtle hover:bg-surface-container-high cursor-pointer">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+        </button>
+      </div>
+
+      <div id="mobile-nav-drawer" class="hidden lg:hidden bg-secondary-bg border-t border-border-subtle px-gutter-md py-gutter-lg">
+        <nav aria-label="Mobile Navigation" class="flex flex-col gap-gutter-md">
+          <a href="../home/Home.html" class="font-label text-label-lg uppercase text-secondary-text hover:text-primary-text py-gutter-xs">Home</a>
+          <a href="../about/About.html" class="font-label text-label-lg uppercase text-secondary-text hover:text-primary-text py-gutter-xs">About</a>
+          <a href="../facilities/Facilities.html" class="font-label text-label-lg uppercase text-secondary-text hover:text-primary-text py-gutter-xs">Facilities</a>
+          <a href="../trainers/Trainers.html" class="font-label text-label-lg uppercase text-secondary-text hover:text-primary-text py-gutter-xs">Trainers</a>
+          <a href="../membership/Membership.html" class="font-label text-label-lg uppercase text-primary-text py-gutter-xs">Membership</a>
+          <a href="../contact/Contact.html" class="font-label text-label-lg uppercase text-secondary-text hover:text-primary-text py-gutter-xs">Contact</a>
+          <div class="pt-gutter-md border-t border-border-subtle grid grid-cols-2 gap-gutter-sm">
+            <a href="#login" class="inline-flex items-center justify-center py-gutter-sm px-gutter-md rounded bg-card-bg border border-border-subtle text-primary-text font-label text-label-lg uppercase">Login</a>
+            <a href="#plans" class="inline-flex items-center justify-center py-gutter-sm px-gutter-md rounded bg-primary-accent text-on-primary-accent font-label text-label-lg uppercase">Join Now</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="plans" class="flex-1">
+      <section class="bg-secondary-bg border-b border-border-subtle py-section-sm">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg text-center flex flex-col items-center gap-gutter-sm">
+          <span class="font-label text-label-md uppercase text-primary-accent" data-design-text-token="label-md">Membership Tiers</span>
+          <h1 class="font-display text-display-lg-mobile md:text-display-lg uppercase text-primary-text text-balance" data-design-text-token="display-lg">
+            CHOOSE YOUR MEMBERSHIP
+          </h1>
+          <p class="font-body text-body-lg text-secondary-text max-w-2xl text-pretty" data-design-text-token="body-lg">
+            Transparent plans with instant Razorpay activation. Sample placeholder prices shown below—rates are dynamically configurable by FITZONE admin.
+          </p>
+        </div>
+      </section>
+
+      <!-- PRICING CARDS -->
+      <section class="bg-primary-bg py-section-sm md:py-section-lg border-b border-border-subtle">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg items-stretch">
+          <!-- PLAN 1: MONTHLY -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-card-bg border border-border-subtle rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-lg h-full">
+            <div class="flex flex-col gap-gutter-md">
+              <header>
+                <span class="font-label text-label-sm uppercase text-secondary-text" data-design-text-token="label-sm">Plan 01 · Starter</span>
+                <h2 class="font-headline text-headline-md uppercase text-primary-text mt-gutter-xs" data-design-text-token="headline-md">Monthly</h2>
+                <p class="font-body text-body-sm text-secondary-text" data-design-text-token="body-sm">Duration: 1 Month</p>
+              </header>
+              <div class="flex items-baseline gap-gutter-xs">
+                <span class="font-display text-display-lg-mobile md:text-display-lg text-primary-text tabular-nums" data-design-text-token="display-lg">$49</span>
+                <span class="font-body text-body-sm text-secondary-text" data-design-text-token="body-sm">/ 1 month (sample)</span>
+              </div>
+              <ul class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-border-subtle">
+                <li class="flex items-center gap-gutter-sm text-body-md text-primary-text">
+                  <span class="material-symbols-outlined text-title-md text-primary-accent" aria-hidden="true">check</span>
+                  <span data-design-text-token="body-md">Access to all gym facilities</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm text-body-md text-primary-text">
+                  <span class="material-symbols-outlined text-title-md text-primary-accent" aria-hidden="true">check</span>
+                  <span data-design-text-token="body-md">Basic workout guidance</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm text-body-md text-primary-text">
+                  <span class="material-symbols-outlined text-title-md text-primary-accent" aria-hidden="true">check</span>
+                  <span data-design-text-token="body-md">Membership tracking dashboard</span>
+                </li>
+              </ul>
+            </div>
+            <footer>
+              <button type="button" onclick="selectPlan(&#39;Monthly&#39;, &#39;1 Month&#39;, &#39;$49&#39;)" class="w-full py-gutter-md px-gutter-lg rounded bg-secondary-bg border border-border-subtle hover:border-primary-accent text-primary-text font-label text-label-lg uppercase transition-colors duration-state-change cursor-pointer">
+                <span data-design-text-token="label-lg">Purchase Membership</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- PLAN 2: HALF YEAR (MOST POPULAR) -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-card-bg border-2 border-primary-accent rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-lg h-full">
+            <div class="flex flex-col gap-gutter-md">
+              <header class="flex items-start justify-between gap-gutter-sm">
+                <div>
+                  <span class="font-label text-label-sm uppercase text-primary-accent" data-design-text-token="label-sm">Plan 02 · Recommended</span>
+                  <h2 class="font-headline text-headline-md uppercase text-primary-text mt-gutter-xs" data-design-text-token="headline-md">Half Year</h2>
+                  <p class="font-body text-body-sm text-secondary-text" data-design-text-token="body-sm">Duration: 6 Months</p>
+                </div>
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-primary-accent text-on-primary-accent font-label text-label-sm uppercase shrink-0" data-design-text-token="label-sm">Most Popular</span>
+              </header>
+              <div class="flex items-baseline gap-gutter-xs">
+                <span class="font-display text-display-lg-mobile md:text-display-lg text-primary-text tabular-nums" data-design-text-token="display-lg">$249</span>
+                <span class="font-body text-body-sm text-secondary-text" data-design-text-token="body-sm">/ 6 months (sample)</span>
+              </div>
+              <ul class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-border-subtle">
+                <li class="flex items-center gap-gutter-sm text-body-md text-primary-text">
+                  <span class="material-symbols-outlined text-title-md text-primary-accent" aria-hidden="true">check</span>
+                  <span data-design-text-token="body-md">All Monthly plan features</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm text-body-md text-primary-text">
+                  <span class="material-symbols-outlined text-title-md text-primary-accent" aria-hidden="true">check</span>
+                  <span data-design-text-token="body-md">Personal fitness assessment</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm text-body-md text-primary-text">
+                  <span class="material-symbols-outlined text-title-md text-primary-accent" aria-hidden="true">check</span>
+                  <span data-design-text-token="body-md">Training progress tracking</span>
+                </li>
+              </ul>
+            </div>
+            <footer>
+              <button type="button" onclick="selectPlan(&#39;Half Year&#39;, &#39;6 Months&#39;, &#39;$249&#39;)" class="w-full py-gutter-md px-gutter-lg rounded bg-primary-accent text-on-primary-accent hover:bg-secondary-accent font-label text-label-lg uppercase transition-colors duration-state-change cursor-pointer">
+                <span data-design-text-token="label-lg">Purchase Membership</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- PLAN 3: ANNUAL -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-card-bg border border-border-subtle rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-lg h-full">
+            <div class="flex flex-col gap-gutter-md">
+              <header>
+                <span class="font-label text-label-sm uppercase text-secondary-text" data-design-text-token="label-sm">Plan 03 · Complete</span>
+                <h2 class="font-headline text-headline-md uppercase text-primary-text mt-gutter-xs" data-design-text-token="headline-md">Annual</h2>
+                <p class="font-body text-body-sm text-secondary-text" data-design-text-token="body-sm">Duration: 1 Year</p>
+              </header>
+              <div class="flex items-baseline gap-gutter-xs">
+                <span class="font-display text-display-lg-mobile md:text-display-lg text-primary-text tabular-nums" data-design-text-token="display-lg">$449</span>
+                <span class="font-body text-body-sm text-secondary-text" data-design-text-token="body-sm">/ 1 year (sample)</span>
+              </div>
+              <ul class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-border-subtle">
+                <li class="flex items-center gap-gutter-sm text-body-md text-primary-text">
+                  <span class="material-symbols-outlined text-title-md text-primary-accent" aria-hidden="true">check</span>
+                  <span data-design-text-token="body-md">All Half-Year plan features</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm text-body-md text-primary-text">
+                  <span class="material-symbols-outlined text-title-md text-primary-accent" aria-hidden="true">check</span>
+                  <span data-design-text-token="body-md">Priority trainer consultation</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm text-body-md text-primary-text">
+                  <span class="material-symbols-outlined text-title-md text-primary-accent" aria-hidden="true">check</span>
+                  <span data-design-text-token="body-md">Guest passes &amp; locker priority</span>
+                </li>
+              </ul>
+            </div>
+            <footer>
+              <button type="button" onclick="selectPlan(&#39;Annual&#39;, &#39;1 Year&#39;, &#39;$449&#39;)" class="w-full py-gutter-md px-gutter-lg rounded bg-secondary-bg border border-border-subtle hover:border-primary-accent text-primary-text font-label text-label-lg uppercase transition-colors duration-state-change cursor-pointer">
+                <span data-design-text-token="label-lg">Purchase Membership</span>
+              </button>
+            </footer>
+          </article>
+        </div>
+      </section>
+
+      <!-- PRICING COMPARISON TABLE -->
+      <section class="bg-secondary-bg py-section-sm md:py-section-lg border-b border-border-subtle">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md uppercase text-primary-accent" data-design-text-token="label-md">Plan Breakdown</span>
+            <h2 class="font-headline text-headline-lg uppercase text-primary-text" data-design-text-token="headline-lg">Compare Membership Benefits</h2>
+          </div>
+
+          <div class="overflow-x-auto bg-card-bg border border-border-subtle rounded-lg">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-border-subtle">
+                  <th class="p-gutter-md font-label text-label-md uppercase text-secondary-text">Feature</th>
+                  <th class="p-gutter-md font-label text-label-md uppercase text-primary-text">Monthly (1 Mo)</th>
+                  <th class="p-gutter-md font-label text-label-md uppercase text-primary-accent">Half Year (6 Mo)</th>
+                  <th class="p-gutter-md font-label text-label-md uppercase text-primary-text">Annual (1 Yr)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border-subtle font-body text-body-md">
+                <tr>
+                  <td class="p-gutter-md text-primary-text">Full Facility &amp; Locker Access</td>
+                  <td class="p-gutter-md text-primary-accent"><span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span></td>
+                  <td class="p-gutter-md text-primary-accent"><span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span></td>
+                  <td class="p-gutter-md text-primary-accent"><span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span></td>
+                </tr>
+                <tr>
+                  <td class="p-gutter-md text-primary-text">Basic Workout Guidance</td>
+                  <td class="p-gutter-md text-primary-accent"><span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span></td>
+                  <td class="p-gutter-md text-primary-accent"><span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span></td>
+                  <td class="p-gutter-md text-primary-accent"><span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span></td>
+                </tr>
+                <tr>
+                  <td class="p-gutter-md text-primary-text">Membership Tracking Dashboard</td>
+                  <td class="p-gutter-md text-primary-accent"><span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span></td>
+                  <td class="p-gutter-md text-primary-accent"><span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span></td>
+                  <td class="p-gutter-md text-primary-accent"><span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span></td>
+                </tr>
+                <tr>
+                  <td class="p-gutter-md text-primary-text">Personal Fitness Assessment</td>
+                  <td class="p-gutter-md text-secondary-text">—</td>
+                  <td class="p-gutter-md text-primary-accent"><span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span></td>
+                  <td class="p-gutter-md text-primary-accent"><span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span></td>
+                </tr>
+                <tr>
+                  <td class="p-gutter-md text-primary-text">Training Progress Tracking</td>
+                  <td class="p-gutter-md text-secondary-text">—</td>
+                  <td class="p-gutter-md text-primary-accent"><span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span></td>
+                  <td class="p-gutter-md text-primary-accent"><span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span></td>
+                </tr>
+                <tr>
+                  <td class="p-gutter-md text-primary-text">Priority Trainer Consultation</td>
+                  <td class="p-gutter-md text-secondary-text">—</td>
+                  <td class="p-gutter-md text-secondary-text">—</td>
+                  <td class="p-gutter-md text-primary-accent"><span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span></td>
+                </tr>
+                <tr>
+                  <td class="p-gutter-md text-primary-text">Monthly Guest Passes</td>
+                  <td class="p-gutter-md text-secondary-text">—</td>
+                  <td class="p-gutter-md text-secondary-text">1 / month</td>
+                  <td class="p-gutter-md text-primary-text">3 / month</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-secondary-bg text-secondary-text py-section-sm">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-gutter-xl pb-gutter-xl border-b border-border-subtle">
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <svg width="28" height="28" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect width="36" height="36" rx="6" fill="#1C1C20" stroke="#303036"></rect>
+                <path d="M9 11H27V15H14V17.5H23V21.5H14V26H9V11Z" fill="#FFFFFF"></path>
+                <path d="M23 11L27 11L21 26H17L23 11Z" fill="#B4FF39"></path>
+              </svg>
+              <span class="font-display text-title-lg uppercase text-primary-text" data-design-text-token="title-lg">FITZONE</span>
+            </div>
+            <p class="font-body text-body-sm text-secondary-text text-balance" data-design-text-token="body-sm">
+              BUILD YOUR STRONGEST SELF. Strength, conditioning, and personal coaching.
+            </p>
+          </div>
+          <div class="flex flex-col gap-gutter-sm">
+            <h3 class="font-label text-label-md uppercase text-primary-text" data-design-text-token="label-md">Navigation</h3>
+            <a href="../home/Home.html" class="font-body text-body-sm hover:text-primary-text">Home</a>
+            <a href="../about/About.html" class="font-body text-body-sm hover:text-primary-text">About</a>
+            <a href="../facilities/Facilities.html" class="font-body text-body-sm hover:text-primary-text">Facilities</a>
+            <a href="../trainers/Trainers.html" class="font-body text-body-sm hover:text-primary-text">Trainers</a>
+            <a href="../membership/Membership.html" class="font-body text-body-sm hover:text-primary-text">Membership</a>
+          </div>
+          <div class="flex flex-col gap-gutter-sm">
+            <h3 class="font-label text-label-md uppercase text-primary-text" data-design-text-token="label-md">Contact</h3>
+            <p class="font-body text-body-sm" data-design-text-token="body-sm">480 Ironworks Ave, Downtown District</p>
+            <p class="font-body text-body-sm" data-design-text-token="body-sm">support@fitzone.club</p>
+            <p class="font-mono text-mono-md text-primary-text tabular-nums" data-design-text-token="mono-md">+1 (555) 284-9900</p>
+            <p class="font-body text-body-sm" data-design-text-token="body-sm">Mon–Sun: 5:00 AM – 11:00 PM</p>
+          </div>
+          <div class="flex flex-col gap-gutter-sm">
+            <h3 class="font-label text-label-md uppercase text-primary-text" data-design-text-token="label-md">Connect</h3>
+            <div class="flex items-center gap-gutter-sm">
+              <a href="#instagram" aria-label="FITZONE Instagram" class="w-10 h-10 rounded bg-card-bg border border-border-subtle flex items-center justify-center text-primary-text hover:border-primary-accent">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera</span>
+              </a>
+              <a href="#youtube" aria-label="FITZONE YouTube" class="w-10 h-10 rounded bg-card-bg border border-border-subtle flex items-center justify-center text-primary-text hover:border-primary-accent">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_circle</span>
+              </a>
+              <a href="../contact/Contact.html" aria-label="FITZONE Location" class="w-10 h-10 rounded bg-card-bg border border-border-subtle flex items-center justify-center text-primary-text hover:border-primary-accent">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">location_on</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="pt-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+          <p class="font-body text-body-sm text-secondary-text" data-design-text-token="body-sm">© 2026 FITZONE Athletic Club. All rights reserved.</p>
+          <div class="flex items-center gap-gutter-md">
+            <a href="#privacy" class="font-body text-body-sm hover:text-primary-text">Privacy Policy</a>
+            <a href="#terms" class="font-body text-body-sm hover:text-primary-text">Terms of Service</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- PURCHASE CONFIRMATION TOAST / MODAL -->
+  <div id="plan-modal" class="hidden fixed inset-0 z-50 bg-primary-bg/80 flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="selected-plan-title">
+    <div class="bg-card-bg border border-border-subtle rounded-lg max-w-md w-full p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-start justify-between">
+        <div>
+          <span class="font-label text-label-sm uppercase text-primary-accent">Razorpay Order Summary</span>
+          <h3 id="selected-plan-title" class="font-headline text-headline-md uppercase text-primary-text mt-gutter-xs"></h3>
+        </div>
+        <button type="button" onclick="closePlanModal()" aria-label="Close summary" class="w-9 h-9 rounded bg-secondary-bg border border-border-subtle text-primary-text flex items-center justify-center cursor-pointer">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="p-gutter-md rounded bg-secondary-bg border border-border-subtle flex items-center justify-between">
+        <div>
+          <p class="font-body text-body-sm text-secondary-text">Duration</p>
+          <p id="selected-plan-duration" class="font-headline text-title-md text-primary-text"></p>
+        </div>
+        <div class="text-right">
+          <p class="font-body text-body-sm text-secondary-text">Sample Total</p>
+          <p id="selected-plan-price" class="font-headline text-headline-md text-primary-accent tabular-nums"></p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-gutter-sm">
+        <button type="button" onclick="closePlanModal()" class="px-gutter-md py-gutter-sm rounded bg-secondary-bg border border-border-subtle text-primary-text font-label text-label-md uppercase cursor-pointer">Cancel</button>
+        <button type="button" onclick="closePlanModal()" class="px-gutter-lg py-gutter-sm rounded bg-primary-accent text-on-primary-accent font-label text-label-md uppercase cursor-pointer">Proceed to Payment</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    const mobileDrawer = document.getElementById('mobile-nav-drawer');
+    if (menuBtn && mobileDrawer) {
+      menuBtn.addEventListener('click', () => {
+        const isOpen = !mobileDrawer.classList.contains('hidden');
+        mobileDrawer.classList.toggle('hidden', isOpen);
+        menuBtn.setAttribute('aria-expanded', String(!isOpen));
+      });
+    }
+    function selectPlan(name, duration, price) {
+      document.getElementById('selected-plan-title').textContent = name + ' Membership';
+      document.getElementById('selected-plan-duration').textContent = duration;
+      document.getElementById('selected-plan-price').textContent = price;
+      document.getElementById('plan-modal').classList.remove('hidden');
+    }
+    function closePlanModal() {
+      document.getElementById('plan-modal').classList.add('hidden');
+    }
+  </script>
+
+
+</body></html>

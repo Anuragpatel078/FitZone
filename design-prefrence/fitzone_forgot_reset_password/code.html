@@ -1,0 +1,223 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FITZONE — Forgot &amp; Reset Password</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-bg': '#0B0B0D',
+        'secondary-bg': '#151518',
+        'card-bg': '#1C1C20',
+        'primary-accent': '#B4FF39',
+        'on-primary-accent': '#000000',
+        'secondary-accent': '#C8FF6B',
+        'on-secondary-accent': '#000000',
+        'primary-text': '#FFFFFF',
+        'secondary-text': '#A1A1AA',
+        'border-subtle': '#303036',
+        'surface': '#0B0B0D',
+        'on-surface': '#FFFFFF',
+        'surface-container-low': '#151518',
+        'surface-container': '#1C1C20',
+        'surface-container-high': '#25252B',
+        'on-surface-variant': '#A1A1AA',
+        'outline': '#303036',
+        'outline-variant': '#47464A',
+        'primary': '#B4FF39',
+        'on-primary': '#000000',
+        'primary-container': '#1F2E00',
+        'on-primary-container': '#E2FFAD',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'error': '#FF5449',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mona Sans"', 'sans-serif'],
+        'headline': ['"Mona Sans"', 'sans-serif'],
+        'title': ['"Mona Sans"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Mona Sans"', 'sans-serif'],
+        'mono': ['"Reddit Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '800' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.8px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400..800&amp;family=Commissioner:wght@400..700&amp;family=Reddit+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-primary-bg text-primary-text font-body antialiased selection:bg-primary-accent selection:text-on-primary-accent">
+  <div class="min-h-[1024px] flex flex-col justify-center items-center px-gutter-md py-section-sm bg-primary-bg text-primary-text" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <div class="max-w-md w-full flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between">
+        <a href="../home/Home.html" class="flex items-center gap-gutter-sm">
+          <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="36" height="36" rx="6" fill="#1C1C20" stroke="#303036"></rect>
+            <path d="M9 11H27V15H14V17.5H23V21.5H14V26H9V11Z" fill="#FFFFFF"></path>
+            <path d="M23 11L27 11L21 26H17L23 11Z" fill="#B4FF39"></path>
+          </svg>
+          <span class="font-display text-title-lg uppercase text-primary-text" data-design-text-token="title-lg">FITZONE</span>
+        </a>
+        <a href="../login/Login.html" class="font-label text-label-md uppercase text-secondary-text hover:text-primary-text" data-design-text-token="label-md">Back to Login</a>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="grid grid-cols-2 gap-gutter-xs p-gutter-xs rounded-lg bg-secondary-bg border border-border-subtle">
+        <button id="tab-forgot" type="button" onclick="switchRecoveryTab(&#39;forgot&#39;)" class="py-gutter-sm rounded bg-card-bg text-primary-accent font-label text-label-md uppercase cursor-pointer">Forgot Password</button>
+        <button id="tab-reset" type="button" onclick="switchRecoveryTab(&#39;reset&#39;)" class="py-gutter-sm rounded text-secondary-text font-label text-label-md uppercase cursor-pointer">Reset Password</button>
+      </div>
+
+      <!-- FORGOT PASSWORD PANEL -->
+      <div id="panel-forgot" class="bg-card-bg border border-border-subtle rounded-lg p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-md uppercase text-primary-text" data-design-text-token="headline-md">Forgot Password</h1>
+          <p class="font-body text-body-md text-secondary-text" data-design-text-token="body-md">
+            Enter your registered email address and we will send a secure password reset link.
+          </p>
+        </div>
+
+        <form onsubmit="handleForgot(event)" class="flex flex-col gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-primary-text" data-design-text-token="label-md">Email Address</span>
+            <input type="email" required placeholder="alex.mercer@fitzone.club" class="w-full px-gutter-md py-gutter-sm rounded bg-secondary-bg border border-border-subtle text-primary-text placeholder-secondary-text focus:border-primary-accent focus:ring-1 focus:ring-primary-accent font-body text-body-md">
+          </label>
+          <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full py-gutter-md px-gutter-lg rounded bg-primary-accent text-on-primary-accent hover:bg-secondary-accent font-label text-label-lg uppercase cursor-pointer">
+            <span data-design-text-token="label-lg">Send Reset Link</span>
+          </button>
+        </form>
+
+        <div id="forgot-confirmation" class="hidden p-gutter-md rounded bg-success/15 border border-success flex items-start gap-gutter-sm" role="status">
+          <span class="material-symbols-outlined text-title-md text-success shrink-0" aria-hidden="true">mark_email_read</span>
+          <p class="font-body text-body-sm text-primary-text" data-design-text-token="body-sm">Reset link dispatched. Check your inbox and spam folder within 2 minutes.</p>
+        </div>
+      </div>
+
+      <!-- RESET PASSWORD PANEL -->
+      <div id="panel-reset" class="hidden bg-card-bg border border-border-subtle rounded-lg p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 class="font-headline text-headline-md uppercase text-primary-text" data-design-text-token="headline-md">Reset Password</h2>
+          <p class="font-body text-body-md text-secondary-text" data-design-text-token="body-md">
+            Choose a new password for your FITZONE member account.
+          </p>
+        </div>
+
+        <form onsubmit="handleReset(event)" class="flex flex-col gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-primary-text" data-design-text-token="label-md">New Password</span>
+            <input type="password" required placeholder="Enter new password" class="w-full px-gutter-md py-gutter-sm rounded bg-secondary-bg border border-border-subtle text-primary-text placeholder-secondary-text focus:border-primary-accent focus:ring-1 focus:ring-primary-accent font-body text-body-md">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-primary-text" data-design-text-token="label-md">Confirm New Password</span>
+            <input type="password" required placeholder="Confirm new password" class="w-full px-gutter-md py-gutter-sm rounded bg-secondary-bg border border-border-subtle text-primary-text placeholder-secondary-text focus:border-primary-accent focus:ring-1 focus:ring-primary-accent font-body text-body-md">
+          </label>
+          <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full py-gutter-md px-gutter-lg rounded bg-primary-accent text-on-primary-accent hover:bg-secondary-accent font-label text-label-lg uppercase cursor-pointer">
+            <span data-design-text-token="label-lg">Reset Password</span>
+          </button>
+        </form>
+
+        <div id="reset-confirmation" class="hidden p-gutter-md rounded bg-success/15 border border-success flex items-start gap-gutter-sm" role="status">
+          <span class="material-symbols-outlined text-title-md text-success shrink-0" aria-hidden="true">check_circle</span>
+          <p class="font-body text-body-sm text-primary-text" data-design-text-token="body-sm">Password updated successfully. You can now sign in with your new credentials.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function switchRecoveryTab(tab) {
+      const forgotPanel = document.getElementById('panel-forgot');
+      const resetPanel = document.getElementById('panel-reset');
+      const forgotBtn = document.getElementById('tab-forgot');
+      const resetBtn = document.getElementById('tab-reset');
+      if (tab === 'forgot') {
+        forgotPanel.classList.remove('hidden');
+        resetPanel.classList.add('hidden');
+        forgotBtn.className = 'py-gutter-sm rounded bg-card-bg text-primary-accent font-label text-label-md uppercase cursor-pointer';
+        resetBtn.className = 'py-gutter-sm rounded text-secondary-text font-label text-label-md uppercase cursor-pointer';
+      } else {
+        resetPanel.classList.remove('hidden');
+        forgotPanel.classList.add('hidden');
+        resetBtn.className = 'py-gutter-sm rounded bg-card-bg text-primary-accent font-label text-label-md uppercase cursor-pointer';
+        forgotBtn.className = 'py-gutter-sm rounded text-secondary-text font-label text-label-md uppercase cursor-pointer';
+      }
+    }
+    function handleForgot(e) {
+      e.preventDefault();
+      document.getElementById('forgot-confirmation').classList.remove('hidden');
+    }
+    function handleReset(e) {
+      e.preventDefault();
+      document.getElementById('reset-confirmation').classList.remove('hidden');
+    }
+  </script>
+
+
+</body></html>

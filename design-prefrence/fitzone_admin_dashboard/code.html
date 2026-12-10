@@ -1,0 +1,501 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FITZONE — Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-bg': '#0B0B0D',
+        'secondary-bg': '#151518',
+        'card-bg': '#1C1C20',
+        'primary-accent': '#B4FF39',
+        'on-primary-accent': '#000000',
+        'secondary-accent': '#C8FF6B',
+        'on-secondary-accent': '#000000',
+        'primary-text': '#FFFFFF',
+        'secondary-text': '#A1A1AA',
+        'border-subtle': '#303036',
+        'surface': '#0B0B0D',
+        'on-surface': '#FFFFFF',
+        'surface-container-low': '#151518',
+        'surface-container': '#1C1C20',
+        'surface-container-high': '#25252B',
+        'on-surface-variant': '#A1A1AA',
+        'outline': '#303036',
+        'outline-variant': '#47464A',
+        'primary': '#B4FF39',
+        'on-primary': '#000000',
+        'primary-container': '#1F2E00',
+        'on-primary-container': '#E2FFAD',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'error': '#FF5449',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mona Sans"', 'sans-serif'],
+        'headline': ['"Mona Sans"', 'sans-serif'],
+        'title': ['"Mona Sans"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Mona Sans"', 'sans-serif'],
+        'mono': ['"Reddit Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '800' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.8px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400..800&amp;family=Commissioner:wght@400..700&amp;family=Reddit+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-primary-bg text-primary-text font-body antialiased selection:bg-primary-accent selection:text-on-primary-accent">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row bg-primary-bg text-primary-text" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- ADMIN SIDEBAR -->
+    <aside id="admin-sidebar" class="hidden lg:flex lg:w-64 shrink-0 bg-secondary-bg border-r border-border-subtle flex-col justify-between min-h-[1024px] p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <a href="../home/Home.html" class="flex items-center gap-gutter-sm">
+          <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="36" height="36" rx="6" fill="#1C1C20" stroke="#303036"></rect>
+            <path d="M9 11H27V15H14V17.5H23V21.5H14V26H9V11Z" fill="#FFFFFF"></path>
+            <path d="M23 11L27 11L21 26H17L23 11Z" fill="#B4FF39"></path>
+          </svg>
+          <div>
+            <span class="font-display text-title-lg uppercase text-primary-text block leading-none">FITZONE</span>
+            <span class="font-label text-label-sm uppercase text-primary-accent">Admin SaaS</span>
+          </div>
+        </a>
+
+        <nav aria-label="Admin Navigation" class="flex flex-col gap-gutter-xs">
+          <button type="button" onclick="showAdminTab(&#39;overview&#39;)" data-atab="overview" class="admin-nav flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-card-bg text-primary-accent font-label text-label-md uppercase text-left cursor-pointer">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">analytics</span>
+            <span>Overview</span>
+          </button>
+          <button type="button" onclick="showAdminTab(&#39;users&#39;)" data-atab="users" class="admin-nav flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-secondary-text hover:text-primary-text hover:bg-card-bg font-label text-label-md uppercase text-left cursor-pointer">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+            <span>Users</span>
+          </button>
+          <button type="button" onclick="showAdminTab(&#39;plans&#39;)" data-atab="plans" class="admin-nav flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-secondary-text hover:text-primary-text hover:bg-card-bg font-label text-label-md uppercase text-left cursor-pointer">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">layers</span>
+            <span>Membership Plans</span>
+          </button>
+          <button type="button" onclick="showAdminTab(&#39;records&#39;)" data-atab="records" class="admin-nav flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-secondary-text hover:text-primary-text hover:bg-card-bg font-label text-label-md uppercase text-left cursor-pointer">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">badge</span>
+            <span>Records</span>
+          </button>
+          <button type="button" onclick="showAdminTab(&#39;payments&#39;)" data-atab="payments" class="admin-nav flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-secondary-text hover:text-primary-text hover:bg-card-bg font-label text-label-md uppercase text-left cursor-pointer">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span>
+            <span>Payments</span>
+          </button>
+          <button type="button" onclick="showAdminTab(&#39;settings&#39;)" data-atab="settings" class="admin-nav flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-secondary-text hover:text-primary-text hover:bg-card-bg font-label text-label-md uppercase text-left cursor-pointer">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+            <span>Settings</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-lg border-t border-border-subtle">
+        <a href="../login/Login.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-secondary-text hover:text-error font-label text-label-md uppercase">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-20 bg-secondary-bg border-b border-border-subtle px-gutter-md md:px-gutter-xl flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" onclick="document.getElementById(&#39;admin-sidebar&#39;).classList.toggle(&#39;hidden&#39;)" aria-label="Toggle admin sidebar" class="lg:hidden w-10 h-10 rounded bg-card-bg border border-border-subtle flex items-center justify-center text-primary-text cursor-pointer">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+          <span class="font-headline text-title-lg uppercase text-primary-text">Admin Console</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <span class="px-gutter-sm py-1 rounded bg-card-bg border border-border-subtle font-mono text-mono-md text-primary-accent">LIVE</span>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAstoU31wa5aX1HLcuu2YsY9CawdTJJB0O9md40IS-d6DU5VdZErb-ubxR3CJDVe8mqX4aQQTaU03fza53S8zMzcpxf5Nj12TEtNsS0Utzu20oMRVCa8v5O4_qu_pxf8tQfykjv9ScYLPxJDSZaqCszdQDlRmWtrut2kj8CDVMYoVH-ucxF8KEdFqh6nfY2suQ0PNR-NxYM2lp2QtPIb8s7BBjwu5YLcE80hPglUSiSc3-jTiQKbafMdA" alt="Admin profile" class="w-9 h-9 rounded-full object-cover border border-border-subtle">
+        </div>
+      </header>
+
+      <!-- Mobile Tab Strip -->
+      <div class="lg:hidden flex overflow-x-auto gap-gutter-xs p-gutter-sm bg-secondary-bg border-b border-border-subtle">
+        <button type="button" onclick="showAdminTab(&#39;overview&#39;)" class="px-gutter-md py-gutter-xs rounded bg-card-bg text-primary-accent font-label text-label-sm uppercase shrink-0 cursor-pointer">Overview</button>
+        <button type="button" onclick="showAdminTab(&#39;users&#39;)" class="px-gutter-md py-gutter-xs rounded bg-card-bg text-secondary-text font-label text-label-sm uppercase shrink-0 cursor-pointer">Users</button>
+        <button type="button" onclick="showAdminTab(&#39;plans&#39;)" class="px-gutter-md py-gutter-xs rounded bg-card-bg text-secondary-text font-label text-label-sm uppercase shrink-0 cursor-pointer">Plans</button>
+        <button type="button" onclick="showAdminTab(&#39;records&#39;)" class="px-gutter-md py-gutter-xs rounded bg-card-bg text-secondary-text font-label text-label-sm uppercase shrink-0 cursor-pointer">Records</button>
+        <button type="button" onclick="showAdminTab(&#39;payments&#39;)" class="px-gutter-md py-gutter-xs rounded bg-card-bg text-secondary-text font-label text-label-sm uppercase shrink-0 cursor-pointer">Payments</button>
+        <button type="button" onclick="showAdminTab(&#39;settings&#39;)" class="px-gutter-md py-gutter-xs rounded bg-card-bg text-secondary-text font-label text-label-sm uppercase shrink-0 cursor-pointer">Settings</button>
+      </div>
+
+      <main class="flex-1 p-gutter-md md:p-gutter-xl flex flex-col gap-gutter-xl">
+
+        <!-- OVERVIEW & ANALYTICS -->
+        <section id="admin-overview" class="admin-panel flex flex-col gap-gutter-xl">
+          <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-gutter-md">
+            <div class="bg-card-bg border border-border-subtle rounded-lg p-gutter-md">
+              <p class="font-body text-body-sm text-secondary-text">Total Users</p>
+              <p class="font-display text-headline-md text-primary-text tabular-nums mt-1">2,418</p>
+            </div>
+            <div class="bg-card-bg border border-border-subtle rounded-lg p-gutter-md">
+              <p class="font-body text-body-sm text-secondary-text">Active Members</p>
+              <p class="font-display text-headline-md text-primary-accent tabular-nums mt-1">1,984</p>
+            </div>
+            <div class="bg-card-bg border border-border-subtle rounded-lg p-gutter-md">
+              <p class="font-body text-body-sm text-secondary-text">Expired</p>
+              <p class="font-display text-headline-md text-error tabular-nums mt-1">434</p>
+            </div>
+            <div class="bg-card-bg border border-border-subtle rounded-lg p-gutter-md">
+              <p class="font-body text-body-sm text-secondary-text">Total Revenue</p>
+              <p class="font-display text-headline-md text-primary-text tabular-nums mt-1">$184.2K</p>
+            </div>
+            <div class="bg-card-bg border border-border-subtle rounded-lg p-gutter-md">
+              <p class="font-body text-body-sm text-secondary-text">Paid Orders</p>
+              <p class="font-display text-headline-md text-success tabular-nums mt-1">1,940</p>
+            </div>
+            <div class="bg-card-bg border border-border-subtle rounded-lg p-gutter-md">
+              <p class="font-body text-body-sm text-secondary-text">Pending</p>
+              <p class="font-display text-headline-md text-warning tabular-nums mt-1">19</p>
+            </div>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+            <div class="lg:col-span-8 bg-card-bg border border-border-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <h2 class="font-headline text-title-lg uppercase text-primary-text">Monthly Revenue &amp; Sales</h2>
+                <span class="font-mono text-mono-md text-primary-accent">+18.4% YoY</span>
+              </div>
+              <div class="h-48 grid grid-cols-6 items-end gap-gutter-md pt-gutter-md border-b border-border-subtle pb-gutter-sm">
+                <div class="flex flex-col items-center gap-gutter-xs"><div class="w-full bg-primary-accent/35 rounded-t h-20"></div><span class="font-mono text-label-sm text-secondary-text">JUL</span></div>
+                <div class="flex flex-col items-center gap-gutter-xs"><div class="w-full bg-primary-accent/45 rounded-t h-24"></div><span class="font-mono text-label-sm text-secondary-text">AUG</span></div>
+                <div class="flex flex-col items-center gap-gutter-xs"><div class="w-full bg-primary-accent/60 rounded-t h-28"></div><span class="font-mono text-label-sm text-secondary-text">SEP</span></div>
+                <div class="flex flex-col items-center gap-gutter-xs"><div class="w-full bg-primary-accent/75 rounded-t h-32"></div><span class="font-mono text-label-sm text-secondary-text">OCT</span></div>
+                <div class="flex flex-col items-center gap-gutter-xs"><div class="w-full bg-primary-accent/90 rounded-t h-36"></div><span class="font-mono text-label-sm text-secondary-text">NOV</span></div>
+                <div class="flex flex-col items-center gap-gutter-xs"><div class="w-full bg-primary-accent rounded-t h-40"></div><span class="font-mono text-label-sm text-primary-text">DEC</span></div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 bg-card-bg border border-border-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+              <h2 class="font-headline text-title-lg uppercase text-primary-text">Plan Distribution</h2>
+              <div class="flex flex-col gap-gutter-md pt-gutter-xs">
+                <div>
+                  <div class="flex justify-between text-body-sm mb-1"><span>Half Year (6 Mo)</span><span class="font-mono text-primary-accent">52%</span></div>
+                  <div class="h-2 rounded-full bg-secondary-bg"><div class="h-full bg-primary-accent rounded-full" style="width: 52%;"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-body-sm mb-1"><span>Annual (1 Yr)</span><span class="font-mono text-primary-text">31%</span></div>
+                  <div class="h-2 rounded-full bg-secondary-bg"><div class="h-full bg-primary-text rounded-full" style="width: 31%;"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-body-sm mb-1"><span>Monthly (1 Mo)</span><span class="font-mono text-secondary-text">17%</span></div>
+                  <div class="h-2 rounded-full bg-secondary-bg"><div class="h-full bg-secondary-text rounded-full" style="width: 17%;"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Transactions -->
+          <div class="bg-card-bg border border-border-subtle rounded-lg overflow-hidden">
+            <div class="p-gutter-lg border-b border-border-subtle flex items-center justify-between">
+              <h2 class="font-headline text-title-lg uppercase text-primary-text">Recent Transactions</h2>
+              <button type="button" onclick="showAdminTab(&#39;payments&#39;)" class="font-label text-label-md uppercase text-primary-accent cursor-pointer">View All</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-border-subtle">
+                    <th class="p-gutter-md font-label text-label-sm uppercase text-secondary-text">Transaction ID</th>
+                    <th class="p-gutter-md font-label text-label-sm uppercase text-secondary-text">Member</th>
+                    <th class="p-gutter-md font-label text-label-sm uppercase text-secondary-text">Plan</th>
+                    <th class="p-gutter-md font-label text-label-sm uppercase text-secondary-text">Amount</th>
+                    <th class="p-gutter-md font-label text-label-sm uppercase text-secondary-text">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border-subtle text-body-sm">
+                  <tr>
+                    <td class="p-gutter-md font-mono">pay_Rzp99412X</td>
+                    <td class="p-gutter-md">Alex Mercer</td>
+                    <td class="p-gutter-md">Half Year</td>
+                    <td class="p-gutter-md font-mono">$249.00</td>
+                    <td class="p-gutter-md"><span class="px-gutter-sm py-0.5 rounded-sm bg-success text-on-success font-label text-label-sm uppercase">Paid</span></td>
+                  </tr>
+                  <tr>
+                    <td class="p-gutter-md font-mono">pay_Rzp99380K</td>
+                    <td class="p-gutter-md">Priya Nair</td>
+                    <td class="p-gutter-md">Annual</td>
+                    <td class="p-gutter-md font-mono">$449.00</td>
+                    <td class="p-gutter-md"><span class="px-gutter-sm py-0.5 rounded-sm bg-success text-on-success font-label text-label-sm uppercase">Paid</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- USERS MANAGEMENT -->
+        <section id="admin-users" class="admin-panel hidden flex flex-col gap-gutter-lg">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+            <h1 class="font-headline text-headline-lg uppercase text-primary-text">Users Management</h1>
+            <div class="flex gap-gutter-sm">
+              <input id="user-search" type="search" oninput="filterUsers()" placeholder="Search name or email..." class="px-gutter-md py-gutter-xs rounded bg-secondary-bg border border-border-subtle text-primary-text text-body-sm">
+            </div>
+          </div>
+          <div class="overflow-x-auto bg-card-bg border border-border-subtle rounded-lg">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-border-subtle">
+                  <th class="p-gutter-md font-label text-label-sm uppercase text-secondary-text">Name</th>
+                  <th class="p-gutter-md font-label text-label-sm uppercase text-secondary-text">Email</th>
+                  <th class="p-gutter-md font-label text-label-sm uppercase text-secondary-text">Phone</th>
+                  <th class="p-gutter-md font-label text-label-sm uppercase text-secondary-text">Joined</th>
+                  <th class="p-gutter-md font-label text-label-sm uppercase text-secondary-text">Status</th>
+                  <th class="p-gutter-md font-label text-label-sm uppercase text-secondary-text">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody" class="divide-y divide-border-subtle text-body-sm">
+                <tr class="user-row">
+                  <td class="p-gutter-md font-medium text-primary-text">Alex Mercer</td>
+                  <td class="p-gutter-md text-secondary-text">alex.mercer@fitzone.club</td>
+                  <td class="p-gutter-md font-mono">+1 555-284-1102</td>
+                  <td class="p-gutter-md">12 Oct 2026</td>
+                  <td class="p-gutter-md"><span class="px-gutter-sm py-0.5 rounded-sm bg-success text-on-success font-label text-label-sm uppercase">Active</span></td>
+                  <td class="p-gutter-md"><button type="button" class="text-primary-accent font-label text-label-sm uppercase cursor-pointer">Deactivate</button></td>
+                </tr>
+                <tr class="user-row">
+                  <td class="p-gutter-md font-medium text-primary-text">Hannah Kim</td>
+                  <td class="p-gutter-md text-secondary-text">hannah.kim@fitzone.club</td>
+                  <td class="p-gutter-md font-mono">+1 555-492-3310</td>
+                  <td class="p-gutter-md">04 Jan 2026</td>
+                  <td class="p-gutter-md"><span class="px-gutter-sm py-0.5 rounded-sm bg-error text-on-error font-label text-label-sm uppercase">Expired</span></td>
+                  <td class="p-gutter-md"><button type="button" class="text-primary-accent font-label text-label-sm uppercase cursor-pointer">Activate</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- MEMBERSHIP PLAN MANAGEMENT -->
+        <section id="admin-plans" class="admin-panel hidden flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between">
+            <h1 class="font-headline text-headline-lg uppercase text-primary-text">Membership Plans</h1>
+            <button type="button" onclick="document.getElementById(&#39;plan-editor-modal&#39;).classList.remove(&#39;hidden&#39;)" class="px-gutter-lg py-gutter-sm rounded bg-primary-accent text-on-primary-accent font-label text-label-md uppercase cursor-pointer">Add Plan</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+            <div class="bg-card-bg border border-border-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+              <h2 class="font-headline text-title-lg uppercase">Monthly · $49</h2>
+              <p class="font-body text-body-sm text-secondary-text">Duration: 1 Month · Active</p>
+              <div class="flex gap-gutter-sm pt-gutter-sm">
+                <button type="button" onclick="document.getElementById(&#39;plan-editor-modal&#39;).classList.remove(&#39;hidden&#39;)" class="px-gutter-md py-gutter-xs rounded bg-secondary-bg border border-border-subtle text-primary-text font-label text-label-sm uppercase cursor-pointer">Edit</button>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded bg-secondary-bg border border-border-subtle text-error font-label text-label-sm uppercase cursor-pointer">Deactivate</button>
+              </div>
+            </div>
+            <div class="bg-card-bg border border-primary-accent rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+              <h2 class="font-headline text-title-lg uppercase">Half Year · $249</h2>
+              <p class="font-body text-body-sm text-secondary-text">Duration: 6 Months · Popular</p>
+              <div class="flex gap-gutter-sm pt-gutter-sm">
+                <button type="button" onclick="document.getElementById(&#39;plan-editor-modal&#39;).classList.remove(&#39;hidden&#39;)" class="px-gutter-md py-gutter-xs rounded bg-secondary-bg border border-border-subtle text-primary-text font-label text-label-sm uppercase cursor-pointer">Edit</button>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded bg-secondary-bg border border-border-subtle text-error font-label text-label-sm uppercase cursor-pointer">Deactivate</button>
+              </div>
+            </div>
+            <div class="bg-card-bg border border-border-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+              <h2 class="font-headline text-title-lg uppercase">Annual · $449</h2>
+              <p class="font-body text-body-sm text-secondary-text">Duration: 1 Year · Active</p>
+              <div class="flex gap-gutter-sm pt-gutter-sm">
+                <button type="button" onclick="document.getElementById(&#39;plan-editor-modal&#39;).classList.remove(&#39;hidden&#39;)" class="px-gutter-md py-gutter-xs rounded bg-secondary-bg border border-border-subtle text-primary-text font-label text-label-sm uppercase cursor-pointer">Edit</button>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded bg-secondary-bg border border-border-subtle text-error font-label text-label-sm uppercase cursor-pointer">Deactivate</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MEMBERSHIP RECORDS -->
+        <section id="admin-records" class="admin-panel hidden flex flex-col gap-gutter-lg">
+          <h1 class="font-headline text-headline-lg uppercase text-primary-text">Membership Records</h1>
+          <div class="overflow-x-auto bg-card-bg border border-border-subtle rounded-lg">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-border-subtle">
+                  <th class="p-gutter-md font-label text-label-sm uppercase text-secondary-text">Member</th>
+                  <th class="p-gutter-md font-label text-label-sm uppercase text-secondary-text">Selected Plan</th>
+                  <th class="p-gutter-md font-label text-label-sm uppercase text-secondary-text">Start Date</th>
+                  <th class="p-gutter-md font-label text-label-sm uppercase text-secondary-text">Expiry Date</th>
+                  <th class="p-gutter-md font-label text-label-sm uppercase text-secondary-text">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border-subtle text-body-sm">
+                <tr>
+                  <td class="p-gutter-md">Alex Mercer</td>
+                  <td class="p-gutter-md">Half Year</td>
+                  <td class="p-gutter-md font-mono">12 Oct 2026</td>
+                  <td class="p-gutter-md font-mono">12 Apr 2027</td>
+                  <td class="p-gutter-md"><span class="px-gutter-sm py-0.5 rounded-sm bg-success text-on-success font-label text-label-sm uppercase">Active</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- PAYMENT MANAGEMENT -->
+        <section id="admin-payments" class="admin-panel hidden flex flex-col gap-gutter-lg">
+          <h1 class="font-headline text-headline-lg uppercase text-primary-text">Payment Management</h1>
+          <div class="overflow-x-auto bg-card-bg border border-border-subtle rounded-lg">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-border-subtle">
+                  <th class="p-gutter-md font-label text-label-sm uppercase text-secondary-text">Transaction ID</th>
+                  <th class="p-gutter-md font-label text-label-sm uppercase text-secondary-text">User</th>
+                  <th class="p-gutter-md font-label text-label-sm uppercase text-secondary-text">Membership</th>
+                  <th class="p-gutter-md font-label text-label-sm uppercase text-secondary-text">Amount</th>
+                  <th class="p-gutter-md font-label text-label-sm uppercase text-secondary-text">Date</th>
+                  <th class="p-gutter-md font-label text-label-sm uppercase text-secondary-text">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border-subtle text-body-sm">
+                <tr>
+                  <td class="p-gutter-md font-mono">pay_Rzp99412X</td>
+                  <td class="p-gutter-md">Alex Mercer</td>
+                  <td class="p-gutter-md">Half Year</td>
+                  <td class="p-gutter-md font-mono">$249.00</td>
+                  <td class="p-gutter-md">12 Oct 2026</td>
+                  <td class="p-gutter-md"><span class="px-gutter-sm py-0.5 rounded-sm bg-success text-on-success font-label text-label-sm uppercase">Success</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section id="admin-settings" class="admin-panel hidden flex flex-col gap-gutter-lg">
+          <h1 class="font-headline text-headline-lg uppercase text-primary-text">Admin Settings</h1>
+          <form onsubmit="event.preventDefault()" class="max-w-lg bg-card-bg border border-border-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-primary-text">Admin Name</span>
+              <input type="text" value="Marcus Vance (Club Director)" class="w-full px-gutter-md py-gutter-sm rounded bg-secondary-bg border border-border-subtle text-primary-text font-body text-body-md">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-primary-text">Admin Email</span>
+              <input type="email" value="admin@fitzone.club" class="w-full px-gutter-md py-gutter-sm rounded bg-secondary-bg border border-border-subtle text-primary-text font-body text-body-md">
+            </label>
+            <button type="submit" class="self-start px-gutter-lg py-gutter-sm rounded bg-primary-accent text-on-primary-accent font-label text-label-md uppercase cursor-pointer">Save Settings</button>
+          </form>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- PLAN CRUD MODAL -->
+  <div id="plan-editor-modal" class="hidden fixed inset-0 z-50 bg-primary-bg/80 flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title">
+    <div class="bg-card-bg border border-border-subtle rounded-lg max-w-md w-full p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <h3 id="plan-modal-title" class="font-headline text-headline-md uppercase text-primary-text">Configure Plan</h3>
+        <button type="button" onclick="document.getElementById(&#39;plan-editor-modal&#39;).classList.add(&#39;hidden&#39;)" class="text-secondary-text hover:text-primary-text cursor-pointer">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <label class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-md text-primary-text">Plan Name</span>
+        <input type="text" value="Half Year" class="w-full px-gutter-md py-gutter-sm rounded bg-secondary-bg border border-border-subtle text-primary-text text-body-md">
+      </label>
+      <div class="grid grid-cols-2 gap-gutter-md">
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-primary-text">Duration</span>
+          <input type="text" value="6 Months" class="w-full px-gutter-md py-gutter-sm rounded bg-secondary-bg border border-border-subtle text-primary-text text-body-md">
+        </label>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-primary-text">Sample Price</span>
+          <input type="text" value="$249" class="w-full px-gutter-md py-gutter-sm rounded bg-secondary-bg border border-border-subtle text-primary-text text-body-md">
+        </label>
+      </div>
+      <div class="flex justify-end gap-gutter-sm pt-gutter-sm">
+        <button type="button" onclick="document.getElementById(&#39;plan-editor-modal&#39;).classList.add(&#39;hidden&#39;)" class="px-gutter-md py-gutter-sm rounded bg-secondary-bg border border-border-subtle text-primary-text font-label text-label-md uppercase cursor-pointer">Cancel</button>
+        <button type="button" onclick="document.getElementById(&#39;plan-editor-modal&#39;).classList.add(&#39;hidden&#39;)" class="px-gutter-lg py-gutter-sm rounded bg-primary-accent text-on-primary-accent font-label text-label-md uppercase cursor-pointer">Save Plan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showAdminTab(name) {
+      document.querySelectorAll('.admin-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById('admin-' + name).classList.remove('hidden');
+      document.querySelectorAll('.admin-nav').forEach(btn => {
+        const active = btn.getAttribute('data-atab') === name;
+        btn.classList.toggle('bg-card-bg', active);
+        btn.classList.toggle('text-primary-accent', active);
+        btn.classList.toggle('text-secondary-text', !active);
+      });
+    }
+    function filterUsers() {
+      const q = document.getElementById('user-search').value.toLowerCase();
+      document.querySelectorAll('.user-row').forEach(row => {
+        row.classList.toggle('hidden', !row.textContent.toLowerCase().includes(q));
+      });
+    }
+  </script>
+
+
+</body></html>

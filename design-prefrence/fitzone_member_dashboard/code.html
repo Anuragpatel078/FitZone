@@ -1,0 +1,433 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FITZONE — Member Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-bg': '#0B0B0D',
+        'secondary-bg': '#151518',
+        'card-bg': '#1C1C20',
+        'primary-accent': '#B4FF39',
+        'on-primary-accent': '#000000',
+        'secondary-accent': '#C8FF6B',
+        'on-secondary-accent': '#000000',
+        'primary-text': '#FFFFFF',
+        'secondary-text': '#A1A1AA',
+        'border-subtle': '#303036',
+        'surface': '#0B0B0D',
+        'on-surface': '#FFFFFF',
+        'surface-container-low': '#151518',
+        'surface-container': '#1C1C20',
+        'surface-container-high': '#25252B',
+        'on-surface-variant': '#A1A1AA',
+        'outline': '#303036',
+        'outline-variant': '#47464A',
+        'primary': '#B4FF39',
+        'on-primary': '#000000',
+        'primary-container': '#1F2E00',
+        'on-primary-container': '#E2FFAD',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'error': '#FF5449',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mona Sans"', 'sans-serif'],
+        'headline': ['"Mona Sans"', 'sans-serif'],
+        'title': ['"Mona Sans"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Mona Sans"', 'sans-serif'],
+        'mono': ['"Reddit Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '800' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.8px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400..800&amp;family=Commissioner:wght@400..700&amp;family=Reddit+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-primary-bg text-primary-text font-body antialiased selection:bg-primary-accent selection:text-on-primary-accent">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row bg-primary-bg text-primary-text" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- SIDEBAR (Desktop Fixed / Mobile Collapsible) -->
+    <aside id="member-sidebar" class="hidden lg:flex lg:w-64 shrink-0 bg-secondary-bg border-r border-border-subtle flex-col justify-between min-h-[1024px] p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <a href="../home/Home.html" class="flex items-center gap-gutter-sm">
+          <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="36" height="36" rx="6" fill="#1C1C20" stroke="#303036"></rect>
+            <path d="M9 11H27V15H14V17.5H23V21.5H14V26H9V11Z" fill="#FFFFFF"></path>
+            <path d="M23 11L27 11L21 26H17L23 11Z" fill="#B4FF39"></path>
+          </svg>
+          <span class="font-display text-title-lg uppercase text-primary-text" data-design-text-token="title-lg">FITZONE</span>
+        </a>
+
+        <nav aria-label="Member Dashboard Navigation" class="flex flex-col gap-gutter-xs">
+          <button type="button" onclick="showTab(&#39;overview&#39;)" data-tab="overview" class="dash-nav flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-card-bg text-primary-accent font-label text-label-md uppercase text-left cursor-pointer">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </button>
+          <button type="button" onclick="showTab(&#39;membership&#39;)" data-tab="membership" class="dash-nav flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-secondary-text hover:text-primary-text hover:bg-card-bg font-label text-label-md uppercase text-left cursor-pointer">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">card_membership</span>
+            <span>My Membership</span>
+          </button>
+          <button type="button" onclick="showTab(&#39;plans&#39;)" data-tab="plans" class="dash-nav flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-secondary-text hover:text-primary-text hover:bg-card-bg font-label text-label-md uppercase text-left cursor-pointer">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">bolt</span>
+            <span>Available Plans</span>
+          </button>
+          <button type="button" onclick="showTab(&#39;payments&#39;)" data-tab="payments" class="dash-nav flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-secondary-text hover:text-primary-text hover:bg-card-bg font-label text-label-md uppercase text-left cursor-pointer">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">receipt_long</span>
+            <span>Payment History</span>
+          </button>
+          <button type="button" onclick="showTab(&#39;profile&#39;)" data-tab="profile" class="dash-nav flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-secondary-text hover:text-primary-text hover:bg-card-bg font-label text-label-md uppercase text-left cursor-pointer">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+            <span>My Profile</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-lg border-t border-border-subtle">
+        <a href="../login/Login.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-secondary-text hover:text-error font-label text-label-md uppercase">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header -->
+      <header class="h-20 bg-secondary-bg border-b border-border-subtle px-gutter-md md:px-gutter-xl flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" onclick="toggleMobileSidebar()" aria-label="Toggle sidebar" class="lg:hidden w-10 h-10 rounded bg-card-bg border border-border-subtle flex items-center justify-center text-primary-text cursor-pointer">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+          <span class="font-headline text-title-lg uppercase text-primary-text" data-design-text-token="title-lg">Member Dashboard</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <a href="../home/Home.html" class="hidden sm:inline-flex font-label text-label-md uppercase text-secondary-text hover:text-primary-text">Public Site</a>
+          <div class="flex items-center gap-gutter-sm pl-gutter-md border-l border-border-subtle">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAhjgubdeCZpSOjWJj0crPubIdVu2C4Ffdni5NK-Q9bXLswDB3jMnoYI04fpbiVnPwKSXT4Bdm_h0w8O9_okIA4onJRv0WYHa3DXexxW1nfetDAXbyXeqaepD4k-XCEZYRb9pw9_6PZSXd2kMfv95dkPCbbOn43D2cE2g-ww1wa1L9x8UxpCFll9CkluW5n9b_unio-Wrz4CIhiDl-k9mL5_uo8gDrK-LZK2nkFv6uTUnfOswpcqA" alt="Alex Mercer avatar" class="w-9 h-9 rounded-full object-cover border border-border-subtle">
+            <div class="hidden sm:block">
+              <p class="font-headline text-title-md text-primary-text leading-tight">Alex Mercer</p>
+              <p class="font-body text-body-sm text-secondary-text leading-tight">ID: FZ-2049</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Mobile Tab Bar -->
+      <div class="lg:hidden flex overflow-x-auto gap-gutter-xs p-gutter-sm bg-secondary-bg border-b border-border-subtle">
+        <button type="button" onclick="showTab(&#39;overview&#39;)" class="px-gutter-md py-gutter-xs rounded bg-card-bg text-primary-accent font-label text-label-sm uppercase shrink-0 cursor-pointer">Overview</button>
+        <button type="button" onclick="showTab(&#39;membership&#39;)" class="px-gutter-md py-gutter-xs rounded bg-card-bg text-secondary-text font-label text-label-sm uppercase shrink-0 cursor-pointer">Membership</button>
+        <button type="button" onclick="showTab(&#39;plans&#39;)" class="px-gutter-md py-gutter-xs rounded bg-card-bg text-secondary-text font-label text-label-sm uppercase shrink-0 cursor-pointer">Plans</button>
+        <button type="button" onclick="showTab(&#39;payments&#39;)" class="px-gutter-md py-gutter-xs rounded bg-card-bg text-secondary-text font-label text-label-sm uppercase shrink-0 cursor-pointer">Payments</button>
+        <button type="button" onclick="showTab(&#39;profile&#39;)" class="px-gutter-md py-gutter-xs rounded bg-card-bg text-secondary-text font-label text-label-sm uppercase shrink-0 cursor-pointer">Profile</button>
+      </div>
+
+      <main class="flex-1 p-gutter-md md:p-gutter-xl flex flex-col gap-gutter-xl">
+
+        <!-- TAB 1: OVERVIEW -->
+        <section id="panel-overview" class="tab-panel flex flex-col gap-gutter-lg">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+            <div>
+              <h1 class="font-headline text-headline-lg uppercase text-primary-text" data-design-text-token="headline-lg">Welcome back, Alex</h1>
+              <p class="font-body text-body-md text-secondary-text" data-design-text-token="body-md">Your Half-Year membership is active and in good standing.</p>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <a href="../checkout/RazorpayCheckout.html" class="px-gutter-lg py-gutter-sm rounded bg-primary-accent text-on-primary-accent hover:bg-secondary-accent font-label text-label-lg uppercase">Renew Plan</a>
+            </div>
+          </div>
+
+          <!-- Current Membership Card -->
+          <div class="bg-card-bg border border-primary-accent rounded-lg p-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center">
+            <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-success text-on-success font-label text-label-sm uppercase">Active</span>
+                <span class="font-label text-label-md uppercase text-secondary-text">Current Plan</span>
+              </div>
+              <h2 class="font-display text-headline-lg uppercase text-primary-text">Half Year Performance</h2>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-gutter-md pt-gutter-xs">
+                <div>
+                  <p class="font-body text-body-sm text-secondary-text">Start Date</p>
+                  <p class="font-mono text-mono-md text-primary-text tabular-nums">12 Oct 2026</p>
+                </div>
+                <div>
+                  <p class="font-body text-body-sm text-secondary-text">Expiry Date</p>
+                  <p class="font-mono text-mono-md text-primary-text tabular-nums">12 Apr 2027</p>
+                </div>
+                <div>
+                  <p class="font-body text-body-sm text-secondary-text">Remaining</p>
+                  <p class="font-mono text-mono-md text-primary-accent tabular-nums">124 Days</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-secondary-bg border border-border-subtle rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-md uppercase text-primary-text">Cycle Progress</span>
+                <span class="font-mono text-mono-md text-primary-accent tabular-nums">32% elapsed</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-card-bg overflow-hidden">
+                <div class="h-full bg-primary-accent rounded-full" style="width: 32%;"></div>
+              </div>
+              <p class="font-body text-body-sm text-secondary-text">58 of 182 days completed · Auto-renewal off</p>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+            <button type="button" onclick="showTab(&#39;plans&#39;)" class="bg-card-bg border border-border-subtle hover:border-primary-accent rounded-lg p-gutter-lg text-left flex items-center justify-between gap-gutter-md cursor-pointer">
+              <div>
+                <h3 class="font-headline text-title-md uppercase text-primary-text">Upgrade Membership</h3>
+                <p class="font-body text-body-sm text-secondary-text">Switch to Annual for priority coaching</p>
+              </div>
+              <span class="material-symbols-outlined text-title-lg text-primary-accent" aria-hidden="true">arrow_forward</span>
+            </button>
+            <button type="button" onclick="showTab(&#39;payments&#39;)" class="bg-card-bg border border-border-subtle hover:border-primary-accent rounded-lg p-gutter-lg text-left flex items-center justify-between gap-gutter-md cursor-pointer">
+              <div>
+                <h3 class="font-headline text-title-md uppercase text-primary-text">View Invoices</h3>
+                <p class="font-body text-body-sm text-secondary-text">Download Razorpay payment receipts</p>
+              </div>
+              <span class="material-symbols-outlined text-title-lg text-primary-accent" aria-hidden="true">receipt_long</span>
+            </button>
+            <button type="button" onclick="showTab(&#39;profile&#39;)" class="bg-card-bg border border-border-subtle hover:border-primary-accent rounded-lg p-gutter-lg text-left flex items-center justify-between gap-gutter-md cursor-pointer">
+              <div>
+                <h3 class="font-headline text-title-md uppercase text-primary-text">Update Profile</h3>
+                <p class="font-body text-body-sm text-secondary-text">Manage contact info &amp; password</p>
+              </div>
+              <span class="material-symbols-outlined text-title-lg text-primary-accent" aria-hidden="true">settings</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- TAB 2: MY MEMBERSHIP -->
+        <section id="panel-membership" class="tab-panel hidden flex flex-col gap-gutter-lg">
+          <h1 class="font-headline text-headline-lg uppercase text-primary-text">My Membership</h1>
+          <div class="bg-card-bg border border-border-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-lg">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
+              <div>
+                <p class="font-body text-body-sm text-secondary-text">Current Plan</p>
+                <p class="font-headline text-title-lg uppercase text-primary-text">Half Year Membership</p>
+              </div>
+              <div>
+                <p class="font-body text-body-sm text-secondary-text">Plan Duration</p>
+                <p class="font-headline text-title-lg text-primary-text">6 Months</p>
+              </div>
+              <div>
+                <p class="font-body text-body-sm text-secondary-text">Status</p>
+                <span class="inline-flex mt-1 px-gutter-sm py-gutter-xs rounded-sm bg-success text-on-success font-label text-label-sm uppercase">Active</span>
+              </div>
+              <div>
+                <p class="font-body text-body-sm text-secondary-text">Purchase Date</p>
+                <p class="font-mono text-mono-md text-primary-text tabular-nums">12 Oct 2026</p>
+              </div>
+              <div>
+                <p class="font-body text-body-sm text-secondary-text">Start Date</p>
+                <p class="font-mono text-mono-md text-primary-text tabular-nums">12 Oct 2026</p>
+              </div>
+              <div>
+                <p class="font-body text-body-sm text-secondary-text">Expiry Date</p>
+                <p class="font-mono text-mono-md text-primary-accent tabular-nums">12 Apr 2027</p>
+              </div>
+            </div>
+            <div class="pt-gutter-md border-t border-border-subtle flex justify-end">
+              <a href="../checkout/RazorpayCheckout.html" class="px-gutter-lg py-gutter-sm rounded bg-primary-accent text-on-primary-accent hover:bg-secondary-accent font-label text-label-lg uppercase">Renew Membership</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: AVAILABLE PLANS -->
+        <section id="panel-plans" class="tab-panel hidden flex flex-col gap-gutter-lg">
+          <h1 class="font-headline text-headline-lg uppercase text-primary-text">Available Plans</h1>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+            <article class="bg-card-bg border border-border-subtle rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+              <div>
+                <h2 class="font-headline text-title-lg uppercase text-primary-text">Monthly</h2>
+                <p class="font-display text-headline-lg text-primary-text tabular-nums mt-gutter-sm">$49 <span class="text-body-sm font-body text-secondary-text">/ 1 mo</span></p>
+                <p class="font-body text-body-sm text-secondary-text mt-gutter-sm">Full gym access, basic guidance, and dashboard tracking.</p>
+              </div>
+              <a href="../checkout/RazorpayCheckout.html" class="w-full text-center py-gutter-sm rounded bg-secondary-bg border border-border-subtle hover:border-primary-accent text-primary-text font-label text-label-md uppercase">Select Plan</a>
+            </article>
+            <article class="bg-card-bg border-2 border-primary-accent rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+              <div>
+                <span class="font-label text-label-sm uppercase text-primary-accent">Current Plan</span>
+                <h2 class="font-headline text-title-lg uppercase text-primary-text">Half Year</h2>
+                <p class="font-display text-headline-lg text-primary-text tabular-nums mt-gutter-sm">$249 <span class="text-body-sm font-body text-secondary-text">/ 6 mo</span></p>
+                <p class="font-body text-body-sm text-secondary-text mt-gutter-sm">All monthly features, fitness assessment, and progress tracking.</p>
+              </div>
+              <a href="../checkout/RazorpayCheckout.html" class="w-full text-center py-gutter-sm rounded bg-primary-accent text-on-primary-accent font-label text-label-md uppercase">Extend Plan</a>
+            </article>
+            <article class="bg-card-bg border border-border-subtle rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+              <div>
+                <h2 class="font-headline text-title-lg uppercase text-primary-text">Annual</h2>
+                <p class="font-display text-headline-lg text-primary-text tabular-nums mt-gutter-sm">$449 <span class="text-body-sm font-body text-secondary-text">/ 1 yr</span></p>
+                <p class="font-body text-body-sm text-secondary-text mt-gutter-sm">All half-year features plus priority trainer consultation.</p>
+              </div>
+              <a href="../checkout/RazorpayCheckout.html" class="w-full text-center py-gutter-sm rounded bg-secondary-bg border border-border-subtle hover:border-primary-accent text-primary-text font-label text-label-md uppercase">Upgrade Plan</a>
+            </article>
+          </div>
+        </section>
+
+        <!-- TAB 4: PAYMENT HISTORY -->
+        <section id="panel-payments" class="tab-panel hidden flex flex-col gap-gutter-lg">
+          <h1 class="font-headline text-headline-lg uppercase text-primary-text">Payment History</h1>
+          <div class="overflow-x-auto bg-card-bg border border-border-subtle rounded-lg">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-border-subtle">
+                  <th class="p-gutter-md font-label text-label-md uppercase text-secondary-text">Transaction ID</th>
+                  <th class="p-gutter-md font-label text-label-md uppercase text-secondary-text">Membership Plan</th>
+                  <th class="p-gutter-md font-label text-label-md uppercase text-secondary-text">Amount</th>
+                  <th class="p-gutter-md font-label text-label-md uppercase text-secondary-text">Date</th>
+                  <th class="p-gutter-md font-label text-label-md uppercase text-secondary-text">Status</th>
+                  <th class="p-gutter-md font-label text-label-md uppercase text-secondary-text">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border-subtle font-body text-body-md">
+                <tr>
+                  <td class="p-gutter-md font-mono text-mono-md text-primary-text tabular-nums">pay_Rzp94821A</td>
+                  <td class="p-gutter-md text-primary-text">Half Year Membership</td>
+                  <td class="p-gutter-md font-mono text-mono-md text-primary-text tabular-nums">$249.00</td>
+                  <td class="p-gutter-md text-secondary-text tabular-nums">12 Oct 2026</td>
+                  <td class="p-gutter-md"><span class="px-gutter-sm py-0.5 rounded-sm bg-success text-on-success font-label text-label-sm uppercase">Paid</span></td>
+                  <td class="p-gutter-md"><button type="button" onclick="alert(&#39;Razorpay Receipt #pay_Rzp94821A — Paid $249.00&#39;)" class="font-label text-label-md uppercase text-primary-accent cursor-pointer">View Details</button></td>
+                </tr>
+                <tr>
+                  <td class="p-gutter-md font-mono text-mono-md text-primary-text tabular-nums">pay_Rzp71033B</td>
+                  <td class="p-gutter-md text-primary-text">Monthly Membership</td>
+                  <td class="p-gutter-md font-mono text-mono-md text-primary-text tabular-nums">$49.00</td>
+                  <td class="p-gutter-md text-secondary-text tabular-nums">10 Sep 2026</td>
+                  <td class="p-gutter-md"><span class="px-gutter-sm py-0.5 rounded-sm bg-success text-on-success font-label text-label-sm uppercase">Paid</span></td>
+                  <td class="p-gutter-md"><button type="button" onclick="alert(&#39;Razorpay Receipt #pay_Rzp71033B — Paid $49.00&#39;)" class="font-label text-label-md uppercase text-primary-accent cursor-pointer">View Details</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 5: MY PROFILE -->
+        <section id="panel-profile" class="tab-panel hidden flex flex-col gap-gutter-lg">
+          <h1 class="font-headline text-headline-lg uppercase text-primary-text">My Profile</h1>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
+            <form onsubmit="event.preventDefault()" class="bg-card-bg border border-border-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+              <h2 class="font-headline text-title-lg uppercase text-primary-text">Personal Details</h2>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-primary-text">Full Name</span>
+                <input type="text" value="Alex Mercer" class="w-full px-gutter-md py-gutter-sm rounded bg-secondary-bg border border-border-subtle text-primary-text font-body text-body-md">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-primary-text">Email Address</span>
+                <input type="email" value="alex.mercer@fitzone.club" class="w-full px-gutter-md py-gutter-sm rounded bg-secondary-bg border border-border-subtle text-primary-text font-body text-body-md">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-primary-text">Phone Number</span>
+                <input type="tel" value="+1 (555) 284-1102" class="w-full px-gutter-md py-gutter-sm rounded bg-secondary-bg border border-border-subtle text-primary-text font-body text-body-md">
+              </label>
+              <button type="submit" class="self-start px-gutter-lg py-gutter-sm rounded bg-primary-accent text-on-primary-accent font-label text-label-md uppercase cursor-pointer">Save Changes</button>
+            </form>
+
+            <form onsubmit="event.preventDefault()" class="bg-card-bg border border-border-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+              <h2 class="font-headline text-title-lg uppercase text-primary-text">Change Password</h2>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-primary-text">Current Password</span>
+                <input type="password" placeholder="Enter current password" class="w-full px-gutter-md py-gutter-sm rounded bg-secondary-bg border border-border-subtle text-primary-text font-body text-body-md">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-primary-text">New Password</span>
+                <input type="password" placeholder="Enter new password" class="w-full px-gutter-md py-gutter-sm rounded bg-secondary-bg border border-border-subtle text-primary-text font-body text-body-md">
+              </label>
+              <button type="submit" class="self-start px-gutter-lg py-gutter-sm rounded bg-secondary-bg border border-border-subtle hover:border-primary-accent text-primary-text font-label text-label-md uppercase cursor-pointer">Update Password</button>
+            </form>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function showTab(name) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById('panel-' + name).classList.remove('hidden');
+      document.querySelectorAll('.dash-nav').forEach(btn => {
+        const active = btn.getAttribute('data-tab') === name;
+        btn.classList.toggle('bg-card-bg', active);
+        btn.classList.toggle('text-primary-accent', active);
+        btn.classList.toggle('text-secondary-text', !active);
+      });
+    }
+    function toggleMobileSidebar() {
+      const sb = document.getElementById('member-sidebar');
+      sb.classList.toggle('hidden');
+    }
+  </script>
+
+
+</body></html>

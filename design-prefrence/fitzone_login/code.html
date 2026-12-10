@@ -1,0 +1,266 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FITZONE — Login</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-bg': '#0B0B0D',
+        'secondary-bg': '#151518',
+        'card-bg': '#1C1C20',
+        'primary-accent': '#B4FF39',
+        'on-primary-accent': '#000000',
+        'secondary-accent': '#C8FF6B',
+        'on-secondary-accent': '#000000',
+        'primary-text': '#FFFFFF',
+        'secondary-text': '#A1A1AA',
+        'border-subtle': '#303036',
+        'surface': '#0B0B0D',
+        'on-surface': '#FFFFFF',
+        'surface-container-low': '#151518',
+        'surface-container': '#1C1C20',
+        'surface-container-high': '#25252B',
+        'on-surface-variant': '#A1A1AA',
+        'outline': '#303036',
+        'outline-variant': '#47464A',
+        'primary': '#B4FF39',
+        'on-primary': '#000000',
+        'primary-container': '#1F2E00',
+        'on-primary-container': '#E2FFAD',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'error': '#FF5449',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mona Sans"', 'sans-serif'],
+        'headline': ['"Mona Sans"', 'sans-serif'],
+        'title': ['"Mona Sans"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Mona Sans"', 'sans-serif'],
+        'mono': ['"Reddit Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '800' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.8px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400..800&amp;family=Commissioner:wght@400..700&amp;family=Reddit+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-primary-bg text-primary-text font-body antialiased selection:bg-primary-accent selection:text-on-primary-accent">
+  <div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-12 bg-primary-bg text-primary-text" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- LEFT VISUAL PANEL -->
+    <div class="hidden lg:flex lg:col-span-6 relative overflow-hidden border-r border-border-subtle flex-col justify-between p-gutter-xl">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrCrKC8W90fqgZzlTd2C-dtv441pl87INv28wRqV-EZlfsS754IfNwUzw5Fw3j9nvnpw0asufEHByGb0vvKt-eZQPzsDQXetYPXe5CCCDeZLTIUGBFzga_jardbvN19Vu_yoRJdq8zT9sXU0ruRFWwS_ey7zVwvskgs3lO7RQcexOMhMuWAlEJX4nBtRr25PstqvCPs2kpCgnFAEL1sjGjzXdY2UNowYumWjmPQanKuY0Xo" alt="FITZONE dark strength floor with neon lime green lighting" class="absolute inset-0 w-full h-full object-cover">
+      <div class="absolute inset-0 bg-gradient-to-t from-primary-bg via-primary-bg/65 to-primary-bg/40"></div>
+
+      <div class="relative z-10 flex items-center justify-between">
+        <a href="../home/Home.html" class="flex items-center gap-gutter-sm">
+          <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="36" height="36" rx="6" fill="#1C1C20" stroke="#303036"></rect>
+            <path d="M9 11H27V15H14V17.5H23V21.5H14V26H9V11Z" fill="#FFFFFF"></path>
+            <path d="M23 11L27 11L21 26H17L23 11Z" fill="#B4FF39"></path>
+          </svg>
+          <span class="font-display text-title-lg tracking-wider uppercase text-primary-text" data-design-text-token="title-lg">FITZONE</span>
+        </a>
+        <a href="../home/Home.html" class="font-label text-label-md uppercase text-secondary-text hover:text-primary-text" data-design-text-token="label-md">Back to Site</a>
+      </div>
+
+      <div class="relative z-10 max-w-md flex flex-col gap-gutter-md">
+        <span class="font-label text-label-md uppercase text-primary-accent" data-design-text-token="label-md">Member Access</span>
+        <h2 class="font-display text-display-lg uppercase text-primary-text text-balance" data-design-text-token="display-lg">
+          CONSISTENCY BUILDS STRENGTH.
+        </h2>
+        <p class="font-body text-body-md text-secondary-text text-pretty" data-design-text-token="body-md">
+          Sign in to track your remaining membership days, renew your plan, and review your training milestones.
+        </p>
+      </div>
+    </div>
+
+    <!-- RIGHT LOGIN FORM -->
+    <div class="lg:col-span-6 flex flex-col justify-center px-gutter-md sm:px-gutter-xl py-section-sm">
+      <div class="max-w-md w-full mx-auto flex flex-col gap-gutter-lg">
+        <!-- Mobile Brand Header -->
+        <div class="lg:hidden flex items-center justify-between pb-gutter-md border-b border-border-subtle">
+          <a href="../home/Home.html" class="flex items-center gap-gutter-sm">
+            <svg width="30" height="30" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect width="36" height="36" rx="6" fill="#1C1C20" stroke="#303036"></rect>
+              <path d="M9 11H27V15H14V17.5H23V21.5H14V26H9V11Z" fill="#FFFFFF"></path>
+              <path d="M23 11L27 11L21 26H17L23 11Z" fill="#B4FF39"></path>
+            </svg>
+            <span class="font-display text-title-lg uppercase text-primary-text" data-design-text-token="title-lg">FITZONE</span>
+          </a>
+          <a href="../home/Home.html" class="font-label text-label-md uppercase text-secondary-text">Home</a>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md uppercase text-primary-accent" data-design-text-token="label-md">Member Portal</span>
+          <h1 class="font-headline text-headline-lg uppercase text-primary-text" data-design-text-token="headline-lg">Welcome Back</h1>
+          <p class="font-body text-body-md text-secondary-text" data-design-text-token="body-md">
+            Enter your credentials to access your FITZONE dashboard.
+          </p>
+        </div>
+
+        <!-- Demo State Switcher -->
+        <div class="flex flex-wrap items-center gap-gutter-xs p-gutter-xs rounded bg-secondary-bg border border-border-subtle">
+          <span class="font-label text-label-sm uppercase text-secondary-text px-gutter-xs">Preview State:</span>
+          <button type="button" onclick="setAuthState(&#39;default&#39;)" class="px-gutter-sm py-1 rounded bg-card-bg text-primary-text font-label text-label-sm uppercase cursor-pointer">Default</button>
+          <button type="button" onclick="setAuthState(&#39;error&#39;)" class="px-gutter-sm py-1 rounded bg-card-bg text-error font-label text-label-sm uppercase cursor-pointer">Error</button>
+          <button type="button" onclick="setAuthState(&#39;loading&#39;)" class="px-gutter-sm py-1 rounded bg-card-bg text-primary-accent font-label text-label-sm uppercase cursor-pointer">Loading</button>
+          <button type="button" onclick="setAuthState(&#39;success&#39;)" class="px-gutter-sm py-1 rounded bg-card-bg text-success font-label text-label-sm uppercase cursor-pointer">Success</button>
+        </div>
+
+        <!-- Validation Error Banner -->
+        <div id="auth-error-banner" class="hidden p-gutter-md rounded bg-error/15 border border-error flex items-start gap-gutter-sm" role="alert">
+          <span class="material-symbols-outlined text-title-md text-error shrink-0" aria-hidden="true">error</span>
+          <p class="font-body text-body-sm text-primary-text" data-design-text-token="body-sm">Invalid email or password. Please verify your credentials and try again.</p>
+        </div>
+
+        <!-- Success Banner -->
+        <div id="auth-success-banner" class="hidden p-gutter-md rounded bg-success/15 border border-success flex items-start gap-gutter-sm" role="status">
+          <span class="material-symbols-outlined text-title-md text-success shrink-0" aria-hidden="true">check_circle</span>
+          <p class="font-body text-body-sm text-primary-text" data-design-text-token="body-sm">Signed in successfully. Redirecting to your Member Dashboard...</p>
+        </div>
+
+        <form onsubmit="handleLogin(event)" class="flex flex-col gap-gutter-md">
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-primary-text" data-design-text-token="label-md">Email Address</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-3 text-secondary-text text-title-md pointer-events-none" aria-hidden="true">mail</span>
+              <input id="login-email" type="email" required value="alex.mercer@fitzone.club" placeholder="you@fitzone.club" class="w-full pl-10 pr-gutter-md py-gutter-sm rounded bg-secondary-bg border border-border-subtle text-primary-text placeholder-secondary-text focus:border-primary-accent focus:ring-1 focus:ring-primary-accent font-body text-body-md">
+            </div>
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-primary-text" data-design-text-token="label-md">Password</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-3 text-secondary-text text-title-md pointer-events-none" aria-hidden="true">lock</span>
+              <input id="login-password" type="password" required value="StrongPass#2026" placeholder="Enter your password" class="w-full pl-10 pr-12 py-gutter-sm rounded bg-secondary-bg border border-border-subtle text-primary-text placeholder-secondary-text focus:border-primary-accent focus:ring-1 focus:ring-primary-accent font-body text-body-md">
+              <button type="button" onclick="togglePass(&#39;login-password&#39;, &#39;login-eye&#39;)" aria-label="Toggle password visibility" class="absolute right-3 text-secondary-text hover:text-primary-text cursor-pointer">
+                <span id="login-eye" class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </label>
+
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <label class="inline-flex items-center gap-gutter-xs cursor-pointer">
+              <input type="checkbox" checked class="rounded bg-secondary-bg border-border-subtle text-primary-accent focus:ring-primary-accent">
+              <span class="font-body text-body-sm text-secondary-text" data-design-text-token="body-sm">Remember me</span>
+            </label>
+            <a href="../forgot-password/ForgotPassword.html" class="font-label text-label-md text-primary-accent hover:text-secondary-accent" data-design-text-token="label-md">Forgot Password?</a>
+          </div>
+
+          <button id="login-submit-btn" type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm py-gutter-md px-gutter-lg rounded bg-primary-accent text-on-primary-accent hover:bg-secondary-accent font-label text-label-lg uppercase transition-colors duration-state-change cursor-pointer">
+            <span id="login-btn-text" data-design-text-token="label-lg">Login to FITZONE</span>
+          </button>
+        </form>
+
+        <p class="text-center font-body text-body-md text-secondary-text" data-design-text-token="body-md">
+          New to FITZONE? <a href="../register/Register.html" class="font-label text-label-lg text-primary-accent hover:text-secondary-accent">Create an account</a>
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function togglePass(inputId, iconId) {
+      const input = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      const isPass = input.type === 'password';
+      input.type = isPass ? 'text' : 'password';
+      icon.textContent = isPass ? 'visibility_off' : 'visibility';
+    }
+    function setAuthState(state) {
+      const err = document.getElementById('auth-error-banner');
+      const ok = document.getElementById('auth-success-banner');
+      const btn = document.getElementById('login-submit-btn');
+      const btnText = document.getElementById('login-btn-text');
+      err.classList.add('hidden');
+      ok.classList.add('hidden');
+      btn.disabled = false;
+      btn.classList.remove('opacity-70');
+      btnText.textContent = 'Login to FITZONE';
+      if (state === 'error') err.classList.remove('hidden');
+      if (state === 'success') ok.classList.remove('hidden');
+      if (state === 'loading') {
+        btn.disabled = true;
+        btn.classList.add('opacity-70');
+        btnText.textContent = 'Signing in...';
+      }
+    }
+    function handleLogin(e) {
+      e.preventDefault();
+      setAuthState('loading');
+      setTimeout(() => setAuthState('success'), 600);
+    }
+  </script>
+
+
+</body></html>
