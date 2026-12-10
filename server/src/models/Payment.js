@@ -18,10 +18,13 @@ const paymentSchema = new mongoose.Schema(
     },
     razorpayOrderId: {
       type: String,
-      required: [true, 'Razorpay order ID is required'],
       trim: true,
     },
     razorpayPaymentId: {
+      type: String,
+      trim: true,
+    },
+    idempotencyKey: {
       type: String,
       trim: true,
     },
@@ -48,7 +51,9 @@ const paymentSchema = new mongoose.Schema(
 
 paymentSchema.index({ user: 1, status: 1 });
 paymentSchema.index({ razorpayOrderId: 1 }, { unique: true, sparse: true });
-paymentSchema.index({ razorpayPaymentId: 1 }, { sparse: true });
+paymentSchema.index({ razorpayPaymentId: 1 }, { unique: true, sparse: true });
+paymentSchema.index({ membership: 1 }, { unique: true, sparse: true });
+paymentSchema.index({ idempotencyKey: 1 }, { unique: true, sparse: true });
 paymentSchema.index({ createdAt: -1 });
 
 module.exports = mongoose.model('Payment', paymentSchema);
