@@ -1,0 +1,93 @@
+:root {
+  --color-deep-black: #0b0d0b;
+  --color-charcoal: #151815;
+  --color-neon-lime: #c8f31d;
+  --color-white: #ffffff;
+  --color-muted-gray: #aaaca7;
+  --color-error: #ff5449;
+  --color-on-neon-lime: #0b0d0b;
+  --color-primary: #c8f31d;
+  --color-primary-hover: #dcff65;
+  --color-on-primary: #0b0d0b;
+  --color-surface: #0b0d0b;
+  --color-on-surface: #ffffff;
+  --color-surface-container-low: #121512;
+  --color-surface-container: #151815;
+  --color-surface-container-high: #191c19;
+  --color-surface-container-highest: #2e312e;
+  --color-on-surface-variant: #aaaca7;
+  --color-outline: #454844;
+  --color-outline-variant: #2e312e;
+  --color-on-error: #0b0d0b;
+
+  --font-display: "Alatsi", sans-serif;
+  --font-body: "Instrument Sans", sans-serif;
+  --font-metric: "Source Code Pro", monospace;
+
+  --text-display-xl-size: 72px;
+  --text-display-xl-line-height: 74px;
+  --text-display-xl-letter-spacing: -1.5px;
+  --text-display-xl-mobile-size: 32px;
+  --text-display-xl-mobile-line-height: 36px;
+  --text-display-xl-mobile-letter-spacing: -0.5px;
+  --text-display-lg-size: 52px;
+  --text-display-lg-line-height: 56px;
+  --text-display-lg-letter-spacing: -1px;
+  --text-display-lg-mobile-size: 30px;
+  --text-display-lg-mobile-line-height: 34px;
+  --text-display-lg-mobile-letter-spacing: -0.5px;
+  --text-headline-lg-size: 36px;
+  --text-headline-lg-line-height: 42px;
+  --text-headline-lg-letter-spacing: -0.5px;
+  --text-headline-lg-mobile-size: 26px;
+  --text-headline-lg-mobile-line-height: 32px;
+  --text-headline-lg-mobile-letter-spacing: -0.25px;
+  --text-headline-md-size: 24px;
+  --text-headline-md-line-height: 30px;
+  --text-headline-md-letter-spacing: -0.25px;
+  --text-title-lg-size: 20px;
+  --text-title-lg-line-height: 28px;
+  --text-title-lg-letter-spacing: -0.2px;
+  --text-title-md-size: 16px;
+  --text-title-md-line-height: 24px;
+  --text-title-md-letter-spacing: 0px;
+  --text-body-lg-size: 18px;
+  --text-body-lg-line-height: 28px;
+  --text-body-md-size: 15px;
+  --text-body-md-line-height: 24px;
+  --text-label-lg-size: 14px;
+  --text-label-lg-line-height: 20px;
+  --text-label-lg-letter-spacing: 0.4px;
+  --text-label-sm-size: 12px;
+  --text-label-sm-line-height: 16px;
+  --text-label-sm-letter-spacing: 1.2px;
+  --text-metric-lg-size: 44px;
+  --text-metric-lg-line-height: 48px;
+  --text-metric-lg-letter-spacing: -0.5px;
+  --text-metric-lg-mobile-size: 32px;
+  --text-metric-lg-mobile-line-height: 36px;
+  --text-metric-lg-mobile-letter-spacing: -0.25px;
+
+  --space-gutter-xs: 4px;
+  --space-gutter-sm: 8px;
+  --space-gutter-md: 16px;
+  --space-gutter-lg: 24px;
+  --space-gutter-xl: 32px;
+  --space-section-sm: 48px;
+  --space-section-lg: 96px;
+  --space-page-margin: 24px;
+
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-default: 4px;
+  --radius-md: 6px;
+  --radius-full: 9999px;
+
+  --border-width: 1px;
+  --transition-state-change: 120ms ease-out;
+  --transition-media-zoom: 350ms cubic-bezier(0.2, 0, 0, 1);
+  --transition-drawer-slide: 240ms cubic-bezier(0.2, 0, 0, 1);
+
+  --container-max-width: 1280px;
+  --focus-ring: 2px solid var(--color-primary);
+}

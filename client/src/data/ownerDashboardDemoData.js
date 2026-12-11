@@ -1,0 +1,241 @@
+export const ownerDashboardDemoData = {
+  clubName: 'Indiranagar Club',
+  dataLabel: 'Demo data',
+  notificationCount: 6,
+  urgentExpiryCount: 4,
+  statistics: [
+    {
+      label: 'Total Members',
+      value: '2,640',
+      detail: 'All-time roster',
+    },
+    {
+      label: 'Active Members',
+      value: '2,418',
+      detail: '91.6% active',
+      tone: 'primary',
+    },
+    {
+      label: 'Expired',
+      value: '222',
+      detail: 'Due for win-back',
+      tone: 'error',
+    },
+    {
+      label: 'New This Month',
+      value: '124',
+      detail: '+14% vs Nov',
+      detailTone: 'primary',
+    },
+    {
+      label: 'Today Attendance',
+      value: '412',
+      detail: 'Peak 18:00',
+    },
+    {
+      label: 'Monthly Revenue',
+      value: '₹18.4L',
+      detail: '₹18,42,500',
+      tone: 'primary',
+      highlight: true,
+    },
+  ],
+  monthlyRevenue: [
+    { month: 'JUL', amountLakhs: 12.4 },
+    { month: 'AUG', amountLakhs: 13.8 },
+    { month: 'SEP', amountLakhs: 14.5 },
+    { month: 'OCT', amountLakhs: 16.3 },
+    { month: 'NOV', amountLakhs: 17.4 },
+    { month: 'DEC', amountLakhs: 18.425 },
+  ],
+  revenueTrend: '+29.6% H2',
+  weeklyRevenue: {
+    total: '₹4.62L',
+    days: [
+      { label: 'M', height: 58 },
+      { label: 'T', height: 66 },
+      { label: 'W', height: 78 },
+      { label: 'T', height: 94, highlight: true },
+      { label: 'F', height: 72 },
+      { label: 'S', height: 86, highlight: true },
+      { label: 'S', height: 48 },
+    ],
+  },
+  paymentSummary: [
+    {
+      label: 'Payment Success (97.4%)',
+      amount: '₹18,42,500',
+      tone: 'primary',
+    },
+    {
+      label: 'Pending Payments (2.6%)',
+      amount: '₹48,950',
+    },
+  ],
+  planRevenue: [
+    {
+      name: '6 Months Membership (₹4,999)',
+      amount: '₹9.8L',
+      share: 53,
+      tone: 'primary',
+    },
+    {
+      name: '1 Year Membership (₹8,999)',
+      amount: '₹4.5L',
+      share: 25,
+    },
+    {
+      name: 'Monthly Membership (₹999)',
+      amount: '₹4.1L',
+      share: 22,
+      tone: 'muted',
+    },
+  ],
+  membershipPlans: [
+    {
+      name: 'Monthly Sales',
+      sales: '412',
+      price: '₹999 / month',
+    },
+    {
+      name: '6-Month Sales',
+      sales: '1,180',
+      price: '₹4,999 / 6 mos',
+      highlight: true,
+    },
+    {
+      name: 'Yearly Sales',
+      sales: '826',
+      price: '₹8,999 / year',
+    },
+  ],
+  membershipOverview: [
+    {
+      label: 'Upcoming Expirations',
+      value: '48 Members',
+      detail: 'Next 14 Days',
+      tone: 'primary',
+    },
+    {
+      label: 'Renewal Rate',
+      value: '94.2%',
+      detail: '+2.1% MoM',
+      tone: 'primary',
+    },
+  ],
+  expiringMembers: [
+    {
+      name: 'Rohan Mehta',
+      detail: 'Expires in 3 days • 6 Months',
+      urgent: true,
+    },
+    {
+      name: 'Sneha Iyer',
+      detail: 'Expires in 5 days • Monthly',
+    },
+    {
+      name: 'Kabir Malhotra',
+      detail: 'Expires in 7 days • 1 Year',
+    },
+  ],
+  recentMembers: [
+    {
+      name: 'Anurag Kulkarni',
+      email: 'anurag.k@example.com',
+      plan: '6 Months Membership',
+      joined: '15 Aug 2026',
+      expires: '14 Feb 2027',
+      status: 'Active',
+    },
+    {
+      name: 'Ananya Sharma',
+      email: 'ananya.s@example.com',
+      plan: '1 Year Membership',
+      joined: '02 Dec 2026',
+      expires: '01 Dec 2027',
+      status: 'Active',
+    },
+    {
+      name: 'Rohan Mehta',
+      email: 'rohan.m@example.com',
+      plan: '6 Months Membership',
+      joined: '13 Jun 2026',
+      expires: '13 Dec 2026',
+      status: 'Expiring',
+    },
+    {
+      name: 'Vikram Nair',
+      email: 'vikram.n@example.com',
+      plan: 'Monthly Membership',
+      joined: '08 Dec 2026',
+      expires: '07 Jan 2027',
+      status: 'Active',
+    },
+  ],
+  attendance: [
+    {
+      member: 'Anurag Kulkarni',
+      checkIn: '06:42 AM',
+      checkOut: '08:05 AM',
+      date: '10 Dec 2026',
+    },
+    {
+      member: 'Ananya Sharma',
+      checkIn: '07:10 AM',
+      checkOut: '08:25 AM',
+      date: '10 Dec 2026',
+    },
+    {
+      member: 'Vikram Nair',
+      checkIn: '07:35 AM',
+      checkOut: 'In Club',
+      date: '10 Dec 2026',
+    },
+  ],
+  transactions: [
+    {
+      id: 'TXN-904812',
+      member: 'Anurag K.',
+      amount: '₹4,999',
+      plan: '6 Months',
+      status: 'Paid',
+    },
+    {
+      id: 'TXN-904799',
+      member: 'Ananya S.',
+      amount: '₹8,999',
+      plan: '1 Year',
+      status: 'Paid',
+    },
+    {
+      id: 'TXN-904751',
+      member: 'Vikram N.',
+      amount: '₹999',
+      plan: 'Monthly',
+      status: 'Pending',
+    },
+  ],
+  recentActivities: [
+    {
+      type: 'payment',
+      title: 'Membership payment received',
+      detail: 'Anurag K. · 6 Months Membership',
+      time: '08:40 AM',
+      status: 'Paid',
+    },
+    {
+      type: 'member',
+      title: 'New member joined',
+      detail: 'Ananya Sharma · 1 Year Membership',
+      time: '08:12 AM',
+      status: 'New',
+    },
+    {
+      type: 'attendance',
+      title: 'Member checked in',
+      detail: 'Vikram Nair',
+      time: '07:35 AM',
+      status: 'Checked in',
+    },
+  ],
+}

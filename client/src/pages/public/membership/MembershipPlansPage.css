@@ -1,0 +1,177 @@
+.membership-plans-page {
+  min-height: 100svh;
+  padding-block: var(--space-section-sm);
+  background: var(--color-surface);
+}
+
+.membership-plans-page__container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-xl);
+}
+
+.membership-plans-page__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-gutter-md);
+  padding-bottom: var(--space-gutter-lg);
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+
+.membership-plans-page__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-gutter-xs);
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-label-lg-size);
+  line-height: var(--text-label-lg-line-height);
+  font-weight: 600;
+}
+
+.membership-plans-page__back:hover {
+  color: var(--color-primary);
+}
+
+.membership-plans-page__header {
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-sm);
+}
+
+.membership-plans-page__header h1 {
+  font-size: var(--text-headline-lg-mobile-size);
+  line-height: var(--text-headline-lg-mobile-line-height);
+  letter-spacing: var(--text-headline-lg-mobile-letter-spacing);
+}
+
+.membership-plans-page__header p {
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-body-lg-size);
+  line-height: var(--text-body-lg-line-height);
+}
+
+.membership-plans-page__loading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-gutter-md);
+  padding: var(--space-gutter-xl);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-default);
+  background: var(--color-surface-container);
+  color: var(--color-on-surface-variant);
+}
+
+.membership-plans-page__loading--error {
+  border-color: var(--color-error);
+}
+
+.membership-plans-page__loading--error p {
+  color: var(--color-on-surface);
+}
+
+.membership-plans-page__grid {
+  display: grid;
+  gap: var(--space-gutter-lg);
+}
+
+.membership-plan-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-gutter-xl);
+}
+
+.membership-plan-card--popular {
+  border-color: var(--color-primary);
+  background: var(--color-surface-container-high);
+}
+
+.membership-plan-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-gutter-md);
+}
+
+.membership-plan-card__header h2 {
+  font-size: var(--text-headline-md-size);
+  line-height: var(--text-headline-md-line-height);
+}
+
+.membership-plan-card__header p {
+  margin-top: var(--space-gutter-xs);
+  color: var(--color-on-surface-variant);
+}
+
+.membership-plan-card__price {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-gutter-xs);
+  padding-bottom: var(--space-gutter-lg);
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+
+.membership-plan-card__price strong {
+  color: var(--color-primary);
+  font-family: var(--font-display);
+  font-size: var(--text-display-lg-mobile-size);
+  line-height: var(--text-display-lg-mobile-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.membership-plan-card__price span {
+  color: var(--color-on-surface-variant);
+}
+
+.membership-plan-card__features {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-md);
+  margin: var(--space-gutter-lg) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.membership-plan-card__features li {
+  position: relative;
+  padding-left: 22px;
+  color: var(--color-on-surface);
+}
+
+.membership-plan-card__features li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: var(--color-primary);
+}
+
+.membership-plan-card__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-md);
+  padding-top: var(--space-gutter-md);
+}
+
+@media (min-width: 768px) {
+  .membership-plans-page {
+    padding-block: var(--space-section-lg);
+  }
+
+  .membership-plans-page__header h1 {
+    font-size: var(--text-headline-lg-size);
+    line-height: var(--text-headline-lg-line-height);
+  }
+
+  .membership-plans-page__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .membership-plans-page__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

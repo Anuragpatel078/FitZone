@@ -1,0 +1,339 @@
+.membership-checkout-page {
+  min-height: 100svh;
+  padding-block: var(--space-section-sm);
+  background: var(--color-surface);
+}
+
+.membership-checkout-page__container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-xl);
+}
+
+.membership-checkout-page__topbar,
+.membership-checkout-page__topbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-gutter-md);
+}
+
+.membership-checkout-page__topbar {
+  padding-bottom: var(--space-gutter-lg);
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+
+.membership-checkout-page__topbar-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.membership-checkout-page__topbar-actions .status-badge {
+  gap: var(--space-gutter-xs);
+}
+
+.membership-checkout-page__back,
+.membership-checkout-page__change-plan {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-gutter-xs);
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-label-lg-size);
+  font-weight: 600;
+}
+
+.membership-checkout-page__header {
+  max-width: 820px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-sm);
+  padding-bottom: var(--space-gutter-lg);
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+
+.membership-checkout-page__header h1 {
+  font-size: var(--text-headline-lg-mobile-size);
+  line-height: var(--text-headline-lg-mobile-line-height);
+}
+
+.membership-checkout-page__header p,
+.membership-checkout-page__account-status {
+  color: var(--color-on-surface-variant);
+}
+
+.membership-checkout-page__state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-gutter-md);
+  padding: var(--space-gutter-xl);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-default);
+  background: var(--color-surface-container);
+}
+
+.membership-checkout-page__state--error {
+  border-color: var(--color-error);
+}
+
+.membership-checkout-page__grid {
+  display: grid;
+  align-items: start;
+  gap: var(--space-gutter-xl);
+}
+
+.membership-checkout-page__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-lg);
+  min-width: 0;
+}
+
+.membership-checkout-card,
+.membership-checkout-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-lg);
+  padding: var(--space-gutter-lg);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-default);
+  background: var(--color-surface-container);
+}
+
+.membership-checkout-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-gutter-md);
+  padding-bottom: var(--space-gutter-md);
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+
+.membership-checkout-card__header h2,
+.membership-checkout-summary h2 {
+  margin-top: var(--space-gutter-xs);
+  font-size: var(--text-headline-md-size);
+  line-height: var(--text-headline-md-line-height);
+}
+
+.membership-checkout-plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-md);
+}
+
+.membership-checkout-plan h3,
+.membership-checkout-benefits h3 {
+  font-family: var(--font-body);
+  font-size: var(--text-title-lg-size);
+  line-height: var(--text-title-lg-line-height);
+  text-transform: none;
+}
+
+.membership-checkout-plan p,
+.membership-checkout-payment > p {
+  margin-top: var(--space-gutter-xs);
+  color: var(--color-on-surface-variant);
+}
+
+.membership-checkout-plan__price {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-gutter-xs);
+}
+
+.membership-checkout-plan__price strong {
+  color: var(--color-primary);
+  font-family: var(--font-display);
+  font-size: var(--text-display-lg-mobile-size);
+  line-height: var(--text-display-lg-mobile-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.membership-checkout-plan__price span {
+  color: var(--color-on-surface-variant);
+}
+
+.membership-checkout-benefits {
+  padding: var(--space-gutter-md);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-default);
+  background: var(--color-surface-container-low);
+}
+
+.membership-checkout-benefits ul {
+  display: grid;
+  gap: var(--space-gutter-sm);
+  margin: var(--space-gutter-md) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.membership-checkout-benefits li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-gutter-sm);
+  color: var(--color-on-surface-variant);
+}
+
+.membership-checkout-benefits li svg {
+  flex: 0 0 auto;
+  color: var(--color-primary);
+}
+
+.membership-checkout-account,
+.membership-checkout-order {
+  display: grid;
+  gap: var(--space-gutter-md);
+}
+
+.membership-checkout-order--success {
+  padding: var(--space-gutter-md);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-default);
+  background: var(--color-surface-container);
+}
+
+.membership-checkout-order--success .membership-checkout-order__notice {
+  margin: 0;
+}
+
+.membership-checkout-account dl,
+.membership-checkout-order dl {
+  display: grid;
+  gap: var(--space-gutter-sm);
+  margin: 0;
+}
+
+.membership-checkout-account dl > div,
+.membership-checkout-order dl > div {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-gutter-md);
+}
+
+.membership-checkout-account dt,
+.membership-checkout-order dt {
+  color: var(--color-on-surface-variant);
+}
+
+.membership-checkout-account dd,
+.membership-checkout-order dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.membership-checkout-order code {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-label-sm-size);
+}
+
+.membership-checkout-order__notice {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.membership-checkout-page__form-feedback {
+  padding: var(--space-gutter-md);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-default);
+  color: var(--color-on-surface);
+}
+
+.membership-checkout-page__form-feedback--error {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.membership-checkout-payment {
+  background: var(--color-surface-container-low);
+}
+
+.membership-checkout-summary {
+  border-color: rgba(200, 243, 29, 0.4);
+}
+
+.membership-checkout-summary header {
+  padding-bottom: var(--space-gutter-md);
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+
+.membership-checkout-summary__line,
+.membership-checkout-summary__total {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-gutter-md);
+}
+
+.membership-checkout-summary__line span,
+.membership-checkout-summary__notice,
+.membership-checkout-summary__disabled {
+  color: var(--color-on-surface-variant);
+}
+
+.membership-checkout-summary__line strong {
+  text-align: right;
+}
+
+.membership-checkout-summary__total {
+  align-items: baseline;
+  padding-top: var(--space-gutter-md);
+  border-top: 1px solid var(--color-outline-variant);
+}
+
+.membership-checkout-summary__total strong {
+  color: var(--color-primary);
+  font-family: var(--font-display);
+  font-size: var(--text-headline-lg-mobile-size);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.membership-checkout-summary__notice,
+.membership-checkout-summary__disabled {
+  font-size: var(--text-label-sm-size);
+  line-height: var(--text-label-sm-line-height);
+}
+
+.membership-checkout-page__change-plan {
+  align-self: flex-start;
+}
+
+@media (min-width: 600px) {
+  .membership-checkout-plan {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+}
+
+@media (min-width: 768px) {
+  .membership-checkout-page {
+    padding-block: var(--space-section-lg);
+  }
+
+  .membership-checkout-card,
+  .membership-checkout-summary {
+    padding: var(--space-gutter-xl);
+  }
+
+  .membership-checkout-page__header h1 {
+    font-size: var(--text-headline-lg-size);
+    line-height: var(--text-headline-lg-line-height);
+  }
+}
+
+@media (min-width: 1024px) {
+  .membership-checkout-page__grid {
+    grid-template-columns: minmax(0, 7fr) minmax(320px, 5fr);
+  }
+
+  .membership-checkout-summary {
+    position: sticky;
+    top: var(--space-gutter-xl);
+  }
+}

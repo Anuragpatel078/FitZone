@@ -1,0 +1,189 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FITZONE — Empty States</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-black': '#0B0D0B',
+        'charcoal': '#151815',
+        'neon-lime': '#C8F31D',
+        'on-neon-lime': '#0B0D0B',
+        'muted-gray': '#AAACA7',
+        'primary': '#C8F31D',
+        'on-primary': '#0B0D0B',
+        'primary-hover': '#DCFF65',
+        'on-primary-hover': '#0B0D0B',
+        'surface': '#0B0D0B',
+        'on-surface': '#FFFFFF',
+        'surface-container-low': '#121512',
+        'surface-container': '#151815',
+        'surface-container-high': '#191C19',
+        'surface-container-highest': '#2E312E',
+        'on-surface-variant': '#AAACA7',
+        'outline': '#454844',
+        'outline-variant': '#2E312E',
+        'error': '#FF5449',
+        'on-error': '#0B0D0B',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'metric': ['"Alatsi"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['72px', { lineHeight: '74px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg': ['52px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '600' }],
+        'metric-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'metric-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'media-zoom': '350ms',
+        'drawer-slide': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'media-zoom': '0ms',
+        'drawer-slide': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'media-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-slide': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <header class="border-b border-outline-variant bg-deep-black">
+      <div class="max-w-[1280px] mx-auto px-page-margin h-16 flex items-center justify-between">
+        <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html" class="flex items-center gap-gutter-sm">
+          <svg class="w-8 h-8 text-primary shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="28" height="28" stroke="currentColor" stroke-width="2.5"></rect>
+            <path d="M9 10H23V14H13.5V16.5H20.5V20.5H13.5V24H9V10Z" fill="currentColor"></path>
+          </svg>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase tracking-tight">FITZONE</span>
+        </a>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">EMPTY STATE SYSTEM</span>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1280px] w-full mx-auto px-page-margin py-section-sm flex flex-col gap-gutter-xl">
+      <div class="flex flex-col gap-1 border-b border-outline-variant pb-gutter-md">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">UI FALLBACK PATTERNS</span>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">Empty States</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+          Standardized zero-data states for FITZONE Members, Transactions, Attendance, and Notifications.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+
+        <!-- 1. No Members Found -->
+        <article class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+          <div class="w-14 h-14 rounded bg-surface-container-low border border-outline-variant flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">person_search</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">No Members Found</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant max-w-sm text-pretty">
+              No gym members match your current search or filter criteria. Try clearing filters or add a new member.
+            </p>
+          </div>
+          <a href="../fitzone-members-management/FITZONEMembersManagement.html" class="px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-sm uppercase tracking-wider">Add New Member</a>
+        </article>
+
+        <!-- 2. No Transactions Found -->
+        <article class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+          <div class="w-14 h-14 rounded bg-surface-container-low border border-outline-variant flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">receipt_long</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">No Transactions Found</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant max-w-sm text-pretty">
+              There are no payment records for the selected date range or payment status.
+            </p>
+          </div>
+          <a href="../fitzone-payments-revenue/FITZONEPaymentsRevenue.html" class="px-4 py-2.5 rounded bg-surface-container-high border border-outline text-on-surface hover:border-primary font-label text-label-sm uppercase tracking-wider">Reset Filters</a>
+        </article>
+
+        <!-- 3. No Attendance Records -->
+        <article class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+          <div class="w-14 h-14 rounded bg-surface-container-low border border-outline-variant flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">qr_code_scanner</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">No Attendance Records</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant max-w-sm text-pretty">
+              No member check-ins or QR scans have been logged for this period yet.
+            </p>
+          </div>
+          <a href="../fitzone-attendance-management/FITZONEAttendanceManagement.html" class="px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-sm uppercase tracking-wider">Manual Check-In</a>
+        </article>
+
+        <!-- 4. No Notifications -->
+        <article class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+          <div class="w-14 h-14 rounded bg-surface-container-low border border-outline-variant flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">notifications_off</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">No Notifications</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant max-w-sm text-pretty">
+              You&#39;re all caught up. New membership alerts, payment updates, and announcements will appear here.
+            </p>
+          </div>
+          <a href="../fitzone-notifications-communication/FITZONENotificationsCenter.html" class="px-4 py-2.5 rounded bg-surface-container-high border border-outline text-on-surface hover:border-primary font-label text-label-sm uppercase tracking-wider">Create Announcement</a>
+        </article>
+
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

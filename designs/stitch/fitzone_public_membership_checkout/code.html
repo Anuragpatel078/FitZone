@@ -1,0 +1,451 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FITZONE — Membership Purchase &amp; Checkout</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-black': '#0B0D0B',
+        'charcoal': '#151815',
+        'neon-lime': '#C8F31D',
+        'on-neon-lime': '#0B0D0B',
+        'muted-gray': '#AAACA7',
+        'primary': '#C8F31D',
+        'on-primary': '#0B0D0B',
+        'primary-hover': '#DCFF65',
+        'on-primary-hover': '#0B0D0B',
+        'surface': '#0B0D0B',
+        'on-surface': '#FFFFFF',
+        'surface-container-low': '#121512',
+        'surface-container': '#151815',
+        'surface-container-high': '#191C19',
+        'surface-container-highest': '#2E312E',
+        'on-surface-variant': '#AAACA7',
+        'outline': '#454844',
+        'outline-variant': '#2E312E',
+        'error': '#FF5449',
+        'on-error': '#0B0D0B',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'metric': ['"Alatsi"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['72px', { lineHeight: '74px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg': ['52px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '600' }],
+        'metric-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'metric-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'media-zoom': '350ms',
+        'drawer-slide': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'media-zoom': '0ms',
+        'drawer-slide': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'media-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-slide': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <!-- Public Website Top Navigation -->
+  <header class="sticky top-0 z-40 bg-deep-black/95 border-b border-outline-variant">
+    <div class="max-w-[1280px] mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+      <a href="../fitzone-landing/FITZONELanding.html" class="flex items-center gap-gutter-sm">
+        <svg class="w-8 h-8 text-primary shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="28" height="28" stroke="currentColor" stroke-width="2.5"></rect>
+          <path d="M9 10H23V14H13.5V16.5H20.5V20.5H13.5V24H9V10Z" fill="currentColor"></path>
+        </svg>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase tracking-tight">FITZONE</span>
+      </a>
+
+      <div class="flex items-center gap-gutter-md">
+        <a href="../fitzone-landing/FITZONELanding.html#section-memberships" class="hidden sm:inline-flex items-center gap-1 font-label text-label-sm text-on-surface-variant hover:text-primary uppercase tracking-wider">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-sm">Back to Plans</span>
+        </a>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container border border-primary/40 text-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">Secure Checkout</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1280px] mx-auto px-page-margin py-section-sm flex flex-col gap-gutter-xl">
+
+    <!-- Page Title + Payment State Preview Switcher -->
+    <section class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-gutter-md border-b border-outline-variant pb-gutter-lg">
+      <div class="flex flex-col gap-1">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">MEMBERSHIP ENROLLMENT</span>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">COMPLETE YOUR MEMBERSHIP</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+          Select your plan, confirm member details, and complete verified checkout via Razorpay.
+        </p>
+      </div>
+
+      <!-- Interactive State Previewer -->
+      <div class="flex flex-col gap-1">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-widest">PAYMENT STATE PREVIEW</span>
+        <div class="inline-flex flex-wrap rounded bg-surface-container border border-outline-variant p-1 gap-1">
+          <button type="button" onclick="setCheckoutState(&#39;checkout&#39;, this)" class="chk-state-btn px-2.5 py-1 rounded-sm bg-primary text-on-primary font-label text-label-sm uppercase">Checkout</button>
+          <button type="button" onclick="setCheckoutState(&#39;processing&#39;, this)" class="chk-state-btn px-2.5 py-1 rounded-sm bg-transparent text-on-surface-variant hover:text-on-surface font-label text-label-sm uppercase">Processing</button>
+          <button type="button" onclick="setCheckoutState(&#39;pending&#39;, this)" class="chk-state-btn px-2.5 py-1 rounded-sm bg-transparent text-on-surface-variant hover:text-on-surface font-label text-label-sm uppercase">Pending Verify</button>
+          <button type="button" onclick="setCheckoutState(&#39;failed&#39;, this)" class="chk-state-btn px-2.5 py-1 rounded-sm bg-transparent text-on-surface-variant hover:text-on-surface font-label text-label-sm uppercase">Failed</button>
+          <button type="button" onclick="setCheckoutState(&#39;success&#39;, this)" class="chk-state-btn px-2.5 py-1 rounded-sm bg-transparent text-on-surface-variant hover:text-on-surface font-label text-label-sm uppercase">Verified Success</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATE 1: MAIN CHECKOUT GRID -->
+    <div id="state-checkout" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+      <!-- Left 7 Cols: Plan Selection + Member Info + Razorpay Method -->
+      <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+
+        <!-- 1. Selected Membership Plan -->
+        <section class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+          <header class="border-b border-outline-variant pb-gutter-md">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">STEP 01 · PLAN SELECTION</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Selected Membership Plan</h2>
+          </header>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+            <button type="button" onclick="selectPlan(&#39;monthly&#39;, this)" class="plan-card text-left p-gutter-md rounded bg-surface-container-low border border-outline-variant hover:border-primary flex flex-col justify-between gap-2">
+              <div class="flex flex-col gap-1">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Monthly</span>
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">₹999</span>
+              </div>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">1 Month • 30 Days</span>
+            </button>
+
+            <button type="button" onclick="selectPlan(&#39;six&#39;, this)" class="plan-card text-left p-gutter-md rounded bg-surface-container-high border border-primary flex flex-col justify-between gap-2">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">Six Months</span>
+                  <span class="px-1.5 py-0.5 rounded-sm bg-primary text-on-primary font-label text-label-sm uppercase">Popular</span>
+                </div>
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">₹4,999</span>
+              </div>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">6 Months • 180 Days</span>
+            </button>
+
+            <button type="button" onclick="selectPlan(&#39;yearly&#39;, this)" class="plan-card text-left p-gutter-md rounded bg-surface-container-low border border-outline-variant hover:border-primary flex flex-col justify-between gap-2">
+              <div class="flex flex-col gap-1">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Yearly</span>
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">₹8,999</span>
+              </div>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">12 Months • 365 Days</span>
+            </button>
+          </div>
+
+          <!-- Active Plan Benefits -->
+          <div class="p-gutter-md bg-surface-container-low border border-outline-variant rounded flex flex-col gap-2">
+            <span id="plan-benefits-title" data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">Six Months Plan Benefits</span>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-body-md text-on-surface-variant">
+              <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">check_circle</span><span>Full Strength &amp; Cardio Zone Access</span></li>
+              <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">check_circle</span><span>QR Digital Gate Pass Included</span></li>
+              <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">check_circle</span><span>2 Coach Assessments Included</span></li>
+              <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">check_circle</span><span>Locker &amp; Recovery Lounge Access</span></li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 2. Member Information -->
+        <section class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+          <header class="border-b border-outline-variant pb-gutter-md">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">STEP 02 · MEMBER DETAILS</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Member Information</h2>
+          </header>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-1">
+              <label for="chk-name" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Full Name</label>
+              <input id="chk-name" type="text" required value="Anurag Kulkarni" class="bg-surface-container-low border border-outline-variant rounded px-3.5 py-2.5 text-body-md text-on-surface focus:border-primary focus:ring-0">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="chk-email" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Email Address</label>
+              <input id="chk-email" type="email" required value="anurag.k@fitzone.in" class="bg-surface-container-low border border-outline-variant rounded px-3.5 py-2.5 text-body-md text-on-surface focus:border-primary focus:ring-0">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="chk-phone" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Phone Number</label>
+              <input id="chk-phone" type="tel" required value="+91 98450 44120" class="bg-surface-container-low border border-outline-variant rounded px-3.5 py-2.5 text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-0">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="chk-member-id" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Member ID (If Registered)</label>
+              <input id="chk-member-id" type="text" value="FZ-4819" placeholder="Optional" class="bg-surface-container-low border border-outline-variant rounded px-3.5 py-2.5 text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-0">
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Payment Method (Razorpay Hosted Placeholder — Never Collects Card/CVV) -->
+        <section class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between border-b border-outline-variant pb-gutter-md flex-wrap gap-2">
+            <div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">STEP 03 · RAZORPAY HOSTED CHECKOUT</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Payment Method</h2>
+            </div>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-primary/15 text-primary font-label text-label-sm uppercase">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified_user</span>
+              <span>Secure Payment</span>
+            </span>
+          </header>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+            <button type="button" onclick="selectMethod(&#39;UPI (PhonePe / GPay)&#39;, this)" class="pay-method p-3 rounded bg-surface-container-high border border-primary text-on-surface flex items-center gap-2 font-label text-label-sm uppercase">
+              <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">qr_code_2</span>
+              <span>UPI</span>
+            </button>
+            <button type="button" onclick="selectMethod(&#39;Cards via Razorpay&#39;, this)" class="pay-method p-3 rounded bg-surface-container-low border border-outline-variant text-on-surface-variant hover:text-on-surface flex items-center gap-2 font-label text-label-sm uppercase">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">credit_card</span>
+              <span>Cards</span>
+            </button>
+            <button type="button" onclick="selectMethod(&#39;Net Banking&#39;, this)" class="pay-method p-3 rounded bg-surface-container-low border border-outline-variant text-on-surface-variant hover:text-on-surface flex items-center gap-2 font-label text-label-sm uppercase">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">account_balance</span>
+              <span>Net Banking</span>
+            </button>
+          </div>
+
+          <div class="p-gutter-md bg-surface-container-low border border-outline-variant rounded flex items-start gap-3">
+            <span class="material-symbols-outlined text-primary text-title-md mt-0.5 shrink-0" aria-hidden="true">shield_lock</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+              <strong class="text-on-surface">Razorpay Checkout Placeholder:</strong> Card numbers and CVV are never collected or stored on FITZONE. Clicking Pay opens Razorpay&#39;s hosted checkout and activates your membership only after backend signature verification.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right 5 Cols: Order Summary -->
+      <aside class="lg:col-span-5 bg-surface-container border border-primary/40 rounded p-gutter-xl flex flex-col gap-gutter-lg sticky top-24">
+        <header class="border-b border-outline-variant pb-gutter-md">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">INR BILLING SUMMARY</span>
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Order Summary</h2>
+        </header>
+
+        <div class="flex flex-col gap-3">
+          <div class="flex justify-between gap-2"><span class="text-on-surface-variant">Selected Plan</span><span id="sum-plan" class="font-title text-title-md text-on-surface">Six Months (180 Days)</span></div>
+          <div class="flex justify-between gap-2"><span class="text-on-surface-variant">Base Amount</span><span id="sum-base" class="text-on-surface tabular-nums">₹4,736.44</span></div>
+          <div class="flex justify-between gap-2"><span class="text-on-surface-variant">Tax Placeholder (18% GST)</span><span id="sum-tax" class="text-on-surface tabular-nums">₹762.56</span></div>
+          <div class="flex justify-between gap-2"><span class="text-on-surface-variant">Discount (FIT500)</span><span id="sum-disc" class="text-primary tabular-nums">-₹500.00</span></div>
+          <div class="flex justify-between gap-2 border-t border-outline-variant pt-3 items-baseline">
+            <span class="font-headline text-headline-md text-on-surface uppercase">Final Payable</span>
+            <span id="sum-total" class="font-headline text-headline-lg-mobile md:text-headline-lg text-primary tabular-nums">₹4,999.00</span>
+          </div>
+        </div>
+
+        <button type="button" onclick="initiatePayment()" class="w-full py-3.5 px-gutter-lg rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors">
+          <span data-design-text-token="label-lg">Proceed to Razorpay</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+        </button>
+
+        <div class="flex items-center justify-center gap-2 text-on-surface-variant">
+          <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">verified</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">Backend Verification Required Before Activation</span>
+        </div>
+      </aside>
+    </div>
+
+    <!-- STATE 2: PAYMENT PROCESSING / PENDING VERIFICATION / FAILED / VERIFIED SUCCESS -->
+    <section id="state-status" class="hidden max-w-2xl mx-auto w-full bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex items-center gap-3 border-b border-outline-variant pb-gutter-md">
+        <span id="status-icon" class="material-symbols-outlined text-headline-lg text-primary" aria-hidden="true">progress_activity</span>
+        <div>
+          <span id="status-eyebrow" data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">RAZORPAY CHECKOUT</span>
+          <h2 id="status-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">Payment Processing</h2>
+        </div>
+      </div>
+
+      <p id="status-desc" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+        Communicating with Razorpay gateway. Do not refresh or close this window.
+      </p>
+
+      <!-- Success Details (Hidden unless state === 'success') -->
+      <div id="success-details" class="hidden bg-surface-container-low border border-primary/40 rounded p-gutter-md grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+        <div class="flex flex-col"><span class="font-label text-label-sm text-on-surface-variant uppercase">Membership ID</span><span class="font-title text-title-lg text-primary tabular-nums">FZ-4819</span></div>
+        <div class="flex flex-col"><span class="font-label text-label-sm text-on-surface-variant uppercase">Activated Plan</span><span id="succ-plan" class="font-title text-title-md text-on-surface">Six Months Membership</span></div>
+        <div class="flex flex-col"><span class="font-label text-label-sm text-on-surface-variant uppercase">Start Date</span><span class="font-body text-body-md text-on-surface tabular-nums">10 Dec 2026</span></div>
+        <div class="flex flex-col"><span class="font-label text-label-sm text-on-surface-variant uppercase">Expiry Date</span><span id="succ-expiry" class="font-body text-body-md text-primary tabular-nums">08 Jun 2027</span></div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 pt-2">
+        <a id="go-dashboard-btn" href="../fitzone-member-dashboard/FITZONEMemberDashboard.html" class="hidden inline-flex items-center gap-2 px-5 py-3 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg uppercase">
+          <span>Go to Member Dashboard</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+        </a>
+        <button id="retry-pay-btn" type="button" onclick="setCheckoutState(&#39;checkout&#39;, document.querySelectorAll(&#39;.chk-state-btn&#39;)[0])" class="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-surface-container-high border border-outline text-on-surface hover:border-primary font-label text-label-sm uppercase">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span>Return to Checkout</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const plans = {
+      monthly: { label: 'Monthly (30 Days)', base: '₹846.61', tax: '₹152.39', disc: '₹0.00', total: '₹999.00', title: 'Monthly Plan Benefits', exp: '09 Jan 2027' },
+      six: { label: 'Six Months (180 Days)', base: '₹4,736.44', tax: '₹762.56', disc: '-₹500.00', total: '₹4,999.00', title: 'Six Months Plan Benefits', exp: '08 Jun 2027' },
+      yearly: { label: 'Yearly (365 Days)', base: '₹8,126.27', tax: '₹1,372.73', disc: '-₹500.00', total: '₹8,999.00', title: 'Yearly Plan Benefits', exp: '10 Dec 2027' }
+    };
+    let activePlan = 'six';
+
+    function selectPlan(key, btn) {
+      activePlan = key;
+      document.querySelectorAll('.plan-card').forEach((c) => {
+        c.classList.remove('bg-surface-container-high', 'border-primary');
+        c.classList.add('bg-surface-container-low', 'border-outline-variant');
+      });
+      btn.classList.remove('bg-surface-container-low', 'border-outline-variant');
+      btn.classList.add('bg-surface-container-high', 'border-primary');
+
+      const p = plans[key];
+      document.getElementById('plan-benefits-title').textContent = p.title;
+      document.getElementById('sum-plan').textContent = p.label;
+      document.getElementById('sum-base').textContent = p.base;
+      document.getElementById('sum-tax').textContent = p.tax;
+      document.getElementById('sum-disc').textContent = p.disc;
+      document.getElementById('sum-total').textContent = p.total;
+      document.getElementById('succ-plan').textContent = p.label;
+      document.getElementById('succ-expiry').textContent = p.exp;
+    }
+
+    function selectMethod(name, btn) {
+      document.querySelectorAll('.pay-method').forEach((b) => {
+        b.classList.remove('bg-surface-container-high', 'border-primary', 'text-on-surface');
+        b.classList.add('bg-surface-container-low', 'border-outline-variant', 'text-on-surface-variant');
+      });
+      btn.classList.remove('bg-surface-container-low', 'border-outline-variant', 'text-on-surface-variant');
+      btn.classList.add('bg-surface-container-high', 'border-primary', 'text-on-surface');
+    }
+
+    function setCheckoutState(state, btn) {
+      document.querySelectorAll('.chk-state-btn').forEach((b) => {
+        b.className = 'chk-state-btn px-2.5 py-1 rounded-sm bg-transparent text-on-surface-variant hover:text-on-surface font-label text-label-sm uppercase';
+      });
+      if (btn) {
+        btn.className = 'chk-state-btn px-2.5 py-1 rounded-sm bg-primary text-on-primary font-label text-label-sm uppercase';
+      }
+
+      const chk = document.getElementById('state-checkout');
+      const st = document.getElementById('state-status');
+      const succ = document.getElementById('success-details');
+      const goDash = document.getElementById('go-dashboard-btn');
+      const icon = document.getElementById('status-icon');
+      const eyebrow = document.getElementById('status-eyebrow');
+      const title = document.getElementById('status-title');
+      const desc = document.getElementById('status-desc');
+
+      if (state === 'checkout') {
+        chk.classList.remove('hidden');
+        st.classList.add('hidden');
+        return;
+      }
+
+      chk.classList.add('hidden');
+      st.classList.remove('hidden');
+      succ.classList.add('hidden');
+      goDash.classList.add('hidden');
+
+      if (state === 'processing') {
+        icon.textContent = 'progress_activity';
+        icon.className = 'material-symbols-outlined text-headline-lg text-primary animate-spin';
+        eyebrow.textContent = 'STEP 1 · GATEWAY SESSION';
+        title.textContent = 'Payment Processing';
+        desc.textContent = 'Awaiting authorization from Razorpay hosted checkout. Membership remains inactive until backend signature verification completes.';
+      } else if (state === 'pending') {
+        icon.textContent = 'hourglass_top';
+        icon.className = 'material-symbols-outlined text-headline-lg text-primary';
+        eyebrow.textContent = 'STEP 2 · BACKEND VERIFICATION';
+        title.textContent = 'Payment Verification Pending';
+        desc.textContent = 'Payment callback received. Our backend is verifying the Razorpay HMAC signature before activating your membership.';
+      } else if (state === 'failed') {
+        icon.textContent = 'error';
+        icon.className = 'material-symbols-outlined text-headline-lg text-error';
+        eyebrow.textContent = 'TRANSACTION DECLINED';
+        title.textContent = 'Payment Failed';
+        desc.textContent = 'Backend verification failed or the bank declined the request. No membership was activated and no duplicate charge was recorded.';
+      } else if (state === 'success') {
+        icon.textContent = 'check_circle';
+        icon.className = 'material-symbols-outlined text-headline-lg text-primary';
+        eyebrow.textContent = 'BACKEND VERIFIED · MEMBERSHIP ACTIVE';
+        title.textContent = 'Membership Confirmed';
+        desc.textContent = 'Razorpay payment signature verified by FITZONE backend. Your digital pass and membership benefits are now active.';
+        succ.classList.remove('hidden');
+        goDash.classList.remove('hidden');
+      }
+    }
+
+    function initiatePayment() {
+      const btns = document.querySelectorAll('.chk-state-btn');
+      setCheckoutState('processing', btns[1]);
+      setTimeout(() => {
+        setCheckoutState('pending', btns[2]);
+      }, 900);
+    }
+  </script>
+
+
+</body></html>

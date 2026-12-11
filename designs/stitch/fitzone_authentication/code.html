@@ -1,0 +1,644 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FITZONE — Member &amp; Owner Authentication</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-black': '#0B0D0B',
+        'charcoal': '#151815',
+        'neon-lime': '#C8F31D',
+        'on-neon-lime': '#0B0D0B',
+        'muted-gray': '#AAACA7',
+        'primary': '#C8F31D',
+        'on-primary': '#0B0D0B',
+        'primary-hover': '#DCFF65',
+        'on-primary-hover': '#0B0D0B',
+        'surface': '#0B0D0B',
+        'on-surface': '#FFFFFF',
+        'surface-container-low': '#121512',
+        'surface-container': '#151815',
+        'surface-container-high': '#191C19',
+        'surface-container-highest': '#2E312E',
+        'on-surface-variant': '#AAACA7',
+        'outline': '#454844',
+        'outline-variant': '#2E312E',
+        'error': '#FF5449',
+        'on-error': '#0B0D0B',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'metric': ['"Alatsi"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['72px', { lineHeight: '74px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg': ['52px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '600' }],
+        'metric-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'metric-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'media-zoom': '350ms',
+        'drawer-slide': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'media-zoom': '0ms',
+        'drawer-slide': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'media-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-slide': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-12 bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Split Panel: Cinematic Gym Photography & Brand Statement -->
+    <aside class="lg:col-span-6 relative bg-deep-black border-b lg:border-b-0 lg:border-r border-outline-variant overflow-hidden flex flex-col justify-between p-gutter-xl md:p-12 min-h-[360px] lg:min-h-[1024px]" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="absolute inset-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDSi8Q7vW_y2o8C16DXF07m1zEJW2v7GMOJYA5nnwMagxtwxjJmIUhtlx-L1fsruZVj4DsBqH-YdSmtjudHJyq89MpBrLvA4mjzvwawL0MkLdEb0lpNI4ikaJAROu6w8wcqE_mgoHFfHIyxwPBYCspq-0Wa5j6Ljmfc8qfOoNwpv_yF_Zl09H3XcJibetl9BVMuLa7xYWiIiI3Jqm8j0ALvcm24yMstlVWIBZ-J7Cy3K2xxc-l9zvPf" alt="FITZONE strength zone with matte black squat rack and Olympic barbell" class="w-full h-full object-cover object-center">
+        <div class="absolute inset-0 bg-gradient-to-t from-deep-black via-deep-black/75 to-deep-black/40"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-deep-black/70 via-transparent to-deep-black/30"></div>
+      </div>
+
+      <!-- Top Brand Bar -->
+      <div class="relative z-10 flex items-center justify-between gap-gutter-md">
+        <a href="../fitzone-landing/FITZONELanding.html" class="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-sm">
+          <svg class="w-8 h-8 text-primary shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="28" height="28" stroke="currentColor" stroke-width="2.5"></rect>
+            <path d="M9 10H23V14H13.5V16.5H20.5V20.5H13.5V24H9V10Z" fill="currentColor"></path>
+          </svg>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase tracking-tight">FITZONE</span>
+        </a>
+
+        <a href="../fitzone-landing/FITZONELanding.html" class="inline-flex items-center gap-gutter-xs px-3 py-2 rounded bg-surface-container/90 border border-outline-variant text-on-surface hover:border-primary hover:text-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider">Back to Club</span>
+        </a>
+      </div>
+
+      <!-- Bottom Motivational Statement -->
+      <div class="relative z-10 flex flex-col gap-gutter-md max-w-lg pt-section-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-8 h-1 bg-primary" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">TRANSFORM YOUR LIMITS.</span>
+        </div>
+
+        <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface uppercase tracking-tight text-balance">
+          STEP INTO YOUR STRONGEST CHAPTER.
+        </h1>
+
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+          Access your training schedule, membership pass, and coaching assessments—or sign in to the club operations portal.
+        </p>
+
+        <div class="grid grid-cols-3 gap-gutter-md pt-gutter-md border-t border-outline-variant">
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-primary tabular-nums">2,400+</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Members</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface tabular-nums">28</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Trainers</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface tabular-nums">05–23</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Daily Hours</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Split Panel: Authentication Form -->
+    <main class="lg:col-span-6 bg-surface flex flex-col justify-center items-center px-page-margin py-section-sm md:py-gutter-xl">
+      <div class="w-full max-w-md flex flex-col gap-gutter-lg">
+
+        <!-- Role Switcher: Gym User vs Gym Owner -->
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-widest">SELECT ACCESS PORTAL</span>
+          <div role="tablist" aria-label="Account Role" class="grid grid-cols-2 gap-gutter-xs p-1 bg-surface-container border border-outline-variant rounded">
+            <button id="role-tab-user" type="button" role="tab" aria-selected="true" onclick="switchRole(&#39;user&#39;)" class="flex items-center justify-center gap-gutter-sm py-2.5 px-3 rounded-sm bg-surface-container-high border border-primary/50 text-on-surface font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">person</span>
+              <span data-design-text-token="label-lg">Member</span>
+            </button>
+            <button id="role-tab-owner" type="button" role="tab" aria-selected="false" onclick="switchRole(&#39;owner&#39;)" class="flex items-center justify-center gap-gutter-sm py-2.5 px-3 rounded-sm bg-transparent border border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">admin_panel_settings</span>
+              <span data-design-text-token="label-lg">Owner</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- GYM USER AUTHENTICATION PANEL -->
+        <section id="user-auth-section" class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+          <!-- Login / Register Mode Switch -->
+          <div class="flex items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span id="user-auth-eyebrow" data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">MEMBER ACCESS</span>
+              <h2 id="user-auth-heading" data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">WELCOME BACK</h2>
+            </div>
+
+            <div class="inline-flex rounded bg-surface-container-low border border-outline-variant p-1 shrink-0">
+              <button id="user-mode-login" type="button" onclick="switchUserMode(&#39;login&#39;)" class="px-3 py-1.5 rounded-sm bg-primary text-on-primary font-label text-label-sm uppercase tracking-wider transition-colors">
+                <span data-design-text-token="label-sm">Login</span>
+              </button>
+              <button id="user-mode-register" type="button" onclick="switchUserMode(&#39;register&#39;)" class="px-3 py-1.5 rounded-sm bg-transparent text-on-surface-variant hover:text-on-surface font-label text-label-sm uppercase tracking-wider transition-colors">
+                <span data-design-text-token="label-sm">Register</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- User Global Error / Success Banner -->
+          <div id="user-feedback-banner" class="hidden p-gutter-md rounded border">
+            <div class="flex items-start gap-gutter-sm">
+              <span id="user-feedback-icon" class="material-symbols-outlined text-title-md shrink-0 mt-0.5" aria-hidden="true">error</span>
+              <p id="user-feedback-text" data-design-text-token="body-md" class="font-body text-body-md"></p>
+            </div>
+          </div>
+
+          <!-- GYM USER LOGIN FORM -->
+          <form id="user-login-form" novalidate onsubmit="handleUserLogin(event)" class="flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="user-login-email" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Email Address</label>
+              <input id="user-login-email" type="email" required autocomplete="email" placeholder="rohan@example.com" class="bg-surface-container-low border border-outline-variant rounded px-3.5 py-3 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0">
+              <span id="user-login-email-err" class="hidden font-body text-body-md text-error">Enter a valid email address.</span>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="user-login-password" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Password</label>
+              <div class="relative">
+                <input id="user-login-password" type="password" required autocomplete="current-password" placeholder="Enter your password" class="w-full bg-surface-container-low border border-outline-variant rounded px-3.5 py-3 pr-11 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0">
+                <button type="button" aria-label="Toggle password visibility" onclick="togglePasswordVisibility(&#39;user-login-password&#39;, this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-primary rounded">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+              <span id="user-login-password-err" class="hidden font-body text-body-md text-error">Password must be at least 6 characters.</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+              <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+                <input id="user-remember" type="checkbox" class="rounded-sm bg-surface-container-low border-outline text-primary focus:ring-primary focus:ring-offset-0">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Remember Me</span>
+              </label>
+              <button type="button" onclick="handleForgotPassword(&#39;user&#39;)" class="font-label text-label-lg text-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-sm">
+                <span data-design-text-token="label-lg">Forgot Password?</span>
+              </button>
+            </div>
+
+            <!-- COMPONENT: button-primary -->
+            <button id="user-login-submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary py-3.5 px-gutter-lg rounded font-label text-label-lg uppercase tracking-wider transition-colors duration-state-change ease-state-change hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50">
+              <span id="user-login-btn-label" data-design-text-token="label-lg">Login</span>
+              <span id="user-login-btn-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </button>
+
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-center pt-gutter-xs">
+              New Member?
+              <button type="button" onclick="switchUserMode(&#39;register&#39;)" class="font-label text-label-lg text-primary hover:underline ml-1">Create an account</button>
+            </p>
+          </form>
+
+          <!-- GYM USER REGISTER FORM (Public registration creates Gym User accounts only) -->
+          <form id="user-register-form" novalidate onsubmit="handleUserRegister(event)" class="hidden flex-col gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="reg-name" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Full Name</label>
+              <input id="reg-name" type="text" required autocomplete="name" placeholder="Aarav Patel" class="bg-surface-container-low border border-outline-variant rounded px-3.5 py-3 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0">
+              <span id="reg-name-err" class="hidden font-body text-body-md text-error">Please enter your full name.</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="reg-email" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Email Address</label>
+                <input id="reg-email" type="email" required autocomplete="email" placeholder="aarav@example.com" class="bg-surface-container-low border border-outline-variant rounded px-3.5 py-3 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0">
+                <span id="reg-email-err" class="hidden font-body text-body-md text-error">Valid email required.</span>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="reg-phone" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Phone Number</label>
+                <input id="reg-phone" type="tel" required autocomplete="tel" placeholder="+91 98765 43210" class="bg-surface-container-low border border-outline-variant rounded px-3.5 py-3 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0">
+                <span id="reg-phone-err" class="hidden font-body text-body-md text-error">Enter a valid phone number.</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="reg-password" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Password</label>
+              <div class="relative">
+                <input id="reg-password" type="password" required autocomplete="new-password" placeholder="Minimum 8 characters" class="w-full bg-surface-container-low border border-outline-variant rounded px-3.5 py-3 pr-11 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0">
+                <button type="button" aria-label="Toggle password visibility" onclick="togglePasswordVisibility(&#39;reg-password&#39;, this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-primary rounded">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+              <span id="reg-password-err" class="hidden font-body text-body-md text-error">Password must be at least 8 characters.</span>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="reg-confirm-password" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Confirm Password</label>
+              <div class="relative">
+                <input id="reg-confirm-password" type="password" required autocomplete="new-password" placeholder="Re-enter your password" class="w-full bg-surface-container-low border border-outline-variant rounded px-3.5 py-3 pr-11 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0">
+                <button type="button" aria-label="Toggle confirm password visibility" onclick="togglePasswordVisibility(&#39;reg-confirm-password&#39;, this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-primary rounded">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+              <span id="reg-confirm-err" class="hidden font-body text-body-md text-error">Passwords do not match.</span>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs pt-gutter-xs">
+              <label class="inline-flex items-start gap-gutter-sm cursor-pointer">
+                <input id="reg-terms" type="checkbox" required class="mt-1 rounded-sm bg-surface-container-low border-outline text-primary focus:ring-primary focus:ring-offset-0">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                  I accept the <span class="text-on-surface underline">Terms and Conditions</span> and <span class="text-on-surface underline">Privacy Policy</span> for my Member account.
+                </span>
+              </label>
+              <span id="reg-terms-err" class="hidden font-body text-body-md text-error">You must accept the terms to register.</span>
+            </div>
+
+            <button id="user-register-submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary py-3.5 px-gutter-lg rounded font-label text-label-lg uppercase tracking-wider transition-colors duration-state-change ease-state-change hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50">
+              <span id="user-register-btn-label" data-design-text-token="label-lg">Create Account</span>
+              <span id="user-register-btn-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </button>
+
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-center pt-gutter-xs">
+              Already a member?
+              <button type="button" onclick="switchUserMode(&#39;login&#39;)" class="font-label text-label-lg text-primary hover:underline ml-1">Login here</button>
+            </p>
+          </form>
+        </section>
+
+        <!-- GYM OWNER AUTHENTICATION PANEL (Secure Login Only — No Public Registration) -->
+        <section id="owner-auth-section" class="hidden bg-surface-container border border-outline-variant rounded p-gutter-xl flex-col gap-gutter-lg">
+          <div class="flex items-start justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">OWNER ACCESS</span>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">SECURE OWNER LOGIN</h2>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-primary/15 text-primary border border-primary/40 font-label text-label-sm uppercase tracking-wider shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified_user</span>
+              <span data-design-text-token="label-sm">Restricted</span>
+            </span>
+          </div>
+
+          <!-- Security Provisioning Notice -->
+          <div class="p-gutter-md bg-surface-container-low border border-outline-variant rounded flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-primary text-title-md shrink-0 mt-0.5" aria-hidden="true">shield_lock</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+              Owner accounts are created exclusively through secure administrative provisioning. Public registration is disabled for this portal.
+            </p>
+          </div>
+
+          <!-- Owner Error / Success Banner -->
+          <div id="owner-feedback-banner" class="hidden p-gutter-md rounded border">
+            <div class="flex items-start gap-gutter-sm">
+              <span id="owner-feedback-icon" class="material-symbols-outlined text-title-md shrink-0 mt-0.5" aria-hidden="true">error</span>
+              <p id="owner-feedback-text" data-design-text-token="body-md" class="font-body text-body-md"></p>
+            </div>
+          </div>
+
+          <form id="owner-login-form" novalidate onsubmit="handleOwnerLogin(event)" class="flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="owner-email" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Email</label>
+              <input id="owner-email" type="email" required autocomplete="email" placeholder="owner@fitzoneclub.in" class="bg-surface-container-low border border-outline-variant rounded px-3.5 py-3 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0">
+              <span id="owner-email-err" class="hidden font-body text-body-md text-error">Enter a valid provisioned owner email.</span>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="owner-password" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Password</label>
+              <div class="relative">
+                <input id="owner-password" type="password" required autocomplete="current-password" placeholder="Enter your owner password" class="w-full bg-surface-container-low border border-outline-variant rounded px-3.5 py-3 pr-11 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0">
+                <button type="button" aria-label="Toggle owner password visibility" onclick="togglePasswordVisibility(&#39;owner-password&#39;, this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-primary rounded">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+              <span id="owner-password-err" class="hidden font-body text-body-md text-error">Owner password is required.</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+              <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+                <input id="owner-remember" type="checkbox" class="rounded-sm bg-surface-container-low border-outline text-primary focus:ring-primary focus:ring-offset-0">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Remember Me</span>
+              </label>
+              <button type="button" onclick="handleForgotPassword(&#39;owner&#39;)" class="font-label text-label-lg text-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-sm">
+                <span data-design-text-token="label-lg">Forgot Password?</span>
+              </button>
+            </div>
+
+            <button id="owner-login-submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary py-3.5 px-gutter-lg rounded font-label text-label-lg uppercase tracking-wider transition-colors duration-state-change ease-state-change hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50">
+              <span id="owner-login-btn-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
+              <span id="owner-login-btn-label" data-design-text-token="label-lg">Secure Login</span>
+            </button>
+          </form>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    function switchRole(role) {
+      const userTab = document.getElementById('role-tab-user');
+      const ownerTab = document.getElementById('role-tab-owner');
+      const userSection = document.getElementById('user-auth-section');
+      const ownerSection = document.getElementById('owner-auth-section');
+
+      hideBanner('user');
+      hideBanner('owner');
+
+      if (role === 'user') {
+        userTab.setAttribute('aria-selected', 'true');
+        ownerTab.setAttribute('aria-selected', 'false');
+        userTab.className = 'flex items-center justify-center gap-gutter-sm py-2.5 px-3 rounded-sm bg-surface-container-high border border-primary/50 text-on-surface font-label text-label-lg transition-colors duration-state-change';
+        userTab.querySelector('.material-symbols-outlined').classList.add('text-primary');
+        ownerTab.className = 'flex items-center justify-center gap-gutter-sm py-2.5 px-3 rounded-sm bg-transparent border border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change';
+        ownerTab.querySelector('.material-symbols-outlined').classList.remove('text-primary');
+
+        userSection.classList.remove('hidden');
+        userSection.classList.add('flex');
+        ownerSection.classList.add('hidden');
+        ownerSection.classList.remove('flex');
+      } else {
+        ownerTab.setAttribute('aria-selected', 'true');
+        userTab.setAttribute('aria-selected', 'false');
+        ownerTab.className = 'flex items-center justify-center gap-gutter-sm py-2.5 px-3 rounded-sm bg-surface-container-high border border-primary/50 text-on-surface font-label text-label-lg transition-colors duration-state-change';
+        ownerTab.querySelector('.material-symbols-outlined').classList.add('text-primary');
+        userTab.className = 'flex items-center justify-center gap-gutter-sm py-2.5 px-3 rounded-sm bg-transparent border border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change';
+        userTab.querySelector('.material-symbols-outlined').classList.remove('text-primary');
+
+        ownerSection.classList.remove('hidden');
+        ownerSection.classList.add('flex');
+        userSection.classList.add('hidden');
+        userSection.classList.remove('flex');
+      }
+    }
+
+    function switchUserMode(mode) {
+      const loginBtn = document.getElementById('user-mode-login');
+      const regBtn = document.getElementById('user-mode-register');
+      const loginForm = document.getElementById('user-login-form');
+      const regForm = document.getElementById('user-register-form');
+      const eyebrow = document.getElementById('user-auth-eyebrow');
+      const heading = document.getElementById('user-auth-heading');
+
+      hideBanner('user');
+      clearAllErrors();
+
+      if (mode === 'login') {
+        loginBtn.className = 'px-3 py-1.5 rounded-sm bg-primary text-on-primary font-label text-label-sm uppercase tracking-wider transition-colors';
+        regBtn.className = 'px-3 py-1.5 rounded-sm bg-transparent text-on-surface-variant hover:text-on-surface font-label text-label-sm uppercase tracking-wider transition-colors';
+        loginForm.classList.remove('hidden');
+        loginForm.classList.add('flex');
+        regForm.classList.add('hidden');
+        regForm.classList.remove('flex');
+        eyebrow.textContent = 'MEMBER ACCESS';
+        heading.textContent = 'WELCOME BACK';
+      } else {
+        regBtn.className = 'px-3 py-1.5 rounded-sm bg-primary text-on-primary font-label text-label-sm uppercase tracking-wider transition-colors';
+        loginBtn.className = 'px-3 py-1.5 rounded-sm bg-transparent text-on-surface-variant hover:text-on-surface font-label text-label-sm uppercase tracking-wider transition-colors';
+        regForm.classList.remove('hidden');
+        regForm.classList.add('flex');
+        loginForm.classList.add('hidden');
+        loginForm.classList.remove('flex');
+        eyebrow.textContent = 'NEW MEMBER';
+        heading.textContent = 'CREATE ACCOUNT';
+      }
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const icon = btn.querySelector('.material-symbols-outlined');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = 'visibility_off';
+      } else {
+        input.type = 'password';
+        icon.textContent = 'visibility';
+      }
+    }
+
+    function showFieldError(inputId, errId, show) {
+      const input = document.getElementById(inputId);
+      const err = document.getElementById(errId);
+      if (show) {
+        input.classList.remove('border-outline-variant');
+        input.classList.add('border-error');
+        err.classList.remove('hidden');
+      } else {
+        input.classList.remove('border-error');
+        input.classList.add('border-outline-variant');
+        err.classList.add('hidden');
+      }
+    }
+
+    function clearAllErrors() {
+      const pairs = [
+        ['user-login-email', 'user-login-email-err'],
+        ['user-login-password', 'user-login-password-err'],
+        ['reg-name', 'reg-name-err'],
+        ['reg-email', 'reg-email-err'],
+        ['reg-phone', 'reg-phone-err'],
+        ['reg-password', 'reg-password-err'],
+        ['reg-confirm-password', 'reg-confirm-err'],
+        ['owner-email', 'owner-email-err'],
+        ['owner-password', 'owner-password-err']
+      ];
+      pairs.forEach(([i, e]) => showFieldError(i, e, false));
+      document.getElementById('reg-terms-err').classList.add('hidden');
+    }
+
+    function showBanner(scope, type, message) {
+      const banner = document.getElementById(scope + '-feedback-banner');
+      const icon = document.getElementById(scope + '-feedback-icon');
+      const text = document.getElementById(scope + '-feedback-text');
+      banner.classList.remove('hidden', 'bg-error/10', 'border-error', 'text-error', 'bg-primary/10', 'border-primary', 'text-on-surface');
+      if (type === 'error') {
+        banner.classList.add('bg-error/10', 'border-error', 'text-error');
+        icon.textContent = 'error';
+        icon.classList.remove('text-primary');
+        icon.classList.add('text-error');
+      } else {
+        banner.classList.add('bg-primary/10', 'border-primary', 'text-on-surface');
+        icon.textContent = 'check_circle';
+        icon.classList.remove('text-error');
+        icon.classList.add('text-primary');
+      }
+      text.textContent = message;
+    }
+
+    function hideBanner(scope) {
+      document.getElementById(scope + '-feedback-banner').classList.add('hidden');
+    }
+
+    function handleUserLogin(e) {
+      e.preventDefault();
+      hideBanner('user');
+      const email = document.getElementById('user-login-email').value.trim();
+      const password = document.getElementById('user-login-password').value;
+      const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      const passValid = password.length >= 6;
+
+      showFieldError('user-login-email', 'user-login-email-err', !emailValid);
+      showFieldError('user-login-password', 'user-login-password-err', !passValid);
+
+      if (!emailValid || !passValid) {
+        showBanner('user', 'error', 'Please review the highlighted fields before signing in.');
+        return;
+      }
+
+      const btn = document.getElementById('user-login-submit');
+      const label = document.getElementById('user-login-btn-label');
+      const icon = document.getElementById('user-login-btn-icon');
+      btn.disabled = true;
+      label.textContent = 'Authenticating...';
+      icon.textContent = 'progress_activity';
+
+      setTimeout(() => {
+        btn.disabled = false;
+        label.textContent = 'Login';
+        icon.textContent = 'arrow_forward';
+        showBanner('user', 'success', 'Signed in as ' + email + '. Redirecting to your FITZONE member pass.');
+      }, 650);
+    }
+
+    function handleUserRegister(e) {
+      e.preventDefault();
+      hideBanner('user');
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const confirm = document.getElementById('reg-confirm-password').value;
+      const terms = document.getElementById('reg-terms').checked;
+
+      const nameOk = name.length >= 2;
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      const phoneOk = phone.length >= 7;
+      const passOk = password.length >= 8;
+      const confirmOk = passOk && password === confirm;
+
+      showFieldError('reg-name', 'reg-name-err', !nameOk);
+      showFieldError('reg-email', 'reg-email-err', !emailOk);
+      showFieldError('reg-phone', 'reg-phone-err', !phoneOk);
+      showFieldError('reg-password', 'reg-password-err', !passOk);
+      showFieldError('reg-confirm-password', 'reg-confirm-err', !confirmOk);
+      document.getElementById('reg-terms-err').classList.toggle('hidden', terms);
+
+      if (!nameOk || !emailOk || !phoneOk || !passOk || !confirmOk || !terms) {
+        showBanner('user', 'error', 'Complete all required fields and accept the terms to create your Member account.');
+        return;
+      }
+
+      const btn = document.getElementById('user-register-submit');
+      const label = document.getElementById('user-register-btn-label');
+      const icon = document.getElementById('user-register-btn-icon');
+      btn.disabled = true;
+      label.textContent = 'Creating Account...';
+      icon.textContent = 'progress_activity';
+
+      setTimeout(() => {
+        btn.disabled = false;
+        label.textContent = 'Create Account';
+        icon.textContent = 'arrow_forward';
+        showBanner('user', 'success', 'Member account created for ' + name + '. Check ' + email + ' to verify your membership.');
+      }, 700);
+    }
+
+    function handleOwnerLogin(e) {
+      e.preventDefault();
+      hideBanner('owner');
+      const email = document.getElementById('owner-email').value.trim();
+      const password = document.getElementById('owner-password').value;
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      const passOk = password.length >= 6;
+
+      showFieldError('owner-email', 'owner-email-err', !emailOk);
+      showFieldError('owner-password', 'owner-password-err', !passOk);
+
+      if (!emailOk || !passOk) {
+        showBanner('owner', 'error', 'Enter your provisioned owner email and password.');
+        return;
+      }
+
+      const btn = document.getElementById('owner-login-submit');
+      const label = document.getElementById('owner-login-btn-label');
+      const icon = document.getElementById('owner-login-btn-icon');
+      btn.disabled = true;
+      label.textContent = 'Verifying Credentials...';
+      icon.textContent = 'progress_activity';
+
+      setTimeout(() => {
+        btn.disabled = false;
+        label.textContent = 'Secure Login';
+        icon.textContent = 'lock';
+        showBanner('owner', 'success', 'Owner session verified for ' + email + '. Opening FITZONE Club Administration.');
+      }, 700);
+    }
+
+    function handleForgotPassword(scope) {
+      const emailInputId = scope === 'owner' ? 'owner-email' : 'user-login-email';
+      const email = document.getElementById(emailInputId).value.trim();
+      if (!email) {
+        showBanner(scope, 'error', 'Enter your email address above, then select Forgot Password.');
+      } else {
+        showBanner(scope, 'success', 'Password reset instructions have been sent to ' + email + '.');
+      }
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,924 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FITZONE — Membership Management</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-black': '#0B0D0B',
+        'charcoal': '#151815',
+        'neon-lime': '#C8F31D',
+        'on-neon-lime': '#0B0D0B',
+        'muted-gray': '#AAACA7',
+        'primary': '#C8F31D',
+        'on-primary': '#0B0D0B',
+        'primary-hover': '#DCFF65',
+        'on-primary-hover': '#0B0D0B',
+        'surface': '#0B0D0B',
+        'on-surface': '#FFFFFF',
+        'surface-container-low': '#121512',
+        'surface-container': '#151815',
+        'surface-container-high': '#191C19',
+        'surface-container-highest': '#2E312E',
+        'on-surface-variant': '#AAACA7',
+        'outline': '#454844',
+        'outline-variant': '#2E312E',
+        'error': '#FF5449',
+        'on-error': '#0B0D0B',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'metric': ['"Alatsi"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['72px', { lineHeight: '74px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg': ['52px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '600' }],
+        'metric-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'metric-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'media-zoom': '350ms',
+        'drawer-slide': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'media-zoom': '0ms',
+        'drawer-slide': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'media-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-slide': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Desktop Sidebar (Exact Owner Dashboard Sidebar) -->
+    <aside class="hidden lg:flex w-64 shrink-0 flex-col justify-between bg-deep-black border-r border-outline-variant">
+      <div class="flex flex-col">
+        <!-- FITZONE Brand -->
+        <div class="h-16 px-gutter-lg border-b border-outline-variant flex items-center justify-between">
+          <a href="../fitzone-landing/FITZONELanding.html" class="flex items-center gap-gutter-sm">
+            <svg class="w-7 h-7 text-primary shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="28" height="28" stroke="currentColor" stroke-width="2.5"></rect>
+              <path d="M9 10H23V14H13.5V16.5H20.5V20.5H13.5V24H9V10Z" fill="currentColor"></path>
+            </svg>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase tracking-tight">FITZONE</span>
+          </a>
+          <span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary border border-primary/40 font-label text-label-sm uppercase">Owner</span>
+        </div>
+
+        <!-- Sidebar Navigation -->
+        <nav aria-label="Owner Operational Navigation" class="p-gutter-md flex flex-col gap-1">
+          <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+          </a>
+          <a href="../fitzone-members-management/FITZONEMembersManagement.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Members</span>
+          </a>
+          <a href="#membership-plans" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded bg-surface-container-high border-l-2 border-primary text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">card_membership</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Membership Plans</span>
+          </a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-trainers" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">sports</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Trainers</span>
+          </a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-facilities" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fitness_center</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Facilities</span>
+          </a>
+          <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html#recent-attendance" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fact_check</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Attendance</span>
+          </a>
+          <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html#revenue-analytics" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Payments &amp; Revenue</span>
+          </a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">web</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Website Content</span>
+          </a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-media" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_library</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Media &amp; Gallery</span>
+          </a>
+          <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html#revenue-analytics" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">analytics</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Reports &amp; Analytics</span>
+          </a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-contact" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Gym Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Owner Footer -->
+      <div class="p-gutter-md border-t border-outline-variant">
+        <a href="../fitzone-auth/FITZONEAuth.html" class="flex items-center gap-gutter-sm px-3 py-2 rounded text-on-surface-variant hover:text-primary transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Sign Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Mobile Sidebar Drawer -->
+    <div id="mobile-sidebar" class="hidden fixed inset-0 z-50 bg-deep-black/80 lg:hidden">
+      <aside class="w-72 min-h-[1024px] bg-deep-black border-r border-outline-variant flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="h-16 px-gutter-lg border-b border-outline-variant flex items-center justify-between">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">FITZONE OWNER</span>
+          <button type="button" onclick="toggleMobileSidebar()" aria-label="Close sidebar" class="w-9 h-9 bg-surface-container border border-outline-variant rounded flex items-center justify-center text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <nav aria-label="Mobile Operational Navigation" class="p-gutter-md flex flex-col gap-1">
+          <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Dashboard</a>
+          <a href="../fitzone-members-management/FITZONEMembersManagement.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Members</a>
+          <a href="#membership-plans" onclick="toggleMobileSidebar()" class="px-3 py-2.5 rounded bg-surface-container-high border-l-2 border-primary text-on-surface font-label text-label-lg">Membership Plans</a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-trainers" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Trainers</a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-facilities" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Facilities</a>
+          <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html#recent-attendance" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Attendance</a>
+          <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html#revenue-analytics" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Payments &amp; Revenue</a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Website Content</a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-media" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Media &amp; Gallery</a>
+          <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html#revenue-analytics" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Reports &amp; Analytics</a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-contact" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Gym Settings</a>
+        </nav>
+      </aside>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Bar (Shared Owner Shell) -->
+      <header class="sticky top-0 z-30 bg-deep-black/95 border-b border-outline-variant px-page-margin py-3 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <button type="button" onclick="toggleMobileSidebar()" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 bg-surface-container border border-outline-variant rounded text-on-surface hover:border-primary shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase tracking-tight truncate">Owner Portal</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Thursday, 10 Dec 2026 • Indiranagar Club</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <a href="#expiry-management" aria-label="Expiry notifications" class="relative w-10 h-10 bg-surface-container border border-outline-variant rounded flex items-center justify-center text-on-surface hover:border-primary hover:text-primary transition-colors">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+          </a>
+
+          <div class="flex items-center gap-gutter-sm bg-surface-container border border-outline-variant rounded p-1.5 pr-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAE4dPk7yGlm4D2p_QIYXPTHJCwBe9uGUva-ZpVIsBUvigluJmzHfvamXb8Al0rX8mxPaE3Gld9cH0gzlocqiOMvLN-MaVJZ-J8d2hQ_8Fgv0bwr8YYC4FPuA9t6lqg3Ch8ddn75xPJrcnRBOO23RytmGZ1iHzXkacPz6rUVMgjZVQH4YLJ4IVWJFRr5jOIKIVLmtIlVMkD3iQ9IOlAUHaHmkZZB7MMbV8yWNbbudHjdhg4OA6XTTh0" alt="Arjun Verma" class="w-8 h-8 rounded-full object-cover object-top border border-primary">
+            <div class="hidden sm:flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface leading-none">Arjun Verma</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">Club Owner</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-page-margin md:p-gutter-xl flex flex-col gap-gutter-xl max-w-[1280px] w-full mx-auto">
+
+        <!-- Toast Feedback -->
+        <div id="membership-toast" class="hidden p-gutter-md bg-surface-container-high border border-primary rounded flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">check_circle</span>
+            <p id="membership-toast-text" data-design-text-token="body-md" class="font-body text-body-md text-on-surface"></p>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;membership-toast&#39;).classList.add(&#39;hidden&#39;)" aria-label="Dismiss" class="text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- PAGE HEADER -->
+        <section id="page-header" class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md border-b border-outline-variant pb-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">SUBSCRIPTION ENGINE</span>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">Membership Management</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Manage gym membership plans, subscriptions, renewals and expirations.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm shrink-0">
+            <button type="button" onclick="showToast(&#39;Exported 2,418 active memberships to CSV.&#39;)" class="inline-flex items-center gap-2 bg-surface-container-high text-on-surface border border-outline px-gutter-md py-2.5 rounded font-label text-label-lg uppercase tracking-wider hover:border-primary hover:text-primary transition-colors">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+              <span>Export Memberships</span>
+            </button>
+            <button type="button" onclick="openPlanModal()" class="inline-flex items-center gap-2 bg-primary text-on-primary px-gutter-lg py-2.5 rounded font-label text-label-lg uppercase tracking-wider hover:bg-primary-hover transition-colors">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_circle</span>
+              <span>Add New Plan</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- MEMBERSHIP STATISTICS (6 Cards) -->
+        <section id="membership-stats" class="grid grid-cols-2 md:grid-cols-3 gap-gutter-md">
+          <article class="bg-surface-container border border-primary/40 rounded p-gutter-lg flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">Total Active Memberships</span>
+            <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-primary tabular-nums">2,418</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Across 3 active tiers</span>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Monthly Plans Sold</span>
+            <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-on-surface tabular-nums">412</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">₹999 / month</span>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Six-Month Plans Sold</span>
+            <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-on-surface tabular-nums">1,180</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-primary">48.8% of active base</span>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Yearly Plans Sold</span>
+            <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-on-surface tabular-nums">826</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">₹8,999 / 12 months</span>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Expiring Soon</span>
+            <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-error tabular-nums">48</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Next 15 days</span>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Total Membership Revenue</span>
+            <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-primary tabular-nums">₹18.4L</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">₹18,42,500 this month</span>
+          </article>
+        </section>
+
+        <!-- MEMBERSHIP PLANS (Editable Cards) -->
+        <section id="membership-plans" class="flex flex-col gap-gutter-lg">
+          <header class="flex flex-wrap items-end justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">PLAN CATALOG</span>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">Active Membership Plans</h2>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Disabling a plan preserves all existing member subscriptions.</p>
+          </header>
+
+          <div id="plans-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg items-stretch">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- MEMBER SUBSCRIPTIONS TABLE -->
+        <section id="member-subscriptions" class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">SUBSCRIPTION LEDGER</span>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">Member Subscriptions</h2>
+            </div>
+            <span id="sub-count-label" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">Showing 5 subscriptions</span>
+          </header>
+
+          <!-- Search and Filters -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-gutter-sm">
+            <div class="lg:col-span-4 relative">
+              <span class="material-symbols-outlined text-title-md text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <input id="sub-search" type="search" oninput="filterSubscriptions()" placeholder="Search member name or subscription ID..." aria-label="Search by member name or subscription ID" class="w-full pl-10 pr-3 py-2.5 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md placeholder:text-on-surface-variant focus:border-primary focus:ring-0">
+            </div>
+            <div class="lg:col-span-2">
+              <select id="sub-filter-plan" onchange="filterSubscriptions()" aria-label="Filter by plan type" class="w-full px-3 py-2.5 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+                <option value="all">All Plans</option>
+                <option value="Monthly Membership">Monthly</option>
+                <option value="Six Months Membership">Six Months</option>
+                <option value="Yearly Membership">Yearly</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <select id="sub-filter-status" onchange="filterSubscriptions()" aria-label="Filter by status" class="w-full px-3 py-2.5 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+                <option value="all">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Expired">Expired</option>
+                <option value="Pending">Pending</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <select id="sub-filter-date" onchange="filterSubscriptions()" aria-label="Filter by date range" class="w-full px-3 py-2.5 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+                <option value="all">All Dates</option>
+                <option value="2026-12">Dec 2026</option>
+                <option value="2026-08">Aug 2026</option>
+                <option value="2026-06">Jun 2026</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <select id="sub-sort" onchange="filterSubscriptions()" aria-label="Sort subscriptions" class="w-full px-3 py-2.5 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+                <option value="newest">Sort: Newest</option>
+                <option value="oldest">Sort: Oldest</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Desktop Subscriptions Table -->
+          <div class="hidden md:block overflow-x-auto border border-outline-variant rounded">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-container-low border-b border-outline-variant">
+                  <th class="py-2.5 px-1.5 font-label text-label-sm text-on-surface-variant uppercase">Sub ID</th>
+                  <th class="py-2.5 px-1.5 font-label text-label-sm text-on-surface-variant uppercase">Member</th>
+                  <th class="py-2.5 px-1.5 font-label text-label-sm text-on-surface-variant uppercase">Email</th>
+                  <th class="py-2.5 px-1.5 font-label text-label-sm text-on-surface-variant uppercase">Plan</th>
+                  <th class="py-2.5 px-1.5 font-label text-label-sm text-on-surface-variant uppercase">Purchased</th>
+                  <th class="py-2.5 px-1.5 font-label text-label-sm text-on-surface-variant uppercase">Start</th>
+                  <th class="py-2.5 px-1.5 font-label text-label-sm text-on-surface-variant uppercase">Expiry</th>
+                  <th class="py-2.5 px-1.5 font-label text-label-sm text-on-surface-variant uppercase">Paid</th>
+                  <th class="py-2.5 px-1.5 font-label text-label-sm text-on-surface-variant uppercase">Payment</th>
+                  <th class="py-2.5 px-1.5 font-label text-label-sm text-on-surface-variant uppercase">Status</th>
+                  <th class="py-2.5 px-1.5 font-label text-label-sm text-on-surface-variant uppercase text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="subscriptions-table-body" class="divide-y divide-outline-variant">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Subscription Cards -->
+          <div id="subscriptions-mobile-cards" class="grid grid-cols-1 gap-gutter-md md:hidden">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- EXPIRY MANAGEMENT & MEMBERSHIP RENEWALS -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <!-- Expiry Management -->
+          <section id="expiry-management" class="lg:col-span-7 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+            <header class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">RETENTION &amp; ALERTS</span>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Expiry Management</h2>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="setExpiryTab(&#39;7d&#39;, this)" class="expiry-tab px-2.5 py-1 rounded bg-primary text-on-primary font-label text-label-sm uppercase">7 Days</button>
+                <button type="button" onclick="setExpiryTab(&#39;15d&#39;, this)" class="expiry-tab px-2.5 py-1 rounded bg-surface-container-low border border-outline text-on-surface-variant font-label text-label-sm uppercase">15 Days</button>
+                <button type="button" onclick="setExpiryTab(&#39;expired&#39;, this)" class="expiry-tab px-2.5 py-1 rounded bg-surface-container-low border border-outline text-on-surface-variant font-label text-label-sm uppercase">Expired</button>
+              </div>
+            </header>
+
+            <div id="expiry-list" class="flex flex-col gap-gutter-sm">
+              <!-- Populated by JS -->
+            </div>
+          </section>
+
+          <!-- Membership Renewals -->
+          <section id="membership-renewals" class="lg:col-span-5 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+            <header class="flex flex-col gap-gutter-xs border-b border-outline-variant pb-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">RENEWAL ENGINE</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Membership Renewals</h2>
+            </header>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+              <div class="p-3 bg-surface-container-low border border-outline-variant rounded flex flex-col gap-1">
+                <span class="font-label text-label-sm text-on-surface-variant uppercase">Revenue</span>
+                <span class="font-title text-title-lg text-primary tabular-nums">₹5.84L</span>
+              </div>
+              <div class="p-3 bg-surface-container-low border border-outline-variant rounded flex flex-col gap-1">
+                <span class="font-label text-label-sm text-on-surface-variant uppercase">Success</span>
+                <span class="font-title text-title-lg text-on-surface tabular-nums">94.2%</span>
+              </div>
+              <div class="p-3 bg-surface-container-low border border-outline-variant rounded flex flex-col gap-1">
+                <span class="font-label text-label-sm text-on-surface-variant uppercase">Pending</span>
+                <span class="font-title text-title-lg text-error tabular-nums">19</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-sm">
+              <span class="font-label text-label-sm text-on-surface-variant uppercase">Recent Renewals</span>
+              <div class="p-3 bg-surface-container-low border border-outline-variant rounded flex items-center justify-between gap-2">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-on-surface">Ananya Sharma</span>
+                  <span class="font-body text-body-md text-on-surface-variant">Yearly Membership • 02 Dec 2026</span>
+                </div>
+                <span class="font-title text-title-md text-primary tabular-nums">₹8,999</span>
+              </div>
+              <div class="p-3 bg-surface-container-low border border-outline-variant rounded flex items-center justify-between gap-2">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-on-surface">Anurag Kulkarni</span>
+                  <span class="font-body text-body-md text-on-surface-variant">Six Months • 15 Aug 2026</span>
+                </div>
+                <span class="font-title text-title-md text-primary tabular-nums">₹4,999</span>
+              </div>
+              <div class="p-3 bg-surface-container-low border border-outline-variant rounded flex items-center justify-between gap-2">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-on-surface">Sneha Iyer</span>
+                  <span class="font-body text-body-md text-on-surface-variant">Monthly Membership • 16 Nov 2026</span>
+                </div>
+                <span class="font-title text-title-md text-on-surface tabular-nums">₹999</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT MEMBERSHIP PLAN MODAL -->
+  <div id="plan-modal" class="hidden fixed inset-0 z-50 bg-deep-black/85 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-2xl bg-surface-container border border-primary/50 rounded p-gutter-xl flex flex-col gap-gutter-lg my-auto">
+      <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-md">
+        <div class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-primary uppercase tracking-widest">PLAN CONFIGURATION</span>
+          <h3 id="plan-modal-title" class="font-headline text-headline-md text-on-surface uppercase">Add Membership Plan</h3>
+        </div>
+        <button type="button" onclick="closePlanModal()" aria-label="Close modal" class="w-9 h-9 bg-surface-container-low border border-outline-variant rounded flex items-center justify-center text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <form onsubmit="savePlan(event)" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+        <input id="plan-edit-id" type="hidden" value>
+        <div class="flex flex-col gap-1.5">
+          <label for="plan-name" class="font-label text-label-sm text-on-surface-variant uppercase">Plan Name</label>
+          <input id="plan-name" type="text" required placeholder="e.g. Quarterly Athlete" class="w-full px-3 py-2.5 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="plan-price" class="font-label text-label-sm text-on-surface-variant uppercase">Price (INR)</label>
+          <input id="plan-price" type="number" required min="100" placeholder="2999" class="w-full px-3 py-2.5 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md tabular-nums focus:border-primary focus:ring-0">
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="plan-duration" class="font-label text-label-sm text-on-surface-variant uppercase">Duration (Months)</label>
+          <input id="plan-duration" type="number" required min="1" max="36" placeholder="3" class="w-full px-3 py-2.5 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md tabular-nums focus:border-primary focus:ring-0">
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="plan-pt" class="font-label text-label-sm text-on-surface-variant uppercase">Personal Training Sessions</label>
+          <input id="plan-pt" type="number" min="0" value="2" class="w-full px-3 py-2.5 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md tabular-nums focus:border-primary focus:ring-0">
+        </div>
+        <div class="md:col-span-2 flex flex-col gap-1.5">
+          <label for="plan-desc" class="font-label text-label-sm text-on-surface-variant uppercase">Description</label>
+          <input id="plan-desc" type="text" required placeholder="Structured strength, cardio, and coach check-ins." class="w-full px-3 py-2.5 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+        </div>
+        <div class="md:col-span-2 flex flex-col gap-1.5">
+          <label for="plan-benefits" class="font-label text-label-sm text-on-surface-variant uppercase">Membership Benefits (one per line)</label>
+          <textarea id="plan-benefits" rows="3" required placeholder="Full gym floor access
+Locker &amp; steam room
+InBody composition scan" class="w-full px-3 py-2.5 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0"></textarea>
+        </div>
+        <div class="md:col-span-2 flex flex-col gap-1.5">
+          <span class="font-label text-label-sm text-on-surface-variant uppercase">Access to Facilities</span>
+          <div class="flex flex-wrap gap-3">
+            <label class="inline-flex items-center gap-2 font-body text-body-md text-on-surface"><input type="checkbox" checked class="rounded bg-surface-container-low border-outline text-primary focus:ring-0"> Strength Zone</label>
+            <label class="inline-flex items-center gap-2 font-body text-body-md text-on-surface"><input type="checkbox" checked class="rounded bg-surface-container-low border-outline text-primary focus:ring-0"> Cardio Zone</label>
+            <label class="inline-flex items-center gap-2 font-body text-body-md text-on-surface"><input type="checkbox" checked class="rounded bg-surface-container-low border-outline text-primary focus:ring-0"> Functional Turf</label>
+            <label class="inline-flex items-center gap-2 font-body text-body-md text-on-surface"><input type="checkbox" class="rounded bg-surface-container-low border-outline text-primary focus:ring-0"> Recovery Lounge</label>
+          </div>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="plan-status" class="font-label text-label-sm text-on-surface-variant uppercase">Plan Status</label>
+          <select id="plan-status" class="w-full px-3 py-2.5 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+        <div class="flex items-end pb-2">
+          <label class="inline-flex items-center gap-2 font-label text-label-lg text-on-surface cursor-pointer">
+            <input id="plan-featured" type="checkbox" class="rounded bg-surface-container-low border-outline text-primary focus:ring-0">
+            <span>Featured Plan (MOST POPULAR)</span>
+          </label>
+        </div>
+
+        <div class="md:col-span-2 flex justify-end gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+          <button type="button" onclick="closePlanModal()" class="px-gutter-lg py-2.5 rounded bg-surface-container-low border border-outline text-on-surface font-label text-label-lg uppercase tracking-wider hover:border-primary">Cancel</button>
+          <button type="submit" class="px-gutter-lg py-2.5 rounded bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider hover:bg-primary-hover">Save Plan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const plansData = [
+      {
+        id: 'plan-monthly',
+        name: 'MONTHLY MEMBERSHIP',
+        price: 999,
+        duration: 1,
+        featured: false,
+        status: 'Active',
+        benefits: [
+          'Full Strength & Cardio Zone access',
+          'Locker room & digital QR entry',
+          '1 baseline fitness assessment'
+        ]
+      },
+      {
+        id: 'plan-6mo',
+        name: 'SIX MONTHS MEMBERSHIP',
+        price: 4999,
+        duration: 6,
+        featured: true,
+        status: 'Active',
+        benefits: [
+          'Unlimited all-zone gym & turf access',
+          '2 personal training check-ins / month',
+          'Monthly InBody composition scan',
+          'Priority group class booking'
+        ]
+      },
+      {
+        id: 'plan-yearly',
+        name: 'YEARLY MEMBERSHIP',
+        price: 8999,
+        duration: 12,
+        featured: false,
+        status: 'Active',
+        benefits: [
+          '365-day all-club & recovery lounge access',
+          '4 personal training sessions included',
+          'Custom nutrition & workout blueprint',
+          'Free 30-day membership freeze option'
+        ]
+      }
+    ];
+
+    const subscriptionsData = [
+      {
+        id: 'SUB-8401',
+        member: 'Anurag Kulkarni',
+        email: 'anurag.k@fitzone.in',
+        plan: 'Six Months Membership',
+        purchased: '15 Aug 26',
+        purchasedIso: '2026-08-15',
+        start: '15 Aug 26',
+        expiry: '14 Feb 27',
+        amount: '₹4,999',
+        paymentStatus: 'Paid',
+        status: 'Active'
+      },
+      {
+        id: 'SUB-8492',
+        member: 'Ananya Sharma',
+        email: 'ananya.s@fitzone.in',
+        plan: 'Yearly Membership',
+        purchased: '02 Dec 26',
+        purchasedIso: '2026-12-02',
+        start: '02 Dec 26',
+        expiry: '01 Dec 27',
+        amount: '₹8,999',
+        paymentStatus: 'Paid',
+        status: 'Active'
+      },
+      {
+        id: 'SUB-8120',
+        member: 'Rohan Mehta',
+        email: 'rohan.m@fitzone.in',
+        plan: 'Six Months Membership',
+        purchased: '13 Jun 26',
+        purchasedIso: '2026-06-13',
+        start: '13 Jun 26',
+        expiry: '13 Dec 26',
+        amount: '₹4,999',
+        paymentStatus: 'Paid',
+        status: 'Expired'
+      },
+      {
+        id: 'SUB-8510',
+        member: 'Vikram Nair',
+        email: 'vikram.n@fitzone.in',
+        plan: 'Monthly Membership',
+        purchased: '08 Dec 26',
+        purchasedIso: '2026-12-08',
+        start: '08 Dec 26',
+        expiry: '07 Jan 27',
+        amount: '₹999',
+        paymentStatus: 'Pending',
+        status: 'Pending'
+      },
+      {
+        id: 'SUB-8315',
+        member: 'Sneha Iyer',
+        email: 'sneha.i@fitzone.in',
+        plan: 'Monthly Membership',
+        purchased: '16 Aug 26',
+        purchasedIso: '2026-08-16',
+        start: '16 Aug 26',
+        expiry: '15 Dec 26',
+        amount: '₹999',
+        paymentStatus: 'Paid',
+        status: 'Active'
+      }
+    ];
+
+    const expiryAlerts = {
+      '7d': [
+        { member: 'Rohan Mehta', plan: 'Six Months Membership', expiry: '13 Dec 2026 (3 days)' },
+        { member: 'Sneha Iyer', plan: 'Monthly Membership', expiry: '15 Dec 2026 (5 days)' },
+        { member: 'Kabir Malhotra', plan: 'Yearly Membership', expiry: '17 Dec 2026 (7 days)' }
+      ],
+      '15d': [
+        { member: 'Meera Krishnan', plan: 'Six Months Membership', expiry: '21 Dec 2026 (11 days)' },
+        { member: 'Siddharth Rao', plan: 'Monthly Membership', expiry: '24 Dec 2026 (14 days)' }
+      ],
+      'expired': [
+        { member: 'Karthik Reddy', plan: 'Monthly Membership', expiry: '04 Dec 2026 (Expired)' },
+        { member: 'Neha Kapoor', plan: 'Six Months Membership', expiry: '28 Nov 2026 (Expired)' }
+      ]
+    };
+
+    function renderPlans() {
+      const grid = document.getElementById('plans-grid');
+      grid.innerHTML = '';
+      plansData.forEach((p) => {
+        const isPopular = p.featured;
+        const isActive = p.status === 'Active';
+        const card = document.createElement('article');
+        card.className = `bg-surface-container rounded p-gutter-xl flex flex-col justify-between gap-gutter-lg border ${isPopular ? 'border-primary' : 'border-outline-variant'} ${!isActive ? 'opacity-70' : ''}`;
+        const durationLabel = p.duration === 1 ? '1 Month' : `${p.duration} Months`;
+        const benefitsHtml = p.benefits.map((b) => `<li class="flex items-start gap-2 font-body text-body-md text-on-surface-variant"><span class="material-symbols-outlined text-primary text-title-md shrink-0">check_circle</span><span>${b}</span></li>`).join('');
+
+        card.innerHTML = `
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-sm ${isActive ? 'bg-primary/15 text-primary' : 'bg-surface-container-high text-on-surface-variant border border-outline'} font-label text-label-sm uppercase">${p.status}</span>
+              ${isPopular ? '<span class="px-2.5 py-0.5 rounded-sm bg-primary/15 text-primary border border-primary/50 font-label text-label-sm uppercase">MOST POPULAR</span>' : ''}
+            </div>
+            <div class="flex flex-col gap-1">
+              <h3 class="font-headline text-headline-md text-on-surface uppercase">${p.name}</h3>
+              <div class="flex items-baseline gap-2">
+                <span class="font-metric text-metric-lg-mobile md:text-metric-lg text-primary tabular-nums">₹${p.price.toLocaleString('en-IN')}</span>
+                <span class="font-body text-body-md text-on-surface-variant">/ ${durationLabel}</span>
+              </div>
+            </div>
+            <ul class="flex flex-col gap-2 pt-2 border-t border-outline-variant">${benefitsHtml}</ul>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-gutter-sm border-t border-outline-variant">
+            <button type="button" onclick="togglePlanStatus('${p.id}')" class="px-2.5 py-1.5 rounded bg-surface-container-low border border-outline text-on-surface-variant hover:border-primary hover:text-on-surface font-label text-label-sm uppercase">${isActive ? 'Disable' : 'Enable'}</button>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="openPlanModal('${p.id}')" class="px-3 py-1.5 rounded bg-surface-container-high border border-outline text-on-surface hover:border-primary font-label text-label-sm uppercase">Edit Plan</button>
+              <button type="button" onclick="deletePlan('${p.id}')" class="px-3 py-1.5 rounded bg-surface-container-high border border-error/40 text-error hover:bg-error hover:text-on-error font-label text-label-sm uppercase">Delete Plan</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function statusBadge(status) {
+      if (status === 'Active' || status === 'Paid') return 'bg-primary/15 text-primary';
+      if (status === 'Expired' || status === 'Cancelled') return 'bg-error/15 text-error';
+      return 'bg-surface-container-high border border-outline text-on-surface-variant';
+    }
+
+    function filterSubscriptions() {
+      const q = document.getElementById('sub-search').value.trim().toLowerCase();
+      const plan = document.getElementById('sub-filter-plan').value;
+      const status = document.getElementById('sub-filter-status').value;
+      const datePrefix = document.getElementById('sub-filter-date').value;
+      const sort = document.getElementById('sub-sort').value;
+
+      let list = subscriptionsData.filter((s) => {
+        const matchQ = !q || s.member.toLowerCase().includes(q) || s.id.toLowerCase().includes(q);
+        const matchPlan = plan === 'all' || s.plan === plan;
+        const matchStatus = status === 'all' || s.status === status;
+        const matchDate = datePrefix === 'all' || s.purchasedIso.startsWith(datePrefix);
+        return matchQ && matchPlan && matchStatus && matchDate;
+      });
+
+      list.sort((a, b) => sort === 'newest' ? b.purchasedIso.localeCompare(a.purchasedIso) : a.purchasedIso.localeCompare(b.purchasedIso));
+
+      const tbody = document.getElementById('subscriptions-table-body');
+      const mobileWrap = document.getElementById('subscriptions-mobile-cards');
+      tbody.innerHTML = '';
+      mobileWrap.innerHTML = '';
+
+      list.forEach((s) => {
+        const shortPlan = s.plan.replace(' Membership', '');
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-surface-container-low transition-colors';
+        tr.innerHTML = `
+          <td class="py-2.5 px-1.5 font-label text-label-sm text-on-surface-variant tabular-nums whitespace-nowrap">${s.id}</td>
+          <td class="py-2.5 px-1.5 font-title text-title-md text-on-surface whitespace-nowrap">${s.member}</td>
+          <td class="py-2.5 px-1.5 font-body text-body-md text-on-surface-variant whitespace-nowrap">${s.email}</td>
+          <td class="py-2.5 px-1.5 font-body text-body-md text-on-surface whitespace-nowrap">${shortPlan}</td>
+          <td class="py-2.5 px-1.5 font-body text-body-md text-on-surface-variant tabular-nums whitespace-nowrap">${s.purchased}</td>
+          <td class="py-2.5 px-1.5 font-body text-body-md text-on-surface-variant tabular-nums whitespace-nowrap">${s.start}</td>
+          <td class="py-2.5 px-1.5 font-body text-body-md text-on-surface-variant tabular-nums whitespace-nowrap">${s.expiry}</td>
+          <td class="py-2.5 px-1.5 font-title text-title-md text-primary tabular-nums whitespace-nowrap">${s.amount}</td>
+          <td class="py-2.5 px-1.5 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded-sm ${statusBadge(s.paymentStatus)} font-label text-label-sm uppercase">${s.paymentStatus}</span></td>
+          <td class="py-2.5 px-1.5 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded-sm ${statusBadge(s.status)} font-label text-label-sm uppercase">${s.status}</span></td>
+          <td class="py-2.5 px-1.5 text-right whitespace-nowrap">
+            <div class="inline-flex items-center gap-1">
+              <button type="button" onclick="showToast('Viewing subscription ${s.id} for ${s.member}.')" title="View Details" aria-label="View ${s.id}" class="p-1 rounded bg-surface-container-high border border-outline text-on-surface hover:border-primary"><span class="material-symbols-outlined text-body-md">visibility</span></button>
+              <button type="button" onclick="renewSub('${s.id}')" title="Renew Membership" aria-label="Renew ${s.id}" class="p-1 rounded bg-surface-container-high border border-outline text-primary hover:border-primary"><span class="material-symbols-outlined text-body-md">autorenew</span></button>
+              <button type="button" onclick="showToast('Plan change selector opened for ${s.member}.')" title="Change Plan" aria-label="Change plan ${s.id}" class="p-1 rounded bg-surface-container-high border border-outline text-on-surface-variant hover:border-primary"><span class="material-symbols-outlined text-body-md">swap_horiz</span></button>
+              <button type="button" onclick="cancelSub('${s.id}')" title="Cancel Subscription" aria-label="Cancel ${s.id}" class="p-1 rounded bg-surface-container-high border border-outline text-error hover:border-error"><span class="material-symbols-outlined text-body-md">cancel</span></button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+
+        const card = document.createElement('article');
+        card.className = 'bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-sm';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-col">
+              <span class="font-title text-title-md text-on-surface">${s.member}</span>
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">${s.id} • ${shortPlan}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-sm ${statusBadge(s.status)} font-label text-label-sm uppercase">${s.status}</span>
+          </div>
+          <div class="font-body text-body-md text-on-surface-variant flex flex-col gap-0.5">
+            <span>${s.email}</span>
+            <span class="tabular-nums">Start ${s.start} • Expiry ${s.expiry} • ${s.amount} (${s.paymentStatus})</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-outline-variant">
+            <button type="button" onclick="showToast('Viewing subscription ${s.id}.')" class="px-2.5 py-1 rounded bg-surface-container-high border border-outline text-on-surface font-label text-label-sm uppercase">Details</button>
+            <button type="button" onclick="renewSub('${s.id}')" class="px-2.5 py-1 rounded bg-primary text-on-primary font-label text-label-sm uppercase">Renew</button>
+            <button type="button" onclick="showToast('Change plan for ${s.member}.')" class="px-2.5 py-1 rounded bg-surface-container-high border border-outline text-on-surface font-label text-label-sm uppercase">Change Plan</button>
+            <button type="button" onclick="cancelSub('${s.id}')" class="px-2.5 py-1 rounded bg-surface-container-high border border-outline text-error font-label text-label-sm uppercase">Cancel</button>
+          </div>
+        `;
+        mobileWrap.appendChild(card);
+      });
+
+      document.getElementById('sub-count-label').textContent = `Showing ${list.length} subscriptions`;
+    }
+
+    function setExpiryTab(key, btn) {
+      document.querySelectorAll('.expiry-tab').forEach((el) => {
+        el.className = 'expiry-tab px-2.5 py-1 rounded bg-surface-container-low border border-outline text-on-surface-variant font-label text-label-sm uppercase';
+      });
+      if (btn) btn.className = 'expiry-tab px-2.5 py-1 rounded bg-primary text-on-primary font-label text-label-sm uppercase';
+
+      const wrap = document.getElementById('expiry-list');
+      wrap.innerHTML = '';
+      expiryAlerts[key].forEach((item) => {
+        const row = document.createElement('div');
+        row.className = 'p-3 bg-surface-container-low border border-outline-variant rounded flex items-center justify-between gap-2';
+        row.innerHTML = `
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-on-surface">${item.member}</span>
+            <span class="font-body text-body-md text-error tabular-nums">${item.plan} • ${item.expiry}</span>
+          </div>
+          <button type="button" onclick="showToast('Renewal reminder sent to ${item.member}.')" class="px-3 py-1.5 rounded bg-surface-container-high border border-outline text-on-surface hover:border-primary font-label text-label-sm uppercase shrink-0">Remind</button>
+        `;
+        wrap.appendChild(row);
+      });
+    }
+
+    function togglePlanStatus(id) {
+      const p = plansData.find((item) => item.id === id);
+      if (!p) return;
+      p.status = p.status === 'Active' ? 'Inactive' : 'Active';
+      renderPlans();
+      showToast(`${p.name} marked ${p.status}. Existing member subscriptions remain unaffected.`);
+    }
+
+    function deletePlan(id) {
+      const idx = plansData.findIndex((item) => item.id === id);
+      if (idx === -1) return;
+      const removed = plansData.splice(idx, 1)[0];
+      renderPlans();
+      showToast(`Deleted plan ${removed.name}. Existing member subscriptions preserved.`);
+    }
+
+    function openPlanModal(id) {
+      const modal = document.getElementById('plan-modal');
+      if (id) {
+        const p = plansData.find((item) => item.id === id);
+        if (!p) return;
+        document.getElementById('plan-modal-title').textContent = 'Edit Membership Plan';
+        document.getElementById('plan-edit-id').value = p.id;
+        document.getElementById('plan-name').value = p.name;
+        document.getElementById('plan-price').value = p.price;
+        document.getElementById('plan-duration').value = p.duration;
+        document.getElementById('plan-benefits').value = p.benefits.join('\n');
+        document.getElementById('plan-status').value = p.status;
+        document.getElementById('plan-featured').checked = p.featured;
+      } else {
+        document.getElementById('plan-modal-title').textContent = 'Add Membership Plan';
+        document.getElementById('plan-edit-id').value = '';
+        document.getElementById('plan-name').value = '';
+        document.getElementById('plan-price').value = '';
+        document.getElementById('plan-duration').value = '';
+        document.getElementById('plan-desc').value = '';
+        document.getElementById('plan-benefits').value = '';
+        document.getElementById('plan-status').value = 'Active';
+        document.getElementById('plan-featured').checked = false;
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closePlanModal() {
+      document.getElementById('plan-modal').classList.add('hidden');
+    }
+
+    function savePlan(e) {
+      e.preventDefault();
+      const id = document.getElementById('plan-edit-id').value;
+      const name = document.getElementById('plan-name').value.trim().toUpperCase();
+      const price = parseInt(document.getElementById('plan-price').value, 10);
+      const duration = parseInt(document.getElementById('plan-duration').value, 10);
+      const benefits = document.getElementById('plan-benefits').value.split('\n').map((s) => s.trim()).filter(Boolean);
+      const status = document.getElementById('plan-status').value;
+      const featured = document.getElementById('plan-featured').checked;
+
+      if (id) {
+        const p = plansData.find((item) => item.id === id);
+        if (p) {
+          p.name = name; p.price = price; p.duration = duration; p.benefits = benefits; p.status = status; p.featured = featured;
+        }
+        showToast(`Updated ${name} (₹${price.toLocaleString('en-IN')}).`);
+      } else {
+        plansData.push({ id: 'plan-' + Date.now(), name, price, duration, featured, status, benefits });
+        showToast(`Created custom plan ${name} (₹${price.toLocaleString('en-IN')}).`);
+      }
+      closePlanModal();
+      renderPlans();
+    }
+
+    function renewSub(id) {
+      const s = subscriptionsData.find((item) => item.id === id);
+      if (!s) return;
+      s.status = 'Active';
+      s.paymentStatus = 'Paid';
+      filterSubscriptions();
+      showToast(`Renewed subscription ${s.id} for ${s.member}.`);
+    }
+
+    function cancelSub(id) {
+      const s = subscriptionsData.find((item) => item.id === id);
+      if (!s) return;
+      s.status = 'Cancelled';
+      filterSubscriptions();
+      showToast(`Cancelled subscription ${s.id} for ${s.member}.`);
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('mobile-sidebar').classList.toggle('hidden');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('membership-toast');
+      document.getElementById('membership-toast-text').textContent = msg;
+      toast.classList.remove('hidden');
+    }
+
+    renderPlans();
+    filterSubscriptions();
+    setExpiryTab('7d');
+  </script>
+
+
+</body></html>

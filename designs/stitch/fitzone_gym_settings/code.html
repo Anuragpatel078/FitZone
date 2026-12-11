@@ -1,0 +1,572 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FITZONE — Gym Settings &amp; Configuration</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-black': '#0B0D0B',
+        'charcoal': '#151815',
+        'neon-lime': '#C8F31D',
+        'on-neon-lime': '#0B0D0B',
+        'muted-gray': '#AAACA7',
+        'primary': '#C8F31D',
+        'on-primary': '#0B0D0B',
+        'primary-hover': '#DCFF65',
+        'on-primary-hover': '#0B0D0B',
+        'surface': '#0B0D0B',
+        'on-surface': '#FFFFFF',
+        'surface-container-low': '#121512',
+        'surface-container': '#151815',
+        'surface-container-high': '#191C19',
+        'surface-container-highest': '#2E312E',
+        'on-surface-variant': '#AAACA7',
+        'outline': '#454844',
+        'outline-variant': '#2E312E',
+        'error': '#FF5449',
+        'on-error': '#0B0D0B',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'metric': ['"Alatsi"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['72px', { lineHeight: '74px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg': ['52px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '600' }],
+        'metric-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'metric-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'media-zoom': '350ms',
+        'drawer-slide': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'media-zoom': '0ms',
+        'drawer-slide': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'media-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-slide': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Desktop Sidebar (Exact Owner Dashboard Sidebar) -->
+    <aside class="hidden lg:flex w-64 shrink-0 flex-col justify-between bg-deep-black border-r border-outline-variant">
+      <div class="flex flex-col">
+        <!-- FITZONE Brand -->
+        <div class="h-16 px-gutter-lg border-b border-outline-variant flex items-center justify-between">
+          <a href="../fitzone-landing/FITZONELanding.html" class="flex items-center gap-gutter-sm">
+            <svg class="w-7 h-7 text-primary shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="28" height="28" stroke="currentColor" stroke-width="2.5"></rect>
+              <path d="M9 10H23V14H13.5V16.5H20.5V20.5H13.5V24H9V10Z" fill="currentColor"></path>
+            </svg>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase tracking-tight">FITZONE</span>
+          </a>
+          <span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary border border-primary/40 font-label text-label-sm uppercase">Owner</span>
+        </div>
+
+        <!-- Sidebar Navigation -->
+        <nav aria-label="Owner Operational Navigation" class="p-gutter-md flex flex-col gap-1">
+          <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+          </a>
+          <a href="../fitzone-members-management/FITZONEMembersManagement.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Members</span>
+          </a>
+          <a href="../fitzone-membership-management/FITZONEMembershipManagement.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">card_membership</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Membership Plans</span>
+          </a>
+          <a href="../fitzone-trainer-management/FITZONETrainerManagement.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">sports</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Trainers</span>
+          </a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-facilities" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fitness_center</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Facilities</span>
+          </a>
+          <a href="../fitzone-attendance-management/FITZONEAttendanceManagement.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fact_check</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Attendance</span>
+          </a>
+          <a href="../fitzone-payments-revenue/FITZONEPaymentsRevenue.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Payments &amp; Revenue</span>
+          </a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">web</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Website Content</span>
+          </a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-media" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_library</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Media &amp; Gallery</span>
+          </a>
+          <a href="../fitzone-reports-analytics/FITZONEReportsAnalytics.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">analytics</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Reports &amp; Analytics</span>
+          </a>
+          <a href="#profile-settings" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded bg-surface-container-high border-l-2 border-primary text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Gym Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Owner Footer -->
+      <div class="p-gutter-md border-t border-outline-variant">
+        <a href="../fitzone-auth/FITZONEAuth.html" class="flex items-center gap-gutter-sm px-3 py-2 rounded text-on-surface-variant hover:text-primary transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Sign Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Mobile Sidebar Drawer -->
+    <div id="mobile-sidebar" class="hidden fixed inset-0 z-50 bg-deep-black/80 lg:hidden">
+      <aside class="w-72 min-h-[1024px] bg-deep-black border-r border-outline-variant flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="h-16 px-gutter-lg border-b border-outline-variant flex items-center justify-between">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">FITZONE OWNER</span>
+          <button type="button" onclick="toggleMobileSidebar()" aria-label="Close sidebar" class="w-9 h-9 bg-surface-container border border-outline-variant rounded flex items-center justify-center text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <nav aria-label="Mobile Operational Navigation" class="p-gutter-md flex flex-col gap-1">
+          <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Dashboard</a>
+          <a href="../fitzone-members-management/FITZONEMembersManagement.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Members</a>
+          <a href="../fitzone-membership-management/FITZONEMembershipManagement.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Membership Plans</a>
+          <a href="../fitzone-trainer-management/FITZONETrainerManagement.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Trainers</a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-facilities" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Facilities</a>
+          <a href="../fitzone-attendance-management/FITZONEAttendanceManagement.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Attendance</a>
+          <a href="../fitzone-payments-revenue/FITZONEPaymentsRevenue.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Payments &amp; Revenue</a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Website Content</a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-media" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Media &amp; Gallery</a>
+          <a href="../fitzone-reports-analytics/FITZONEReportsAnalytics.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Reports &amp; Analytics</a>
+          <a href="#profile-settings" onclick="toggleMobileSidebar()" class="px-3 py-2.5 rounded bg-surface-container-high border-l-2 border-primary text-on-surface font-label text-label-lg">Gym Settings</a>
+        </nav>
+      </aside>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Bar (Shared Owner Shell) -->
+      <header class="sticky top-0 z-30 bg-deep-black/95 border-b border-outline-variant px-page-margin py-3 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <button type="button" onclick="toggleMobileSidebar()" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 bg-surface-container border border-outline-variant rounded text-on-surface hover:border-primary shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase tracking-tight truncate">Owner Portal</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Thursday, 10 Dec 2026 • Indiranagar Club</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <a href="#activity-log" aria-label="Audit notifications" class="relative w-10 h-10 bg-surface-container border border-outline-variant rounded flex items-center justify-center text-on-surface hover:border-primary hover:text-primary transition-colors">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+          </a>
+
+          <div class="flex items-center gap-gutter-sm bg-surface-container border border-outline-variant rounded p-1.5 pr-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDgZ76pZWI9CL4B2PWb9_dZAMDWidYxq66DZg_UMhwrhR8jUPuXBeJ8VvKFf7QTfVOcQo13zyejnMhQ9HUVBjRLB7S83--tYsf0XoVjx0cX1hEMqENaxnGs5tYPm8R1be1ID79zAAXFDpTZLlUc7-ums17QW3WXgimrASN2eHYUWh-176yhw7CDcUuwesYc2IoHWZKtQF1SQ-QQWmQjDhjVQL22tIVlWWG0cu7OMpzMh8VdKpF7wIwP" alt="Arjun Verma" class="w-8 h-8 rounded-full object-cover object-top border border-primary">
+            <div class="hidden sm:flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface leading-none">Arjun Verma</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">Club Owner</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-page-margin md:p-gutter-xl flex flex-col gap-gutter-xl max-w-[1280px] w-full mx-auto">
+
+        <!-- Unsaved Changes / Save Confirmation Banner -->
+        <div id="unsaved-banner" class="hidden p-gutter-md bg-surface-container-high border border-primary/60 rounded flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">info</span>
+            <span class="font-body text-body-md text-on-surface">You have unsaved configuration changes.</span>
+          </div>
+          <button type="button" onclick="saveSettings()" class="px-3 py-1 rounded bg-primary text-on-primary font-label text-label-sm uppercase">Save Now</button>
+        </div>
+
+        <!-- Toast Feedback -->
+        <div id="set-toast" class="hidden p-gutter-md bg-surface-container-high border border-primary rounded flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">check_circle</span>
+            <p id="set-toast-text" data-design-text-token="body-md" class="font-body text-body-md text-on-surface"></p>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;set-toast&#39;).classList.add(&#39;hidden&#39;)" aria-label="Dismiss" class="text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- PAGE HEADER -->
+        <section id="page-header" class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md border-b border-outline-variant pb-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">SYSTEM CONFIGURATION</span>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">Gym Settings &amp; Configuration</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Manage gym information, business preferences, security and system configuration.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm shrink-0">
+            <button type="button" onclick="resetSettings()" class="inline-flex items-center gap-2 bg-surface-container-high text-on-surface border border-outline px-gutter-md py-2.5 rounded font-label text-label-lg uppercase tracking-wider hover:border-primary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">restart_alt</span>
+              <span>Reset Changes</span>
+            </button>
+            <button id="save-btn" type="button" onclick="saveSettings()" class="inline-flex items-center gap-2 bg-primary text-on-primary px-gutter-lg py-2.5 rounded font-label text-label-lg uppercase tracking-wider hover:bg-primary-hover">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
+              <span>Save Changes</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- SETTINGS QUICK NAVIGATION -->
+        <nav aria-label="Settings Sections" class="flex flex-wrap gap-1.5">
+          <a href="#profile-settings" class="px-3 py-1.5 rounded bg-surface-container border border-outline-variant text-on-surface font-label text-label-sm uppercase hover:border-primary">Profile</a>
+          <a href="#business-hours" class="px-3 py-1.5 rounded bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm uppercase hover:border-primary">Hours</a>
+          <a href="#media-settings" class="px-3 py-1.5 rounded bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm uppercase hover:border-primary">Media</a>
+          <a href="#membership-config" class="px-3 py-1.5 rounded bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm uppercase hover:border-primary">Membership</a>
+          <a href="#attendance-settings" class="px-3 py-1.5 rounded bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm uppercase hover:border-primary">Attendance</a>
+          <a href="#payment-settings" class="px-3 py-1.5 rounded bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm uppercase hover:border-primary">Payments</a>
+          <a href="#notification-settings" class="px-3 py-1.5 rounded bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm uppercase hover:border-primary">Notifications</a>
+          <a href="#security-settings" class="px-3 py-1.5 rounded bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm uppercase hover:border-primary">Security</a>
+          <a href="#system-data" class="px-3 py-1.5 rounded bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm uppercase hover:border-primary">System &amp; Data</a>
+          <a href="#activity-log" class="px-3 py-1.5 rounded bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm uppercase hover:border-primary">Audit Log</a>
+        </nav>
+
+        <!-- 1. GYM PROFILE SETTINGS -->
+        <section id="profile-settings" class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="border-b border-outline-variant pb-gutter-md">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">01 • CLUB IDENTITY</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Gym Profile Settings</h2>
+          </header>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-md" oninput="markDirty()">
+            <div class="flex flex-col gap-1">
+              <label for="cfg-name" class="font-label text-label-sm text-on-surface-variant uppercase">Gym Name</label>
+              <input id="cfg-name" type="text" value="FITZONE Athletic Club" required class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="cfg-tagline" class="font-label text-label-sm text-on-surface-variant uppercase">Gym Tagline</label>
+              <input id="cfg-tagline" type="text" value="TRANSFORM YOUR LIMITS." class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="cfg-email" class="font-label text-label-sm text-on-surface-variant uppercase">Gym Email</label>
+              <input id="cfg-email" type="email" value="concierge@fitzone.in" required class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="cfg-phone" class="font-label text-label-sm text-on-surface-variant uppercase">Phone Number</label>
+              <input id="cfg-phone" type="tel" value="+91 80 4120 8899" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md tabular-nums focus:border-primary focus:ring-0">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="cfg-alt-phone" class="font-label text-label-sm text-on-surface-variant uppercase">Alternate Phone</label>
+              <input id="cfg-alt-phone" type="tel" value="+91 98450 88990" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md tabular-nums focus:border-primary focus:ring-0">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="cfg-web" class="font-label text-label-sm text-on-surface-variant uppercase">Website URL</label>
+              <input id="cfg-web" type="url" value="https://fitzone.in" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+            </div>
+            <div class="md:col-span-2 flex flex-col gap-1">
+              <label for="cfg-address" class="font-label text-label-sm text-on-surface-variant uppercase">Gym Address</label>
+              <input id="cfg-address" type="text" value="742, 100 Feet Road, Indiranagar" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="flex flex-col gap-1"><label for="cfg-city" class="font-label text-label-sm text-on-surface-variant uppercase">City</label><input id="cfg-city" type="text" value="Bengaluru" class="w-full px-2.5 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md"></div>
+              <div class="flex flex-col gap-1"><label for="cfg-state" class="font-label text-label-sm text-on-surface-variant uppercase">State</label><input id="cfg-state" type="text" value="KA" class="w-full px-2.5 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md"></div>
+              <div class="flex flex-col gap-1"><label for="cfg-pin" class="font-label text-label-sm text-on-surface-variant uppercase">PIN</label><input id="cfg-pin" type="text" value="560038" class="w-full px-2.5 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md tabular-nums"></div>
+            </div>
+            <div class="md:col-span-2 flex flex-col gap-1">
+              <label for="cfg-about" class="font-label text-label-sm text-on-surface-variant uppercase">About Gym Description</label>
+              <textarea id="cfg-about" rows="2" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">High-performance strength, conditioning, and recovery club engineered for disciplined training.</textarea>
+            </div>
+            <div class="flex items-center gap-gutter-sm p-3 bg-surface-container-low border border-outline-variant rounded">
+              <svg class="w-10 h-10 text-primary shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <rect x="2" y="2" width="28" height="28" stroke="currentColor" stroke-width="2.5"></rect>
+                <path d="M9 10H23V14H13.5V16.5H20.5V20.5H13.5V24H9V10Z" fill="currentColor"></path>
+              </svg>
+              <div class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-on-surface-variant uppercase">Club Logo</span>
+                <button type="button" onclick="showToast(&#39;Logo upload picker opened.&#39;)" class="px-2.5 py-1 rounded bg-surface-container-high border border-outline text-on-surface font-label text-label-sm uppercase">Replace Logo</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. BUSINESS HOURS & 3. GYM MEDIA SETTINGS -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <!-- Business Hours -->
+          <section id="business-hours" class="lg:col-span-6 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="border-b border-outline-variant pb-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">02 • OPERATIONS</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Business Hours &amp; Holidays</h2>
+            </header>
+
+            <div class="flex flex-col gap-2" onchange="markDirty()">
+              <div class="p-2.5 bg-surface-container-low border border-outline-variant rounded flex items-center justify-between gap-2"><span class="font-title text-title-md text-on-surface">Mon – Sat</span><span class="font-body text-body-md text-primary tabular-nums">05:30 AM – 10:30 PM</span></div>
+              <div class="p-2.5 bg-surface-container-low border border-outline-variant rounded flex items-center justify-between gap-2"><span class="font-title text-title-md text-on-surface">Sunday</span><span class="font-body text-body-md text-on-surface-variant tabular-nums">07:00 AM – 02:00 PM</span></div>
+              <label class="p-2.5 bg-surface-container-low border border-outline-variant rounded flex items-center justify-between gap-2 cursor-pointer">
+                <span class="font-body text-body-md text-on-surface">Temporary Gym Closure</span>
+                <input type="checkbox" class="rounded bg-surface-container border-outline text-primary focus:ring-0">
+              </label>
+              <input type="text" value="Republic Day (26 Jan): Open 07:00 AM – 01:00 PM" aria-label="Holiday Description" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md">
+            </div>
+          </section>
+
+          <!-- Gym Media Settings -->
+          <section id="media-settings" class="lg:col-span-6 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between border-b border-outline-variant pb-gutter-md">
+              <div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">03 • VISUAL ASSETS</span>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Gym Media Settings</h2>
+              </div>
+              <button type="button" onclick="showToast(&#39;Media upload dialog opened.&#39;)" class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm uppercase">Upload New</button>
+            </header>
+
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <div class="bg-surface-container-low border border-outline-variant rounded overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDLO-gjy-1aLJxPIvfb-HrlXVMB5Xbe66Y1NVTENWyHoqQa_pl5tLifJumImv2nZc-CUujkF2QeZVUQrXxicaIbJmtXojrw74DyH145poXnv1Y443QMt8D6aLS1ZPZT9hqv230k6DxJlXFuGml2orDNWp3F4MooVbZwdYKc8zLLZqXB_elU0jhnJAap1EyZ8BHjvA8iqktfLmVa6qRm_bGQ3M3WNix3fnu_ImE1KEnXCLzW" alt="Hero Banner" class="w-full h-24 object-cover">
+                <div class="p-2 flex items-center justify-between"><span class="font-label text-label-sm text-on-surface uppercase">Hero Banner</span><button type="button" onclick="showToast(&#39;Replace Hero Banner.&#39;)" class="font-label text-label-sm text-primary uppercase">Replace</button></div>
+              </div>
+              <div class="bg-surface-container-low border border-outline-variant rounded overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrChxj8CPaJRDelkBp_J3qx4pU3kSyWiT9smScnlXR-o8c3CPQn7Ss3tysJf9kHGXMMK8GjeR43uBmoR4I00UTxQL9CqkIIFJkCHUK_KZQeU75FvMCVIfR5ocfXw7KMElV6mN81HAogW1pd4ty1c0QmeDitGbUIpUwwdirblH7RHRdsLRU93PlEBm9WjHHoFvwLc-CCdn1V0g91tTYmlmCaVgoqq6EtY5nIDbxXpYgA9ii5HrWRYdiw3VCueKg" alt="Facility" class="w-full h-24 object-cover">
+                <div class="p-2 flex items-center justify-between"><span class="font-label text-label-sm text-on-surface uppercase">Strength Zone</span><button type="button" onclick="showToast(&#39;Removed image preview.&#39;)" class="font-label text-label-sm text-error uppercase">Remove</button></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 4. MEMBERSHIP CONFIG & 5. ATTENDANCE SETTINGS -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <section id="membership-config" class="lg:col-span-6 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="border-b border-outline-variant pb-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">04 • PLANS &amp; RULES</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Membership Configuration</h2>
+            </header>
+            <div class="flex flex-col gap-2" onchange="markDirty()">
+              <div class="p-2.5 bg-surface-container-low border border-outline-variant rounded flex items-center justify-between"><span class="font-title text-title-md text-on-surface">Monthly (₹999 • 1 Mo)</span><input type="checkbox" checked class="rounded bg-surface-container border-outline text-primary"></div>
+              <div class="p-2.5 bg-surface-container-low border border-primary/40 rounded flex items-center justify-between"><span class="font-title text-title-md text-primary">Six-Month (₹4,999 • 6 Mos)</span><input type="checkbox" checked class="rounded bg-surface-container border-outline text-primary"></div>
+              <div class="p-2.5 bg-surface-container-low border border-outline-variant rounded flex items-center justify-between"><span class="font-title text-title-md text-on-surface">Yearly (₹8,999 • 12 Mos)</span><input type="checkbox" checked class="rounded bg-surface-container border-outline text-primary"></div>
+              <input type="text" value="Renewal &amp; Expiry reminders sent 7 days &amp; 3 days prior" aria-label="Reminder Policy" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md">
+            </div>
+          </section>
+
+          <section id="attendance-settings" class="lg:col-span-6 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="border-b border-outline-variant pb-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">05 • GATE ACCESS</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Attendance Settings</h2>
+            </header>
+            <div class="flex flex-col gap-2" onchange="markDirty()">
+              <label class="p-2.5 bg-surface-container-low border border-outline-variant rounded flex items-center justify-between cursor-pointer"><span class="font-body text-body-md text-on-surface">Enable QR Check-in</span><input type="checkbox" checked class="rounded bg-surface-container border-outline text-primary"></label>
+              <label class="p-2.5 bg-surface-container-low border border-outline-variant rounded flex items-center justify-between cursor-pointer"><span class="font-body text-body-md text-on-surface">Duplicate Check-in Prevention</span><input type="checkbox" checked class="rounded bg-surface-container border-outline text-primary"></label>
+              <label class="p-2.5 bg-surface-container-low border border-outline-variant rounded flex items-center justify-between cursor-pointer"><span class="font-body text-body-md text-on-surface">Membership Validation Before Check-in</span><input type="checkbox" checked class="rounded bg-surface-container border-outline text-primary"></label>
+              <label class="p-2.5 bg-surface-container-low border border-outline-variant rounded flex items-center justify-between cursor-pointer"><span class="font-body text-body-md text-on-surface">Auto Check-out After 3 Hours</span><input type="checkbox" checked class="rounded bg-surface-container border-outline text-primary"></label>
+            </div>
+          </section>
+        </div>
+
+        <!-- 6. PAYMENT SETTINGS & 7. NOTIFICATION SETTINGS -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <section id="payment-settings" class="lg:col-span-6 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between border-b border-outline-variant pb-gutter-md">
+              <div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">06 • RAZORPAY &amp; GST</span>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Payment Settings</h2>
+              </div>
+              <span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary font-label text-label-sm uppercase">Connected</span>
+            </header>
+            <div class="flex flex-col gap-2" onchange="markDirty()">
+              <div class="grid grid-cols-2 gap-2">
+                <div class="p-2.5 bg-surface-container-low border border-outline-variant rounded"><span class="font-label text-label-sm text-on-surface-variant uppercase">Currency</span><span class="block font-title text-title-md text-primary">INR (₹)</span></div>
+                <div class="p-2.5 bg-surface-container-low border border-outline-variant rounded"><span class="font-label text-label-sm text-on-surface-variant uppercase">GSTIN (18%)</span><span class="block font-label text-label-sm text-on-surface tabular-nums">29AABCF1234K1Z5</span></div>
+              </div>
+              <label class="p-2.5 bg-surface-container-low border border-outline-variant rounded flex items-center justify-between"><span class="font-body text-body-md text-on-surface">Enable UPI, Cards &amp; Net Banking</span><input type="checkbox" checked class="rounded bg-surface-container border-outline text-primary"></label>
+              <div class="p-3 bg-surface-container-low border border-primary/30 rounded font-body text-body-md text-on-surface-variant">
+                <strong class="text-primary">Credential Security:</strong> Razorpay API keys and webhook secrets are encrypted on the backend and never exposed in plain text.
+              </div>
+            </div>
+          </section>
+
+          <section id="notification-settings" class="lg:col-span-6 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="border-b border-outline-variant pb-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">07 • ALERTS</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Notification Settings</h2>
+            </header>
+            <div class="flex flex-col gap-2" onchange="markDirty()">
+              <label class="p-2.5 bg-surface-container-low border border-outline-variant rounded flex items-center justify-between"><span class="font-body text-body-md text-on-surface">New Member Registration (Email + In-App)</span><input type="checkbox" checked class="rounded bg-surface-container border-outline text-primary"></label>
+              <label class="p-2.5 bg-surface-container-low border border-outline-variant rounded flex items-center justify-between"><span class="font-body text-body-md text-on-surface">Successful &amp; Failed Payment Alerts</span><input type="checkbox" checked class="rounded bg-surface-container border-outline text-primary"></label>
+              <label class="p-2.5 bg-surface-container-low border border-outline-variant rounded flex items-center justify-between"><span class="font-body text-body-md text-on-surface">Membership Expiry &amp; Renewal Reminders</span><input type="checkbox" checked class="rounded bg-surface-container border-outline text-primary"></label>
+              <label class="p-2.5 bg-surface-container-low border border-outline-variant rounded flex items-center justify-between"><span class="font-body text-body-md text-on-surface">Trainer Assignment &amp; Attendance Alerts</span><input type="checkbox" checked class="rounded bg-surface-container border-outline text-primary"></label>
+            </div>
+          </section>
+        </div>
+
+        <!-- 8. ADMIN & SECURITY + 9. SYSTEM & DATA -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <section id="security-settings" class="lg:col-span-6 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between border-b border-outline-variant pb-gutter-md">
+              <div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">08 • ACCESS CONTROL</span>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Admin &amp; Security</h2>
+              </div>
+              <span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary font-label text-label-sm uppercase">2FA Enabled</span>
+            </header>
+            <div class="flex flex-col gap-2">
+              <div class="p-3 bg-surface-container-low border border-outline-variant rounded flex justify-between"><span class="font-body text-body-md text-on-surface">Owner Role</span><span class="font-label text-label-sm text-primary uppercase">Full Admin Privileges</span></div>
+              <div class="p-3 bg-surface-container-low border border-outline-variant rounded flex justify-between"><span class="font-body text-body-md text-on-surface">Active Session</span><span class="font-label text-label-sm text-on-surface-variant">Chrome • Bengaluru (Current)</span></div>
+              <button type="button" onclick="showToast(&#39;Password reset link sent to owner email.&#39;)" class="px-3 py-2 rounded bg-surface-container-high border border-outline text-on-surface hover:border-primary font-label text-label-sm uppercase text-left">Change Owner Password</button>
+            </div>
+          </section>
+
+          <section id="system-data" class="lg:col-span-6 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="border-b border-outline-variant pb-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">09 • PREFERENCES &amp; BACKUPS</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">System &amp; Data Management</h2>
+            </header>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="p-2.5 bg-surface-container-low border border-outline-variant rounded"><span class="font-label text-label-sm text-on-surface-variant uppercase">Time Zone</span><span class="block font-title text-title-md text-on-surface">Asia/Kolkata (IST)</span></div>
+              <div class="p-2.5 bg-surface-container-low border border-outline-variant rounded"><span class="font-label text-label-sm text-on-surface-variant uppercase">Backup Status</span><span class="block font-title text-title-md text-primary">Healthy • 04:00 AM</span></div>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="showToast(&#39;Exported full gym database archive.&#39;)" class="px-3 py-2 rounded bg-surface-container-high border border-outline text-on-surface hover:border-primary font-label text-label-sm uppercase">Export Gym Data</button>
+              <button type="button" onclick="showToast(&#39;Downloaded member records CSV.&#39;)" class="px-3 py-2 rounded bg-surface-container-high border border-outline text-on-surface hover:border-primary font-label text-label-sm uppercase">Member Records</button>
+              <button type="button" onclick="showToast(&#39;Downloaded payment ledger CSV.&#39;)" class="px-3 py-2 rounded bg-surface-container-high border border-outline text-on-surface hover:border-primary font-label text-label-sm uppercase">Payment Records</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- 10. ACTIVITY LOG -->
+        <section id="activity-log" class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+          <header class="border-b border-outline-variant pb-gutter-md">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">10 • AUDIT HISTORY</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">Activity Log</h2>
+          </header>
+
+          <div class="overflow-x-auto border border-outline-variant rounded">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-container-low border-b border-outline-variant">
+                  <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase">Activity</th>
+                  <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase">Performed By</th>
+                  <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase">Date &amp; Time</th>
+                  <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase">IP Address</th>
+                  <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <tr>
+                  <td class="py-3 px-3 font-title text-title-md text-on-surface">Updated GST &amp; Invoice Configuration</td>
+                  <td class="py-3 px-3 font-body text-body-md text-on-surface-variant">Arjun Verma</td>
+                  <td class="py-3 px-3 font-body text-body-md text-on-surface-variant tabular-nums">10 Dec 2026, 09:15 AM</td>
+                  <td class="py-3 px-3 font-label text-label-sm text-on-surface-variant tabular-nums">103.48.192.14</td>
+                  <td class="py-3 px-3 text-right"><span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary font-label text-label-sm uppercase">Success</span></td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3 font-title text-title-md text-on-surface">Enabled 2FA Authenticator Verification</td>
+                  <td class="py-3 px-3 font-body text-body-md text-on-surface-variant">Arjun Verma</td>
+                  <td class="py-3 px-3 font-body text-body-md text-on-surface-variant tabular-nums">08 Dec 2026, 06:40 PM</td>
+                  <td class="py-3 px-3 font-label text-label-sm text-on-surface-variant tabular-nums">103.48.192.14</td>
+                  <td class="py-3 px-3 text-right"><span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary font-label text-label-sm uppercase">Success</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function markDirty() {
+      document.getElementById('unsaved-banner').classList.remove('hidden');
+    }
+
+    function saveSettings() {
+      const name = document.getElementById('cfg-name').value.trim();
+      const email = document.getElementById('cfg-email').value.trim();
+      if (!name || !email) {
+        showToast('Validation error: Gym Name and Email are required.');
+        return;
+      }
+      document.getElementById('unsaved-banner').classList.add('hidden');
+      showToast('All gym settings & configuration changes saved.');
+    }
+
+    function resetSettings() {
+      document.getElementById('unsaved-banner').classList.add('hidden');
+      showToast('Reverted unsaved changes to last saved configuration.');
+    }
+
+    function toggleMobileSidebar() { document.getElementById('mobile-sidebar').classList.toggle('hidden'); }
+    function showToast(msg) {
+      const toast = document.getElementById('set-toast');
+      document.getElementById('set-toast-text').textContent = msg;
+      toast.classList.remove('hidden');
+    }
+  </script>
+
+
+</body></html>

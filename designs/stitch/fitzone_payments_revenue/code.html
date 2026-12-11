@@ -1,0 +1,759 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FITZONE — Payments &amp; Revenue</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-black': '#0B0D0B',
+        'charcoal': '#151815',
+        'neon-lime': '#C8F31D',
+        'on-neon-lime': '#0B0D0B',
+        'muted-gray': '#AAACA7',
+        'primary': '#C8F31D',
+        'on-primary': '#0B0D0B',
+        'primary-hover': '#DCFF65',
+        'on-primary-hover': '#0B0D0B',
+        'surface': '#0B0D0B',
+        'on-surface': '#FFFFFF',
+        'surface-container-low': '#121512',
+        'surface-container': '#151815',
+        'surface-container-high': '#191C19',
+        'surface-container-highest': '#2E312E',
+        'on-surface-variant': '#AAACA7',
+        'outline': '#454844',
+        'outline-variant': '#2E312E',
+        'error': '#FF5449',
+        'on-error': '#0B0D0B',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'metric': ['"Alatsi"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['72px', { lineHeight: '74px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg': ['52px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '600' }],
+        'metric-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'metric-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'media-zoom': '350ms',
+        'drawer-slide': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'media-zoom': '0ms',
+        'drawer-slide': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'media-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-slide': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Desktop Sidebar (Exact Owner Dashboard Sidebar) -->
+    <aside class="hidden lg:flex w-64 shrink-0 flex-col justify-between bg-deep-black border-r border-outline-variant">
+      <div class="flex flex-col">
+        <!-- FITZONE Brand -->
+        <div class="h-16 px-gutter-lg border-b border-outline-variant flex items-center justify-between">
+          <a href="../fitzone-landing/FITZONELanding.html" class="flex items-center gap-gutter-sm">
+            <svg class="w-7 h-7 text-primary shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="28" height="28" stroke="currentColor" stroke-width="2.5"></rect>
+              <path d="M9 10H23V14H13.5V16.5H20.5V20.5H13.5V24H9V10Z" fill="currentColor"></path>
+            </svg>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase tracking-tight">FITZONE</span>
+          </a>
+          <span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary border border-primary/40 font-label text-label-sm uppercase">Owner</span>
+        </div>
+
+        <!-- Sidebar Navigation -->
+        <nav aria-label="Owner Operational Navigation" class="p-gutter-md flex flex-col gap-1">
+          <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+          </a>
+          <a href="../fitzone-members-management/FITZONEMembersManagement.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Members</span>
+          </a>
+          <a href="../fitzone-membership-management/FITZONEMembershipManagement.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">card_membership</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Membership Plans</span>
+          </a>
+          <a href="../fitzone-trainer-management/FITZONETrainerManagement.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">sports</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Trainers</span>
+          </a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-facilities" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fitness_center</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Facilities</span>
+          </a>
+          <a href="../fitzone-attendance-management/FITZONEAttendanceManagement.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fact_check</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Attendance</span>
+          </a>
+          <a href="#revenue-analytics" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded bg-surface-container-high border-l-2 border-primary text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">payments</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Payments &amp; Revenue</span>
+          </a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">web</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Website Content</span>
+          </a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-media" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_library</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Media &amp; Gallery</span>
+          </a>
+          <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html#revenue-analytics" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">analytics</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Reports &amp; Analytics</span>
+          </a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-contact" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Gym Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Owner Footer -->
+      <div class="p-gutter-md border-t border-outline-variant">
+        <a href="../fitzone-auth/FITZONEAuth.html" class="flex items-center gap-gutter-sm px-3 py-2 rounded text-on-surface-variant hover:text-primary transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Sign Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Mobile Sidebar Drawer -->
+    <div id="mobile-sidebar" class="hidden fixed inset-0 z-50 bg-deep-black/80 lg:hidden">
+      <aside class="w-72 min-h-[1024px] bg-deep-black border-r border-outline-variant flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="h-16 px-gutter-lg border-b border-outline-variant flex items-center justify-between">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">FITZONE OWNER</span>
+          <button type="button" onclick="toggleMobileSidebar()" aria-label="Close sidebar" class="w-9 h-9 bg-surface-container border border-outline-variant rounded flex items-center justify-center text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <nav aria-label="Mobile Operational Navigation" class="p-gutter-md flex flex-col gap-1">
+          <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Dashboard</a>
+          <a href="../fitzone-members-management/FITZONEMembersManagement.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Members</a>
+          <a href="../fitzone-membership-management/FITZONEMembershipManagement.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Membership Plans</a>
+          <a href="../fitzone-trainer-management/FITZONETrainerManagement.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Trainers</a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-facilities" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Facilities</a>
+          <a href="../fitzone-attendance-management/FITZONEAttendanceManagement.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Attendance</a>
+          <a href="#revenue-analytics" onclick="toggleMobileSidebar()" class="px-3 py-2.5 rounded bg-surface-container-high border-l-2 border-primary text-on-surface font-label text-label-lg">Payments &amp; Revenue</a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Website Content</a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-media" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Media &amp; Gallery</a>
+          <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html#revenue-analytics" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Reports &amp; Analytics</a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-contact" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Gym Settings</a>
+        </nav>
+      </aside>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Bar (Shared Owner Shell) -->
+      <header class="sticky top-0 z-30 bg-deep-black/95 border-b border-outline-variant px-page-margin py-3 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <button type="button" onclick="toggleMobileSidebar()" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 bg-surface-container border border-outline-variant rounded text-on-surface hover:border-primary shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase tracking-tight truncate">Owner Portal</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Thursday, 10 Dec 2026 • Indiranagar Club</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <a href="#payment-alerts" aria-label="Payment alerts" class="relative w-10 h-10 bg-surface-container border border-outline-variant rounded flex items-center justify-center text-on-surface hover:border-primary hover:text-primary transition-colors">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+          </a>
+
+          <div class="flex items-center gap-gutter-sm bg-surface-container border border-outline-variant rounded p-1.5 pr-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDgZ76pZWI9CL4B2PWb9_dZAMDWidYxq66DZg_UMhwrhR8jUPuXBeJ8VvKFf7QTfVOcQo13zyejnMhQ9HUVBjRLB7S83--tYsf0XoVjx0cX1hEMqENaxnGs5tYPm8R1be1ID79zAAXFDpTZLlUc7-ums17QW3WXgimrASN2eHYUWh-176yhw7CDcUuwesYc2IoHWZKtQF1SQ-QQWmQjDhjVQL22tIVlWWG0cu7OMpzMh8VdKpF7wIwP" alt="Arjun Verma" class="w-8 h-8 rounded-full object-cover object-top border border-primary">
+            <div class="hidden sm:flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface leading-none">Arjun Verma</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">Club Owner</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-page-margin md:p-gutter-xl flex flex-col gap-gutter-xl max-w-[1280px] w-full mx-auto">
+
+        <!-- Toast Feedback -->
+        <div id="pay-toast" class="hidden p-gutter-md bg-surface-container-high border border-primary rounded flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">check_circle</span>
+            <p id="pay-toast-text" data-design-text-token="body-md" class="font-body text-body-md text-on-surface"></p>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;pay-toast&#39;).classList.add(&#39;hidden&#39;)" aria-label="Dismiss" class="text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- PAGE HEADER -->
+        <section id="page-header" class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md border-b border-outline-variant pb-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">RAZORPAY VERIFIED LEDGER</span>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">Payments &amp; Revenue</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Monitor gym revenue, membership payments, refunds and transactions.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm shrink-0">
+            <button type="button" onclick="showToast(&#39;Exported verified Razorpay transactions to CSV.&#39;)" class="inline-flex items-center gap-2 bg-surface-container-high text-on-surface border border-outline px-gutter-md py-2.5 rounded font-label text-label-lg uppercase tracking-wider hover:border-primary hover:text-primary transition-colors">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+              <span>Export Transactions</span>
+            </button>
+            <button type="button" onclick="showToast(&#39;Generated December 2026 Financial Report (GST + Razorpay reconciliation).&#39;)" class="inline-flex items-center gap-2 bg-primary text-on-primary px-gutter-lg py-2.5 rounded font-label text-label-lg uppercase tracking-wider hover:bg-primary-hover transition-colors">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">summarize</span>
+              <span>Download Financial Report</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- REVENUE STATISTICS (7 Cards) -->
+        <section id="revenue-stats" class="grid grid-cols-2 md:grid-cols-4 gap-gutter-md">
+          <article class="bg-surface-container border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Total Revenue</span>
+            <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-on-surface tabular-nums">₹1.42Cr</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">FY 2026 cumulative</span>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Today Revenue</span>
+            <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-primary tabular-nums">₹78.4K</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">₹78,400 collected</span>
+          </article>
+          <article class="bg-surface-container border border-primary/40 rounded p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">This Month Revenue</span>
+            <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-primary tabular-nums">₹18.4L</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-primary">+14.3% vs Nov</span>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Successful</span>
+            <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-primary tabular-nums">2,384</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">97.4% success rate</span>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Pending</span>
+            <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-on-surface tabular-nums">38</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Awaiting webhook</span>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Failed</span>
+            <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-error tabular-nums">14</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Retry links sent</span>
+          </article>
+          <article class="col-span-2 md:col-span-2 bg-surface-container border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Total Refunds</span>
+            <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-error tabular-nums">₹24,995</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">5 Razorpay-verified refunds this month</span>
+          </article>
+        </section>
+
+        <!-- REVENUE ANALYTICS -->
+        <section id="revenue-analytics" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <!-- Monthly Revenue Trend & Comparison -->
+          <article class="lg:col-span-7 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+            <header class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant pb-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">REVENUE ANALYTICS</span>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Monthly Revenue Trend &amp; Comparison</h2>
+              </div>
+              <span class="font-title text-title-md text-primary tabular-nums">Dec ₹18.4L vs Nov ₹16.1L</span>
+            </header>
+
+            <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md">
+              <svg viewBox="0 0 600 180" class="w-full h-44" role="img" aria-label="Monthly revenue line chart">
+                <defs>
+                  <linearGradient id="revArea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#C8F31D" stop-opacity="0.28"></stop>
+                    <stop offset="100%" stop-color="#C8F31D" stop-opacity="0"></stop>
+                  </linearGradient>
+                </defs>
+                <line x1="40" y1="30" x2="570" y2="30" stroke="#2E312E" stroke-dasharray="4 4"></line>
+                <line x1="40" y1="85" x2="570" y2="85" stroke="#2E312E" stroke-dasharray="4 4"></line>
+                <line x1="40" y1="140" x2="570" y2="140" stroke="#2E312E"></line>
+                <polygon points="60,122 160,108 260,96 360,76 460,64 560,36 560,140 60,140" fill="url(#revArea)"></polygon>
+                <polyline fill="none" stroke="#C8F31D" stroke-width="3" points="60,122 160,108 260,96 360,76 460,64 560,36"></polyline>
+                <circle cx="60" cy="122" r="4" fill="#C8F31D"></circle><circle cx="160" cy="108" r="4" fill="#C8F31D"></circle>
+                <circle cx="260" cy="96" r="4" fill="#C8F31D"></circle><circle cx="360" cy="76" r="4" fill="#C8F31D"></circle>
+                <circle cx="460" cy="64" r="4" fill="#C8F31D"></circle><circle cx="560" cy="36" r="5" fill="#C8F31D"></circle>
+                <text x="60" y="162" fill="#AAACA7" font-size="11" font-family="Source Code Pro" text-anchor="middle">JUL</text>
+                <text x="160" y="162" fill="#AAACA7" font-size="11" font-family="Source Code Pro" text-anchor="middle">AUG</text>
+                <text x="260" y="162" fill="#AAACA7" font-size="11" font-family="Source Code Pro" text-anchor="middle">SEP</text>
+                <text x="360" y="162" fill="#AAACA7" font-size="11" font-family="Source Code Pro" text-anchor="middle">OCT</text>
+                <text x="460" y="162" fill="#AAACA7" font-size="11" font-family="Source Code Pro" text-anchor="middle">NOV</text>
+                <text x="560" y="162" fill="#C8F31D" font-size="11" font-family="Source Code Pro" text-anchor="middle">DEC</text>
+              </svg>
+            </div>
+          </article>
+
+          <!-- Daily Revenue, Plan Split, Success vs Failure -->
+          <article class="lg:col-span-5 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between gap-2 border-b border-outline-variant pb-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">PLAN &amp; RATIO SPLIT</span>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Revenue Breakdown</h2>
+              </div>
+              <span class="font-title text-title-md text-primary tabular-nums">97.4% Success</span>
+            </header>
+
+            <div class="flex flex-col gap-2">
+              <div class="flex justify-between font-body text-body-md"><span class="text-on-surface">6 Months Membership</span><span class="text-primary tabular-nums">₹9.8L (53%)</span></div>
+              <div class="h-2 bg-surface-container-low rounded-sm overflow-hidden"><div class="h-full bg-primary w-[53%]"></div></div>
+              <div class="flex justify-between font-body text-body-md"><span class="text-on-surface">1 Year Membership</span><span class="text-on-surface tabular-nums">₹4.5L (25%)</span></div>
+              <div class="h-2 bg-surface-container-low rounded-sm overflow-hidden"><div class="h-full bg-on-surface w-[25%]"></div></div>
+              <div class="flex justify-between font-body text-body-md"><span class="text-on-surface">Monthly Membership</span><span class="text-on-surface-variant tabular-nums">₹4.1L (22%)</span></div>
+              <div class="h-2 bg-surface-container-low rounded-sm overflow-hidden"><div class="h-full bg-on-surface-variant w-[22%]"></div></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-gutter-sm pt-2 border-t border-outline-variant">
+              <div class="p-3 bg-surface-container-low border border-outline-variant rounded">
+                <span class="font-label text-label-sm text-primary uppercase">Success Ratio</span>
+                <span class="block font-title text-title-lg text-on-surface tabular-nums">97.4%</span>
+              </div>
+              <div class="p-3 bg-surface-container-low border border-outline-variant rounded">
+                <span class="font-label text-label-sm text-error uppercase">Failure Ratio</span>
+                <span class="block font-title text-title-lg text-error tabular-nums">0.6%</span>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- PAYMENT METHODS & PAYMENT ALERTS -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <!-- Payment Methods -->
+          <section id="payment-methods" class="lg:col-span-5 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="border-b border-outline-variant pb-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">RAZORPAY CHANNELS</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Payment Methods</h2>
+            </header>
+            <div class="flex flex-col gap-2">
+              <div class="p-2.5 bg-surface-container-low border border-outline-variant rounded flex justify-between"><span class="font-title text-title-md text-on-surface">UPI (GPay / PhonePe)</span><span class="font-label text-label-sm text-primary tabular-nums">54% • ₹9.9L</span></div>
+              <div class="p-2.5 bg-surface-container-low border border-outline-variant rounded flex justify-between"><span class="font-title text-title-md text-on-surface">Credit Card</span><span class="font-label text-label-sm text-on-surface tabular-nums">22% • ₹4.0L</span></div>
+              <div class="p-2.5 bg-surface-container-low border border-outline-variant rounded flex justify-between"><span class="font-title text-title-md text-on-surface">Debit Card</span><span class="font-label text-label-sm text-on-surface-variant tabular-nums">14% • ₹2.6L</span></div>
+              <div class="p-2.5 bg-surface-container-low border border-outline-variant rounded flex justify-between"><span class="font-title text-title-md text-on-surface">Net Banking</span><span class="font-label text-label-sm text-on-surface-variant tabular-nums">7% • ₹1.3L</span></div>
+              <div class="p-2.5 bg-surface-container-low border border-outline-variant rounded flex justify-between"><span class="font-title text-title-md text-on-surface">Wallets &amp; EMI</span><span class="font-label text-label-sm text-on-surface-variant tabular-nums">3% • ₹0.6L</span></div>
+            </div>
+          </section>
+
+          <!-- Payment Alerts -->
+          <section id="payment-alerts" class="lg:col-span-7 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="border-b border-outline-variant pb-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">WEBHOOK MONITOR</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Payment Alerts</h2>
+            </header>
+            <div class="flex flex-col gap-2">
+              <div class="p-3 bg-error/10 border border-error/40 rounded flex items-center justify-between gap-2">
+                <span class="font-body text-body-md text-on-surface"><strong class="text-error">Failed Payment:</strong> TXN-904710 • Kabir Malhotra (₹8,999) — Bank timeout</span>
+                <button type="button" onclick="showToast(&#39;Payment retry link sent to Kabir Malhotra.&#39;)" class="px-2.5 py-1 rounded bg-surface-container border border-outline text-on-surface font-label text-label-sm uppercase shrink-0">Retry Link</button>
+              </div>
+              <div class="p-3 bg-surface-container-low border border-outline-variant rounded flex items-center justify-between gap-2">
+                <span class="font-body text-body-md text-on-surface"><strong>Pending Verification:</strong> TXN-904751 • Vikram Nair (₹999) — Awaiting Razorpay webhook</span>
+                <span class="px-2 py-0.5 rounded-sm bg-surface-container-high border border-outline text-on-surface-variant font-label text-label-sm uppercase shrink-0">Pending</span>
+              </div>
+              <div class="p-3 bg-primary/10 border border-primary/40 rounded flex items-center justify-between gap-2">
+                <span class="font-body text-body-md text-on-surface"><strong class="text-primary">Verified Success:</strong> TXN-904812 • Anurag Kulkarni (₹4,999) — Signature verified</span>
+                <span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary font-label text-label-sm uppercase shrink-0">Verified</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- TRANSACTION MANAGEMENT TABLE -->
+        <section id="transaction-management" class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">VERIFIED LEDGER</span>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">Transaction Management</h2>
+            </div>
+            <span id="txn-count" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">Showing 4 transactions</span>
+          </header>
+
+          <!-- Filters -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-gutter-sm">
+            <div class="lg:col-span-4 relative">
+              <span class="material-symbols-outlined text-title-md text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <input id="txn-search" type="search" oninput="filterTransactions()" placeholder="Search TXN ID or Member Name..." aria-label="Search by Transaction ID or Member Name" class="w-full pl-10 pr-3 py-2.5 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+            </div>
+            <div class="lg:col-span-2">
+              <select id="txn-status" onchange="filterTransactions()" aria-label="Filter by payment status" class="w-full px-3 py-2.5 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+                <option value="all">All Statuses</option>
+                <option value="Success">Success</option>
+                <option value="Pending">Pending</option>
+                <option value="Failed">Failed</option>
+                <option value="Refunded">Refunded</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <select id="txn-plan" onchange="filterTransactions()" aria-label="Filter by membership plan" class="w-full px-3 py-2.5 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+                <option value="all">All Plans</option>
+                <option value="Monthly">Monthly</option>
+                <option value="6 Months">6 Months</option>
+                <option value="1 Year">1 Year</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <select id="txn-method" onchange="filterTransactions()" aria-label="Filter by payment method" class="w-full px-3 py-2.5 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+                <option value="all">All Methods</option>
+                <option value="UPI">UPI</option>
+                <option value="Credit Card">Credit Card</option>
+                <option value="Net Banking">Net Banking</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <select id="txn-sort" onchange="filterTransactions()" aria-label="Sort transactions" class="w-full px-3 py-2.5 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+                <option value="newest">Sort: Newest</option>
+                <option value="oldest">Sort: Oldest</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Desktop Table -->
+          <div class="hidden md:block overflow-x-auto border border-outline-variant rounded">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-container-low border-b border-outline-variant">
+                  <th class="py-2.5 px-1.5 font-label text-label-sm text-on-surface-variant uppercase">TXN ID</th>
+                  <th class="py-2.5 px-1.5 font-label text-label-sm text-on-surface-variant uppercase">Member</th>
+                  <th class="py-2.5 px-1.5 font-label text-label-sm text-on-surface-variant uppercase">ID</th>
+                  <th class="py-2.5 px-1.5 font-label text-label-sm text-on-surface-variant uppercase">Plan</th>
+                  <th class="py-2.5 px-1.5 font-label text-label-sm text-on-surface-variant uppercase">Date</th>
+                  <th class="py-2.5 px-1.5 font-label text-label-sm text-on-surface-variant uppercase">Amount</th>
+                  <th class="py-2.5 px-1.5 font-label text-label-sm text-on-surface-variant uppercase">Method</th>
+                  <th class="py-2.5 px-1.5 font-label text-label-sm text-on-surface-variant uppercase">Razorpay ID</th>
+                  <th class="py-2.5 px-1.5 font-label text-label-sm text-on-surface-variant uppercase">Status</th>
+                  <th class="py-2.5 px-1.5 font-label text-label-sm text-on-surface-variant uppercase text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="txn-table-body" class="divide-y divide-outline-variant">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Transaction Cards -->
+          <div id="txn-mobile-cards" class="grid grid-cols-1 gap-gutter-md md:hidden">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- TRANSACTION DETAILS & REFUND MANAGEMENT -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <!-- Transaction Details -->
+          <section id="transaction-details" class="lg:col-span-6 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between border-b border-outline-variant pb-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">BACKEND VERIFIED RECORD</span>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Transaction Details</h2>
+              </div>
+              <span id="det-status" class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary font-label text-label-sm uppercase">Success</span>
+            </header>
+
+            <dl class="grid grid-cols-2 gap-gutter-sm">
+              <div class="p-3 bg-surface-container-low border border-outline-variant rounded"><dt class="font-label text-label-sm text-on-surface-variant uppercase">Transaction ID</dt><dd id="det-id" class="font-title text-title-md text-on-surface tabular-nums">TXN-904812</dd></div>
+              <div class="p-3 bg-surface-container-low border border-outline-variant rounded"><dt class="font-label text-label-sm text-on-surface-variant uppercase">Amount (INR)</dt><dd id="det-amount" class="font-title text-title-md text-primary tabular-nums">₹4,999</dd></div>
+              <div class="p-3 bg-surface-container-low border border-outline-variant rounded"><dt class="font-label text-label-sm text-on-surface-variant uppercase">Member</dt><dd id="det-member" class="font-body text-body-md text-on-surface">Anurag Kulkarni (FZ-4819)</dd></div>
+              <div class="p-3 bg-surface-container-low border border-outline-variant rounded"><dt class="font-label text-label-sm text-on-surface-variant uppercase">Plan</dt><dd id="det-plan" class="font-body text-body-md text-on-surface">6 Months Membership</dd></div>
+              <div class="p-3 bg-surface-container-low border border-outline-variant rounded"><dt class="font-label text-label-sm text-on-surface-variant uppercase">Order ID</dt><dd id="det-order" class="font-label text-label-sm text-on-surface tabular-nums">order_Pz9xK8m2Q1</dd></div>
+              <div class="p-3 bg-surface-container-low border border-outline-variant rounded"><dt class="font-label text-label-sm text-on-surface-variant uppercase">Razorpay Payment ID</dt><dd id="det-rzp" class="font-label text-label-sm text-primary tabular-nums">pay_Pz9xL4n9W2</dd></div>
+            </dl>
+            <div class="p-3 bg-surface-container-low border border-primary/30 rounded font-body text-body-md text-on-surface-variant">
+              <strong class="text-primary">Security &amp; Verification:</strong> HMAC-SHA256 signature verified on backend. Membership activated post-webhook confirmation. No card or CVV credentials stored.
+            </div>
+          </section>
+
+          <!-- Refund Management -->
+          <section id="refund-management" class="lg:col-span-6 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between border-b border-outline-variant pb-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">RAZORPAY REFUNDS</span>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Refund Management</h2>
+              </div>
+              <button type="button" onclick="openRefundModal(&#39;TXN-904812&#39;)" class="px-3 py-1.5 rounded bg-error text-on-error font-label text-label-sm uppercase">Initiate Refund</button>
+            </header>
+
+            <div class="flex flex-col gap-2">
+              <div class="p-3 bg-surface-container-low border border-outline-variant rounded flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-col min-w-0">
+                  <span class="font-title text-title-md text-on-surface">Rohan Mehta • TXN-904602</span>
+                  <span class="font-body text-body-md text-on-surface-variant tabular-nums">Full Refund (₹4,999) • rfnd_PzA1m8K2Q0 • Medical relocation</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary font-label text-label-sm uppercase shrink-0">Processed</span>
+              </div>
+              <div class="p-3 bg-surface-container-low border border-outline-variant rounded flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-col min-w-0">
+                  <span class="font-title text-title-md text-on-surface">Neha Kapoor • TXN-904518</span>
+                  <span class="font-body text-body-md text-on-surface-variant tabular-nums">Partial Refund (₹2,000) • rfnd_Pz9kL2m1N8 • Plan downgrade</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary font-label text-label-sm uppercase shrink-0">Processed</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- INVOICE MANAGEMENT & FITZONE INVOICE PREVIEW -->
+        <section id="invoice-management" class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="border-b border-outline-variant pb-gutter-md">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">GST BILLING</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">Invoice Management &amp; Preview</h2>
+          </header>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+            <!-- Invoices Table -->
+            <div class="lg:col-span-7 overflow-x-auto border border-outline-variant rounded">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-surface-container-low border-b border-outline-variant">
+                    <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase">Invoice #</th>
+                    <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase">Member</th>
+                    <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase">Plan</th>
+                    <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase">Amount</th>
+                    <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase text-right">PDF</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant">
+                  <tr>
+                    <td class="py-3 px-3 font-label text-label-sm text-primary tabular-nums">INV-2026-8401</td>
+                    <td class="py-3 px-3 font-title text-title-md text-on-surface">Anurag Kulkarni</td>
+                    <td class="py-3 px-3 font-body text-body-md text-on-surface-variant">6 Months</td>
+                    <td class="py-3 px-3 font-title text-title-md text-on-surface tabular-nums">₹4,999</td>
+                    <td class="py-3 px-3 text-right"><button type="button" onclick="showToast(&#39;Downloaded PDF for INV-2026-8401.&#39;)" class="px-2.5 py-1 rounded bg-surface-container-high border border-outline text-on-surface hover:border-primary font-label text-label-sm uppercase">PDF</button></td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 px-3 font-label text-label-sm text-primary tabular-nums">INV-2026-8492</td>
+                    <td class="py-3 px-3 font-title text-title-md text-on-surface">Ananya Sharma</td>
+                    <td class="py-3 px-3 font-body text-body-md text-on-surface-variant">1 Year</td>
+                    <td class="py-3 px-3 font-title text-title-md text-on-surface tabular-nums">₹8,999</td>
+                    <td class="py-3 px-3 text-right"><button type="button" onclick="showToast(&#39;Downloaded PDF for INV-2026-8492.&#39;)" class="px-2.5 py-1 rounded bg-surface-container-high border border-outline text-on-surface hover:border-primary font-label text-label-sm uppercase">PDF</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- FITZONE Invoice Preview -->
+            <article class="lg:col-span-5 bg-deep-black border border-primary/40 rounded p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between border-b border-outline-variant pb-2">
+                <span class="font-headline text-headline-md text-primary uppercase">FITZONE TAX INVOICE</span>
+                <span class="font-label text-label-sm text-on-surface-variant tabular-nums">INV-2026-8401</span>
+              </div>
+              <div class="font-body text-body-md text-on-surface-variant flex flex-col gap-1">
+                <span>Billed To: <strong class="text-on-surface">Anurag Kulkarni (FZ-4819)</strong></span>
+                <span>TXN-904812 • Date: 15 Aug 2026 • GSTIN: 29AABCF1234K1Z5</span>
+              </div>
+              <div class="border-t border-outline-variant pt-2 flex flex-col gap-1 font-body text-body-md">
+                <div class="flex justify-between"><span class="text-on-surface-variant">Base Plan (6 Months)</span><span class="text-on-surface tabular-nums">₹4,236.44</span></div>
+                <div class="flex justify-between"><span class="text-on-surface-variant">CGST (9%) + SGST (9%)</span><span class="text-on-surface tabular-nums">₹762.56</span></div>
+                <div class="flex justify-between border-t border-outline-variant pt-1 font-title text-title-md"><span class="text-on-surface">Total Paid</span><span class="text-primary tabular-nums">₹4,999.00</span></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- REFUND CONFIRMATION MODAL -->
+  <div id="refund-modal" class="hidden fixed inset-0 z-50 bg-deep-black/85 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-surface-container border border-error/50 rounded p-gutter-xl flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+        <h3 class="font-headline text-headline-md text-on-surface uppercase">Initiate Razorpay Refund</h3>
+        <button type="button" onclick="closeRefundModal()" aria-label="Close modal" class="text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-title-md">close</span></button>
+      </div>
+      <form onsubmit="submitRefund(event)" class="flex flex-col gap-gutter-sm">
+        <input id="ref-txn-id" type="hidden" value>
+        <label class="font-label text-label-sm text-on-surface-variant uppercase">Refund Type</label>
+        <select id="ref-type" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md">
+          <option value="Full Refund">Full Refund (100%)</option>
+          <option value="Partial Refund">Partial Refund</option>
+        </select>
+        <label for="ref-reason" class="font-label text-label-sm text-on-surface-variant uppercase">Refund Reason</label>
+        <input id="ref-reason" type="text" required placeholder="e.g. Member relocation / duplicate charge" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md">
+        <div class="flex justify-end gap-gutter-sm pt-2">
+          <button type="button" onclick="closeRefundModal()" class="px-gutter-md py-2 rounded bg-surface-container-low border border-outline text-on-surface font-label text-label-sm uppercase">Cancel</button>
+          <button type="submit" class="px-gutter-md py-2 rounded bg-error text-on-error font-label text-label-sm uppercase">Confirm Refund</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const txns = [
+      { id: 'TXN-904812', member: 'Anurag Kulkarni', memberId: 'FZ-4819', plan: '6 Months', date: '15 Aug 26', iso: '2026-08-15', amount: '₹4,999', method: 'UPI', rzp: 'pay_Pz9xL4n9W2', order: 'order_Pz9xK8m2Q1', status: 'Success' },
+      { id: 'TXN-904799', member: 'Ananya Sharma', memberId: 'FZ-5012', plan: '1 Year', date: '02 Dec 26', iso: '2026-12-02', amount: '₹8,999', method: 'Credit Card', rzp: 'pay_Qz1aM7k4P8', order: 'order_Qz1aJ3n5R2', status: 'Success' },
+      { id: 'TXN-904751', member: 'Vikram Nair', memberId: 'FZ-5094', plan: 'Monthly', date: '08 Dec 26', iso: '2026-12-08', amount: '₹999', method: 'UPI', rzp: 'pay_Qz8bN2p1M4', order: 'order_Qz8bH9v3T1', status: 'Pending' },
+      { id: 'TXN-904710', member: 'Kabir Malhotra', memberId: 'FZ-4720', plan: '1 Year', date: '05 Dec 26', iso: '2026-12-05', amount: '₹8,999', method: 'Net Banking', rzp: 'pay_Qz5cR1t8K9', order: 'order_Qz5cG4x7L0', status: 'Failed' }
+    ];
+
+    function badgeClass(s) {
+      if (s === 'Success') return 'bg-primary/15 text-primary';
+      if (s === 'Failed' || s === 'Refunded') return 'bg-error/15 text-error';
+      return 'bg-surface-container-high border border-outline text-on-surface-variant';
+    }
+
+    function filterTransactions() {
+      const q = document.getElementById('txn-search').value.trim().toLowerCase();
+      const status = document.getElementById('txn-status').value;
+      const plan = document.getElementById('txn-plan').value;
+      const method = document.getElementById('txn-method').value;
+      const sort = document.getElementById('txn-sort').value;
+
+      let list = txns.filter((t) => {
+        const matchQ = !q || t.id.toLowerCase().includes(q) || t.member.toLowerCase().includes(q);
+        const matchStatus = status === 'all' || t.status === status;
+        const matchPlan = plan === 'all' || t.plan === plan;
+        const matchMethod = method === 'all' || t.method === method;
+        return matchQ && matchStatus && matchPlan && matchMethod;
+      });
+
+      list.sort((a, b) => sort === 'newest' ? b.iso.localeCompare(a.iso) : a.iso.localeCompare(b.iso));
+
+      const tbody = document.getElementById('txn-table-body');
+      const mobile = document.getElementById('txn-mobile-cards');
+      tbody.innerHTML = '';
+      mobile.innerHTML = '';
+
+      list.forEach((t) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2.5 px-1.5 font-label text-label-sm text-on-surface-variant tabular-nums whitespace-nowrap">${t.id}</td>
+          <td class="py-2.5 px-1.5 font-title text-title-md text-on-surface whitespace-nowrap">${t.member}</td>
+          <td class="py-2.5 px-1.5 font-label text-label-sm text-on-surface-variant tabular-nums whitespace-nowrap">${t.memberId}</td>
+          <td class="py-2.5 px-1.5 font-body text-body-md text-on-surface whitespace-nowrap">${t.plan}</td>
+          <td class="py-2.5 px-1.5 font-body text-body-md text-on-surface-variant tabular-nums whitespace-nowrap">${t.date}</td>
+          <td class="py-2.5 px-1.5 font-title text-title-md text-primary tabular-nums whitespace-nowrap">${t.amount}</td>
+          <td class="py-2.5 px-1.5 font-body text-body-md text-on-surface-variant whitespace-nowrap">${t.method}</td>
+          <td class="py-2.5 px-1.5 font-label text-label-sm text-on-surface-variant tabular-nums whitespace-nowrap">${t.rzp}</td>
+          <td class="py-2.5 px-1.5 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded-sm ${badgeClass(t.status)} font-label text-label-sm uppercase">${t.status}</span></td>
+          <td class="py-2.5 px-1.5 text-right whitespace-nowrap">
+            <div class="inline-flex items-center gap-1">
+              <button type="button" onclick="selectTxn('${t.id}')" title="View Details" aria-label="View ${t.id}" class="p-1 rounded bg-surface-container-high border border-outline text-on-surface hover:border-primary"><span class="material-symbols-outlined text-body-md">visibility</span></button>
+              <button type="button" onclick="showToast('Downloaded invoice for ${t.id}.')" title="Download Invoice" aria-label="Invoice ${t.id}" class="p-1 rounded bg-surface-container-high border border-outline text-on-surface-variant hover:border-primary"><span class="material-symbols-outlined text-body-md">receipt_long</span></button>
+              ${t.status === 'Success' ? `<button type="button" onclick="openRefundModal('${t.id}')" title="Initiate Refund" aria-label="Refund ${t.id}" class="p-1 rounded bg-surface-container-high border border-error/40 text-error hover:bg-error hover:text-on-error"><span class="material-symbols-outlined text-body-md">undo</span></button>` : ''}
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+
+        const card = document.createElement('article');
+        card.className = 'bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-2';
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-title text-title-md text-on-surface">${t.member} (${t.amount})</span>
+            <span class="px-2 py-0.5 rounded-sm ${badgeClass(t.status)} font-label text-label-sm uppercase">${t.status}</span>
+          </div>
+          <span class="font-body text-body-md text-on-surface-variant tabular-nums">${t.id} • ${t.plan} • ${t.method} • ${t.rzp}</span>
+        `;
+        mobile.appendChild(card);
+      });
+
+      document.getElementById('txn-count').textContent = `Showing ${list.length} transactions`;
+    }
+
+    function selectTxn(id) {
+      const t = txns.find((item) => item.id === id);
+      if (!t) return;
+      document.getElementById('det-id').textContent = t.id;
+      document.getElementById('det-amount').textContent = t.amount;
+      document.getElementById('det-member').textContent = `${t.member} (${t.memberId})`;
+      document.getElementById('det-plan').textContent = `${t.plan} Membership`;
+      document.getElementById('det-order').textContent = t.order;
+      document.getElementById('det-rzp').textContent = t.rzp;
+      const badge = document.getElementById('det-status');
+      badge.textContent = t.status;
+      badge.className = `px-2 py-0.5 rounded-sm ${badgeClass(t.status)} font-label text-label-sm uppercase`;
+      document.getElementById('transaction-details').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function openRefundModal(txnId) {
+      document.getElementById('ref-txn-id').value = txnId;
+      document.getElementById('refund-modal').classList.remove('hidden');
+    }
+    function closeRefundModal() { document.getElementById('refund-modal').classList.add('hidden'); }
+
+    function submitRefund(e) {
+      e.preventDefault();
+      const id = document.getElementById('ref-txn-id').value;
+      const t = txns.find((item) => item.id === id);
+      if (t) t.status = 'Refunded';
+      closeRefundModal();
+      filterTransactions();
+      showToast(`Backend refund initiated via Razorpay for ${id} (rfnd_${Math.random().toString(36).slice(2, 10)}).`);
+    }
+
+    function toggleMobileSidebar() { document.getElementById('mobile-sidebar').classList.toggle('hidden'); }
+    function showToast(msg) {
+      const toast = document.getElementById('pay-toast');
+      document.getElementById('pay-toast-text').textContent = msg;
+      toast.classList.remove('hidden');
+    }
+
+    filterTransactions();
+  </script>
+
+
+</body></html>

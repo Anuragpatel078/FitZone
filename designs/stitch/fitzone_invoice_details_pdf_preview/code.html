@@ -1,0 +1,443 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FITZONE — Invoice Details &amp; PDF Preview</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-black': '#0B0D0B',
+        'charcoal': '#151815',
+        'neon-lime': '#C8F31D',
+        'on-neon-lime': '#0B0D0B',
+        'muted-gray': '#AAACA7',
+        'primary': '#C8F31D',
+        'on-primary': '#0B0D0B',
+        'primary-hover': '#DCFF65',
+        'on-primary-hover': '#0B0D0B',
+        'surface': '#0B0D0B',
+        'on-surface': '#FFFFFF',
+        'surface-container-low': '#121512',
+        'surface-container': '#151815',
+        'surface-container-high': '#191C19',
+        'surface-container-highest': '#2E312E',
+        'on-surface-variant': '#AAACA7',
+        'outline': '#454844',
+        'outline-variant': '#2E312E',
+        'error': '#FF5449',
+        'on-error': '#0B0D0B',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'metric': ['"Alatsi"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['72px', { lineHeight: '74px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg': ['52px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '600' }],
+        'metric-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'metric-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'media-zoom': '350ms',
+        'drawer-slide': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'media-zoom': '0ms',
+        'drawer-slide': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'media-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-slide': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Desktop Sidebar (Exact Owner Dashboard Sidebar) -->
+    <aside class="hidden lg:flex w-64 shrink-0 flex-col justify-between bg-deep-black border-r border-outline-variant">
+      <div class="flex flex-col">
+        <div class="h-16 px-gutter-lg border-b border-outline-variant flex items-center justify-between">
+          <a href="../fitzone-landing/FITZONELanding.html" class="flex items-center gap-gutter-sm">
+            <svg class="w-7 h-7 text-primary shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="28" height="28" stroke="currentColor" stroke-width="2.5"></rect>
+              <path d="M9 10H23V14H13.5V16.5H20.5V20.5H13.5V24H9V10Z" fill="currentColor"></path>
+            </svg>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase tracking-tight">FITZONE</span>
+          </a>
+          <span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary border border-primary/40 font-label text-label-sm uppercase">Owner</span>
+        </div>
+
+        <nav aria-label="Owner Operational Navigation" class="p-gutter-md flex flex-col gap-1">
+          <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+          </a>
+          <a href="../fitzone-members-management/FITZONEMembersManagement.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Members</span>
+          </a>
+          <a href="../fitzone-membership-management/FITZONEMembershipManagement.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">card_membership</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Membership Plans</span>
+          </a>
+          <a href="../fitzone-trainer-management/FITZONETrainerManagement.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">sports</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Trainers</span>
+          </a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-facilities" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fitness_center</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Facilities</span>
+          </a>
+          <a href="../fitzone-attendance-management/FITZONEAttendanceManagement.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fact_check</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Attendance</span>
+          </a>
+          <a href="../fitzone-payments-revenue/FITZONEPaymentsRevenue.html" aria-current="page" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded bg-surface-container border border-primary/40 text-primary transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Payments &amp; Revenue</span>
+          </a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">web</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Website Content</span>
+          </a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-media" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_library</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Media &amp; Gallery</span>
+          </a>
+          <a href="../fitzone-reports-analytics/FITZONEReportsAnalytics.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">analytics</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Reports &amp; Analytics</span>
+          </a>
+          <a href="../fitzone-gym-settings/FITZONEGymSettings.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Gym Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-md border-t border-outline-variant">
+        <a href="../fitzone-auth/FITZONEAuth.html" class="flex items-center gap-gutter-sm px-3 py-2 rounded text-on-surface-variant hover:text-primary transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Sign Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Mobile Sidebar Drawer -->
+    <div id="mobile-sidebar" class="hidden fixed inset-0 z-50 bg-deep-black/80 lg:hidden">
+      <aside class="w-72 min-h-[1024px] bg-deep-black border-r border-outline-variant flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="h-16 px-gutter-lg border-b border-outline-variant flex items-center justify-between">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">FITZONE OWNER</span>
+          <button type="button" onclick="toggleMobileSidebar()" aria-label="Close sidebar" class="w-9 h-9 bg-surface-container border border-outline-variant rounded flex items-center justify-center text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <nav aria-label="Mobile Operational Navigation" class="p-gutter-md flex flex-col gap-1">
+          <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Dashboard</a>
+          <a href="../fitzone-members-management/FITZONEMembersManagement.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Members</a>
+          <a href="../fitzone-membership-management/FITZONEMembershipManagement.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Membership Plans</a>
+          <a href="../fitzone-trainer-management/FITZONETrainerManagement.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Trainers</a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-facilities" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Facilities</a>
+          <a href="../fitzone-attendance-management/FITZONEAttendanceManagement.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Attendance</a>
+          <a href="../fitzone-payments-revenue/FITZONEPaymentsRevenue.html" class="px-3 py-2.5 rounded bg-surface-container border border-primary/40 text-primary font-label text-label-lg">Payments &amp; Revenue</a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Website Content</a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-media" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Media &amp; Gallery</a>
+          <a href="../fitzone-reports-analytics/FITZONEReportsAnalytics.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Reports &amp; Analytics</a>
+          <a href="../fitzone-gym-settings/FITZONEGymSettings.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Gym Settings</a>
+        </nav>
+      </aside>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Bar (Shared Owner Shell) -->
+      <header class="sticky top-0 z-30 bg-deep-black/95 border-b border-outline-variant px-page-margin py-3 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <button type="button" onclick="toggleMobileSidebar()" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 bg-surface-container border border-outline-variant rounded text-on-surface hover:border-primary shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase tracking-tight truncate">Owner Portal</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Thursday, 10 Dec 2026 • Indiranagar Club</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <a href="../fitzone-notifications-communication/FITZONENotificationsCenter.html" aria-label="Notification inbox" class="relative w-10 h-10 bg-surface-container border border-outline-variant rounded flex items-center justify-center text-on-surface hover:border-primary transition-colors">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+          </a>
+
+          <div class="flex items-center gap-gutter-sm bg-surface-container border border-outline-variant rounded p-1.5 pr-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDgZ76pZWI9CL4B2PWb9_dZAMDWidYxq66DZg_UMhwrhR8jUPuXBeJ8VvKFf7QTfVOcQo13zyejnMhQ9HUVBjRLB7S83--tYsf0XoVjx0cX1hEMqENaxnGs5tYPm8R1be1ID79zAAXFDpTZLlUc7-ums17QW3WXgimrASN2eHYUWh-176yhw7CDcUuwesYc2IoHWZKtQF1SQ-QQWmQjDhjVQL22tIVlWWG0cu7OMpzMh8VdKpF7wIwP" alt="Arjun Verma" class="w-8 h-8 rounded-full object-cover object-top border border-primary">
+            <div class="hidden sm:flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface leading-none">Arjun Verma</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">Club Owner</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-page-margin md:p-gutter-xl flex flex-col gap-gutter-xl max-w-[1280px] w-full mx-auto">
+
+        <!-- Toast Feedback -->
+        <div id="inv-toast" class="hidden p-gutter-md bg-surface-container-high border border-primary rounded flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">check_circle</span>
+            <p id="inv-toast-text" data-design-text-token="body-md" class="font-body text-body-md text-on-surface"></p>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;inv-toast&#39;).classList.add(&#39;hidden&#39;)" aria-label="Dismiss" class="text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Dark Application Header Bar -->
+        <section class="flex flex-col md:flex-row md:items-end md:justify-between gap-gutter-md border-b border-outline-variant pb-gutter-lg">
+          <div class="flex flex-col gap-1">
+            <a href="../fitzone-payments-revenue/FITZONEPaymentsRevenue.html" class="inline-flex items-center gap-1 font-label text-label-sm text-on-surface-variant hover:text-primary uppercase tracking-wider mb-1">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+              <span data-design-text-token="label-sm">Back to Transactions</span>
+            </a>
+            <div class="flex items-center gap-3 flex-wrap">
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">Invoice #INV-FZ-2026-8842</h1>
+              <span class="px-2.5 py-0.5 rounded-sm bg-primary/15 text-primary border border-primary/40 font-label text-label-sm uppercase">Paid</span>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+              Tax invoice &amp; printable PDF preview for Razorpay transaction <span class="text-on-surface tabular-nums">TXN-904712</span>.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <button type="button" onclick="showToast(&#39;Prepared clean print layout for INV-FZ-2026-8842.&#39;)" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-surface-container border border-outline text-on-surface hover:border-primary font-label text-label-sm uppercase tracking-wider">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">print</span>
+              <span data-design-text-token="label-sm">Print Invoice</span>
+            </button>
+            <button type="button" onclick="showToast(&#39;Generated PDF invoice INV-FZ-2026-8842.pdf (use canvas Download or Export).&#39;)" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-sm uppercase tracking-wider">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">picture_as_pdf</span>
+              <span data-design-text-token="label-sm">Download PDF</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Split Workspace: Printable Invoice Sheet (8 Cols) + Dark App Metadata Sidebar (4 Cols) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- PRINTABLE INVOICE SHEET (Clean White Paper Layout) -->
+          <article aria-label="Printable Tax Invoice Preview" class="lg:col-span-8 bg-on-surface text-deep-black rounded border border-outline-variant p-gutter-xl md:p-10 flex flex-col gap-gutter-lg">
+
+            <!-- Invoice Top Header -->
+            <header class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-gutter-md border-b border-outline-variant pb-gutter-lg">
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center gap-2">
+                  <svg class="w-8 h-8 text-deep-black shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                    <rect x="2" y="2" width="28" height="28" fill="#0B0D0B"></rect>
+                    <path d="M9 10H23V14H13.5V16.5H20.5V20.5H13.5V24H9V10Z" fill="#C8F31D"></path>
+                  </svg>
+                  <span data-design-text-token="headline-md" class="font-headline text-headline-md text-deep-black uppercase tracking-tight">FITZONE ATHLETIC CLUB</span>
+                </div>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-surface-container-highest">100 Feet Road, Indiranagar, Bengaluru 560038</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-surface-container-highest uppercase">GSTIN: [TAX REGISTRATION PLACEHOLDER]</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-surface-container-highest uppercase">SAC Code: [SERVICE CODE PLACEHOLDER]</span>
+              </div>
+
+              <div class="flex flex-col sm:items-end gap-1">
+                <span data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-deep-black uppercase">TAX INVOICE</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-deep-black tabular-nums">INV-FZ-2026-8842</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-surface-container-highest tabular-nums">Date: 10 Dec 2026</span>
+                <span class="mt-1 px-2.5 py-0.5 rounded-sm bg-deep-black text-primary font-label text-label-sm uppercase">Payment Status: Paid</span>
+              </div>
+            </header>
+
+            <!-- Billed To & Subscription Period -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg border-b border-outline-variant pb-gutter-lg">
+              <div class="flex flex-col gap-1">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-surface-container-highest uppercase tracking-wider">Billed To</span>
+                <span data-design-text-token="title-lg" class="font-title text-title-lg text-deep-black">Rohan Mehta</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-surface-container-highest">Member ID: FZ-4820</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-surface-container-highest">rohan.mehta@fitzone.in</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-surface-container-highest tabular-nums">+91 97412 88390</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-surface-container-highest">12th Main, HAL 2nd Stage, Bengaluru</span>
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-surface-container-highest uppercase tracking-wider">Membership &amp; Gateway</span>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-deep-black">Six Months Membership (180 Days)</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-surface-container-highest tabular-nums">Purchase Date: 10 Dec 2026</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-surface-container-highest tabular-nums">Start Date: 10 Dec 2026</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-surface-container-highest tabular-nums">Expiry Date: 08 Jun 2027</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-deep-black tabular-nums pt-1">Razorpay ID: pay_PZ9k8Lm2QnX4vB</span>
+              </div>
+            </div>
+
+            <!-- Line Items Table -->
+            <div class="overflow-x-auto border border-outline-variant rounded">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-deep-black text-on-surface">
+                    <th class="py-2.5 px-3 font-label text-label-sm uppercase">Description</th>
+                    <th class="py-2.5 px-3 font-label text-label-sm uppercase">Duration</th>
+                    <th class="py-2.5 px-3 font-label text-label-sm uppercase text-right">Amount (INR)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant">
+                  <tr>
+                    <td class="py-3 px-3">
+                      <span class="font-title text-title-md text-deep-black block">FITZONE Six Months Membership</span>
+                      <span class="font-body text-body-md text-surface-container-highest">Full Strength, Cardio &amp; Functional Zone Access</span>
+                    </td>
+                    <td class="py-3 px-3 font-body text-body-md text-deep-black tabular-nums">6 Months</td>
+                    <td class="py-3 px-3 font-title text-title-md text-deep-black text-right tabular-nums">₹4,736.44</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Tax & Total Breakdown -->
+            <div class="flex flex-col sm:items-end">
+              <div class="w-full sm:w-80 flex flex-col gap-2">
+                <div class="flex justify-between text-body-md">
+                  <span class="text-surface-container-highest">Base Amount</span>
+                  <span class="text-deep-black tabular-nums">₹4,736.44</span>
+                </div>
+                <div class="flex justify-between text-body-md">
+                  <span class="text-surface-container-highest">Promo Discount (RENEW500)</span>
+                  <span class="text-deep-black tabular-nums">-₹500.00</span>
+                </div>
+                <div class="flex justify-between text-body-md border-t border-outline-variant pt-2">
+                  <span class="text-surface-container-highest">Taxable Value</span>
+                  <span class="text-deep-black tabular-nums">₹4,236.44</span>
+                </div>
+                <div class="flex justify-between text-body-md">
+                  <span class="text-surface-container-highest">CGST (9% Placeholder)</span>
+                  <span class="text-deep-black tabular-nums">₹381.28</span>
+                </div>
+                <div class="flex justify-between text-body-md">
+                  <span class="text-surface-container-highest">SGST (9% Placeholder)</span>
+                  <span class="text-deep-black tabular-nums">₹381.28</span>
+                </div>
+                <div class="flex justify-between items-baseline border-t-2 border-deep-black pt-3 mt-1">
+                  <span class="font-headline text-headline-md text-deep-black uppercase">Total Paid (INR)</span>
+                  <span class="font-headline text-headline-md text-deep-black tabular-nums">₹4,999.00</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Invoice Footer -->
+            <footer class="border-t border-outline-variant pt-gutter-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-surface-container-highest">Paid via UPI (PhonePe) • Txn ID: TXN-904712</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-surface-container-highest uppercase">Computer-Generated Tax Invoice</span>
+            </footer>
+          </article>
+
+          <!-- DARK APPLICATION SIDEBAR: PAYMENT & GATEWAY METADATA -->
+          <aside class="lg:col-span-4 flex flex-col gap-gutter-lg">
+            <section class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+              <header class="border-b border-outline-variant pb-gutter-md">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">GATEWAY AUDIT</span>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Payment Details</h2>
+              </header>
+
+              <div class="flex flex-col gap-3">
+                <div class="flex justify-between gap-2"><span class="font-label text-label-sm text-on-surface-variant uppercase">Status</span><span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary font-label text-label-sm uppercase">Paid</span></div>
+                <div class="flex justify-between gap-2"><span class="font-label text-label-sm text-on-surface-variant uppercase">Invoice No</span><span class="font-body text-body-md text-on-surface tabular-nums">INV-FZ-2026-8842</span></div>
+                <div class="flex justify-between gap-2"><span class="font-label text-label-sm text-on-surface-variant uppercase">Transaction ID</span><span class="font-body text-body-md text-on-surface tabular-nums">TXN-904712</span></div>
+                <div class="flex justify-between gap-2"><span class="font-label text-label-sm text-on-surface-variant uppercase">Razorpay ID</span><span class="font-body text-body-md text-primary tabular-nums">pay_PZ9k8Lm2QnX4vB</span></div>
+                <div class="flex justify-between gap-2"><span class="font-label text-label-sm text-on-surface-variant uppercase">Method</span><span class="font-body text-body-md text-on-surface">UPI (PhonePe)</span></div>
+                <div class="flex justify-between gap-2 border-t border-outline-variant pt-3"><span class="font-label text-label-sm text-on-surface-variant uppercase">Total Paid</span><span class="font-title text-title-lg text-primary tabular-nums">₹4,999.00</span></div>
+              </div>
+            </section>
+
+            <section class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+              <header class="border-b border-outline-variant pb-gutter-md">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">SUBSCRIPTION WINDOW</span>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Plan Validity</h2>
+              </header>
+
+              <div class="flex flex-col gap-2">
+                <div class="flex justify-between gap-2"><span class="font-label text-label-sm text-on-surface-variant uppercase">Plan</span><span class="font-body text-body-md text-on-surface">Six Months</span></div>
+                <div class="flex justify-between gap-2"><span class="font-label text-label-sm text-on-surface-variant uppercase">Duration</span><span class="font-body text-body-md text-on-surface tabular-nums">180 Days</span></div>
+                <div class="flex justify-between gap-2"><span class="font-label text-label-sm text-on-surface-variant uppercase">Start Date</span><span class="font-body text-body-md text-on-surface tabular-nums">10 Dec 2026</span></div>
+                <div class="flex justify-between gap-2"><span class="font-label text-label-sm text-on-surface-variant uppercase">Expiry Date</span><span class="font-body text-body-md text-primary tabular-nums">08 Jun 2027</span></div>
+              </div>
+            </section>
+          </aside>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function toggleMobileSidebar() {
+      document.getElementById('mobile-sidebar').classList.toggle('hidden');
+    }
+
+    function showToast(msg) {
+      document.getElementById('inv-toast-text').textContent = msg;
+      document.getElementById('inv-toast').classList.remove('hidden');
+    }
+  </script>
+
+
+</body></html>

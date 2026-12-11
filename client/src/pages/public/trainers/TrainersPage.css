@@ -1,0 +1,163 @@
+.trainers-page {
+  min-height: 100svh;
+  padding-block: var(--space-section-sm);
+  background: var(--color-surface);
+}
+
+.trainers-page__container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-xl);
+}
+
+.trainers-page__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-gutter-md);
+  padding-bottom: var(--space-gutter-lg);
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+
+.trainers-page__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-gutter-xs);
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-label-lg-size);
+  line-height: var(--text-label-lg-line-height);
+  font-weight: 600;
+}
+
+.trainers-page__back:hover {
+  color: var(--color-primary);
+}
+
+.trainers-page__header {
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-sm);
+}
+
+.trainers-page__header h1 {
+  font-size: var(--text-headline-lg-mobile-size);
+  line-height: var(--text-headline-lg-mobile-line-height);
+  letter-spacing: var(--text-headline-lg-mobile-letter-spacing);
+}
+
+.trainers-page__header p {
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-body-lg-size);
+  line-height: var(--text-body-lg-line-height);
+}
+
+.trainers-page__loading {
+  padding: var(--space-gutter-xl);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-default);
+  background: var(--color-surface-container);
+  color: var(--color-on-surface-variant);
+}
+
+.trainers-page__grid {
+  display: grid;
+  gap: var(--space-gutter-lg);
+}
+
+.trainer-profile-card {
+  overflow: hidden;
+  padding: 0;
+}
+
+.trainer-profile-card__image,
+.trainer-profile-card__fallback {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: top;
+}
+
+.trainer-profile-card__fallback {
+  background:
+    linear-gradient(135deg, var(--color-surface-container-high), var(--color-deep-black));
+}
+
+.trainer-profile-card__copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-md);
+  padding: var(--space-gutter-lg);
+}
+
+.trainer-profile-card__title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-gutter-sm);
+}
+
+.trainer-profile-card__title h2 {
+  font-size: var(--text-headline-md-size);
+  line-height: var(--text-headline-md-line-height);
+}
+
+.trainer-profile-card__specialization {
+  color: var(--color-primary);
+  font-family: var(--font-metric);
+  font-size: var(--text-label-sm-size);
+  line-height: var(--text-label-sm-line-height);
+  letter-spacing: var(--text-label-sm-letter-spacing);
+  text-transform: uppercase;
+}
+
+.trainer-profile-card__details {
+  display: grid;
+  gap: var(--space-gutter-sm);
+  margin: 0;
+  padding-top: var(--space-gutter-md);
+  border-top: 1px solid var(--color-outline-variant);
+}
+
+.trainer-profile-card__details div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.trainer-profile-card__details dt {
+  color: var(--color-on-surface-variant);
+  font-family: var(--font-metric);
+  font-size: var(--text-label-sm-size);
+  text-transform: uppercase;
+}
+
+.trainer-profile-card__details dd {
+  margin: 0;
+  color: var(--color-on-surface);
+}
+
+.trainer-profile-card__bio {
+  color: var(--color-on-surface-variant);
+}
+
+@media (min-width: 768px) {
+  .trainers-page {
+    padding-block: var(--space-section-lg);
+  }
+
+  .trainers-page__header h1 {
+    font-size: var(--text-headline-lg-size);
+    line-height: var(--text-headline-lg-line-height);
+  }
+
+  .trainers-page__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .trainers-page__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

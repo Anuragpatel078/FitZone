@@ -1,0 +1,1053 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FITZONE — Trainer Management</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-black': '#0B0D0B',
+        'charcoal': '#151815',
+        'neon-lime': '#C8F31D',
+        'on-neon-lime': '#0B0D0B',
+        'muted-gray': '#AAACA7',
+        'primary': '#C8F31D',
+        'on-primary': '#0B0D0B',
+        'primary-hover': '#DCFF65',
+        'on-primary-hover': '#0B0D0B',
+        'surface': '#0B0D0B',
+        'on-surface': '#FFFFFF',
+        'surface-container-low': '#121512',
+        'surface-container': '#151815',
+        'surface-container-high': '#191C19',
+        'surface-container-highest': '#2E312E',
+        'on-surface-variant': '#AAACA7',
+        'outline': '#454844',
+        'outline-variant': '#2E312E',
+        'error': '#FF5449',
+        'on-error': '#0B0D0B',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'metric': ['"Alatsi"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['72px', { lineHeight: '74px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg': ['52px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '600' }],
+        'metric-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'metric-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'media-zoom': '350ms',
+        'drawer-slide': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'media-zoom': '0ms',
+        'drawer-slide': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'media-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-slide': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Desktop Sidebar (Exact Owner Dashboard Sidebar) -->
+    <aside class="hidden lg:flex w-64 shrink-0 flex-col justify-between bg-deep-black border-r border-outline-variant">
+      <div class="flex flex-col">
+        <!-- FITZONE Brand -->
+        <div class="h-16 px-gutter-lg border-b border-outline-variant flex items-center justify-between">
+          <a href="../fitzone-landing/FITZONELanding.html" class="flex items-center gap-gutter-sm">
+            <svg class="w-7 h-7 text-primary shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="28" height="28" stroke="currentColor" stroke-width="2.5"></rect>
+              <path d="M9 10H23V14H13.5V16.5H20.5V20.5H13.5V24H9V10Z" fill="currentColor"></path>
+            </svg>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase tracking-tight">FITZONE</span>
+          </a>
+          <span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary border border-primary/40 font-label text-label-sm uppercase">Owner</span>
+        </div>
+
+        <!-- Sidebar Navigation -->
+        <nav aria-label="Owner Operational Navigation" class="p-gutter-md flex flex-col gap-1">
+          <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+          </a>
+          <a href="../fitzone-members-management/FITZONEMembersManagement.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Members</span>
+          </a>
+          <a href="../fitzone-membership-management/FITZONEMembershipManagement.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">card_membership</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Membership Plans</span>
+          </a>
+          <a href="#trainer-directory" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded bg-surface-container-high border-l-2 border-primary text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">sports</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Trainers</span>
+          </a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-facilities" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fitness_center</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Facilities</span>
+          </a>
+          <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html#recent-attendance" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fact_check</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Attendance</span>
+          </a>
+          <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html#revenue-analytics" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Payments &amp; Revenue</span>
+          </a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">web</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Website Content</span>
+          </a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-media" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_library</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Media &amp; Gallery</span>
+          </a>
+          <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html#revenue-analytics" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">analytics</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Reports &amp; Analytics</span>
+          </a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-contact" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Gym Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Owner Footer -->
+      <div class="p-gutter-md border-t border-outline-variant">
+        <a href="../fitzone-auth/FITZONEAuth.html" class="flex items-center gap-gutter-sm px-3 py-2 rounded text-on-surface-variant hover:text-primary transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Sign Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Mobile Sidebar Drawer -->
+    <div id="mobile-sidebar" class="hidden fixed inset-0 z-50 bg-deep-black/80 lg:hidden">
+      <aside class="w-72 min-h-[1024px] bg-deep-black border-r border-outline-variant flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="h-16 px-gutter-lg border-b border-outline-variant flex items-center justify-between">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">FITZONE OWNER</span>
+          <button type="button" onclick="toggleMobileSidebar()" aria-label="Close sidebar" class="w-9 h-9 bg-surface-container border border-outline-variant rounded flex items-center justify-center text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <nav aria-label="Mobile Operational Navigation" class="p-gutter-md flex flex-col gap-1">
+          <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Dashboard</a>
+          <a href="../fitzone-members-management/FITZONEMembersManagement.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Members</a>
+          <a href="../fitzone-membership-management/FITZONEMembershipManagement.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Membership Plans</a>
+          <a href="#trainer-directory" onclick="toggleMobileSidebar()" class="px-3 py-2.5 rounded bg-surface-container-high border-l-2 border-primary text-on-surface font-label text-label-lg">Trainers</a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-facilities" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Facilities</a>
+          <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html#recent-attendance" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Attendance</a>
+          <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html#revenue-analytics" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Payments &amp; Revenue</a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Website Content</a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-media" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Media &amp; Gallery</a>
+          <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html#revenue-analytics" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Reports &amp; Analytics</a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-contact" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Gym Settings</a>
+        </nav>
+      </aside>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Bar (Shared Owner Shell) -->
+      <header class="sticky top-0 z-30 bg-deep-black/95 border-b border-outline-variant px-page-margin py-3 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <button type="button" onclick="toggleMobileSidebar()" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 bg-surface-container border border-outline-variant rounded text-on-surface hover:border-primary shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase tracking-tight truncate">Owner Portal</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Thursday, 10 Dec 2026 • Indiranagar Club</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <a href="#trainer-schedule" aria-label="Schedule notifications" class="relative w-10 h-10 bg-surface-container border border-outline-variant rounded flex items-center justify-center text-on-surface hover:border-primary hover:text-primary transition-colors">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+          </a>
+
+          <div class="flex items-center gap-gutter-sm bg-surface-container border border-outline-variant rounded p-1.5 pr-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDgZ76pZWI9CL4B2PWb9_dZAMDWidYxq66DZg_UMhwrhR8jUPuXBeJ8VvKFf7QTfVOcQo13zyejnMhQ9HUVBjRLB7S83--tYsf0XoVjx0cX1hEMqENaxnGs5tYPm8R1be1ID79zAAXFDpTZLlUc7-ums17QW3WXgimrASN2eHYUWh-176yhw7CDcUuwesYc2IoHWZKtQF1SQ-QQWmQjDhjVQL22tIVlWWG0cu7OMpzMh8VdKpF7wIwP" alt="Arjun Verma" class="w-8 h-8 rounded-full object-cover object-top border border-primary">
+            <div class="hidden sm:flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface leading-none">Arjun Verma</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">Club Owner</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-page-margin md:p-gutter-xl flex flex-col gap-gutter-xl max-w-[1280px] w-full mx-auto">
+
+        <!-- Toast Feedback -->
+        <div id="trainer-toast" class="hidden p-gutter-md bg-surface-container-high border border-primary rounded flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">check_circle</span>
+            <p id="trainer-toast-text" data-design-text-token="body-md" class="font-body text-body-md text-on-surface"></p>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;trainer-toast&#39;).classList.add(&#39;hidden&#39;)" aria-label="Dismiss" class="text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- PAGE HEADER -->
+        <section id="page-header" class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md border-b border-outline-variant pb-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">COACHING ROSTER</span>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">Trainer Management</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Manage gym trainers, specializations, schedules and member assignments.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm shrink-0">
+            <button type="button" onclick="showToast(&#39;Exported 12 trainer profiles and schedules to CSV.&#39;)" class="inline-flex items-center gap-2 bg-surface-container-high text-on-surface border border-outline px-gutter-md py-2.5 rounded font-label text-label-lg uppercase tracking-wider hover:border-primary hover:text-primary transition-colors">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+              <span>Export Trainers</span>
+            </button>
+            <button type="button" onclick="openTrainerModal()" class="inline-flex items-center gap-2 bg-primary text-on-primary px-gutter-lg py-2.5 rounded font-label text-label-lg uppercase tracking-wider hover:bg-primary-hover transition-colors">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span>
+              <span>Add New Trainer</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- TRAINER STATISTICS (5 Cards) -->
+        <section id="trainer-stats" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-gutter-md">
+          <article class="bg-surface-container border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Total Trainers</span>
+            <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-on-surface tabular-nums">12</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">All coaching staff</span>
+          </article>
+          <article class="bg-surface-container border border-primary/40 rounded p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">Active Trainers</span>
+            <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-primary tabular-nums">10</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Accepting members</span>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Inactive Trainers</span>
+            <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-error tabular-nums">2</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">History preserved</span>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Assigned Members</span>
+            <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-on-surface tabular-nums">186</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-primary">18.6 avg / coach</span>
+          </article>
+          <article class="col-span-2 md:col-span-1 bg-surface-container border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Available Now</span>
+            <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-primary tabular-nums">8</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">On floor today</span>
+          </article>
+        </section>
+
+        <!-- TRAINER FILTERS & DIRECTORY -->
+        <section id="trainer-directory" class="flex flex-col gap-gutter-lg">
+          <div class="bg-surface-container border border-outline-variant rounded p-gutter-lg grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-gutter-sm">
+            <div class="lg:col-span-4 relative">
+              <span class="material-symbols-outlined text-title-md text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <input id="trainer-search" type="search" oninput="filterTrainers()" placeholder="Search trainer name or ID..." aria-label="Search by trainer name or ID" class="w-full pl-10 pr-3 py-2.5 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md placeholder:text-on-surface-variant focus:border-primary focus:ring-0">
+            </div>
+            <div class="lg:col-span-2">
+              <select id="filter-spec" onchange="filterTrainers()" aria-label="Filter by specialization" class="w-full px-3 py-2.5 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+                <option value="all">All Specializations</option>
+                <option value="Strength &amp; Conditioning">Strength</option>
+                <option value="HIIT &amp; Mobility">HIIT &amp; Mobility</option>
+                <option value="Hypertrophy">Hypertrophy</option>
+                <option value="Athletic Conditioning">Athletic</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <select id="filter-exp" onchange="filterTrainers()" aria-label="Filter by experience" class="w-full px-3 py-2.5 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+                <option value="0">All Experience</option>
+                <option value="5">5+ Years</option>
+                <option value="8">8+ Years</option>
+                <option value="10">10+ Years</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <select id="filter-active" onchange="filterTrainers()" aria-label="Filter by active status" class="w-full px-3 py-2.5 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+                <option value="all">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <select id="filter-avail" onchange="filterTrainers()" aria-label="Filter by availability" class="w-full px-3 py-2.5 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+                <option value="all">All Availability</option>
+                <option value="Available">Available</option>
+                <option value="In Session">In Session</option>
+                <option value="Off Duty">Off Duty</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Trainer Profile Cards Grid -->
+          <div id="trainers-grid" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- TRAINER PROFILE DETAILS PANEL -->
+        <section id="trainer-profile-panel" class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-xl">
+          <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-lg">
+            <div class="flex items-center gap-gutter-md">
+              <img id="prof-photo" src="https://lh3.googleusercontent.com/aida/ALJJyrD3ult0MfbDXnWZLTU9pHmHNpmNNDLuNkObsR0LNFtQHVtA3TWIW_RywM1g108d-tbG25m2KbgLmRJMMTFHUotNq9JO9ay6hemiH2JLu9cS0ojRy-ckIzlxaWzwk3jgupF1vsa5L-S1s58vSsNpYHMie3hp6rIiYCEhi0TMfUTtzRImCe6SHXVp8Fafo0QfSEOX-euz2AYi4c39wy-fbKCJoiMSInzn8KZaq7FHcTvwADtxcTUIaNYW" alt="Marcus Vance" class="w-16 h-16 rounded-full object-cover object-top border-2 border-primary shrink-0">
+              <div class="flex flex-col gap-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 id="prof-name" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Marcus Vance</h2>
+                  <span id="prof-id" class="px-2 py-0.5 rounded-sm bg-surface-container-high border border-outline font-label text-label-sm text-on-surface-variant tabular-nums">TR-101</span>
+                  <span id="prof-status-badge" class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary font-label text-label-sm uppercase">Active</span>
+                </div>
+                <span id="prof-spec" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Strength &amp; Conditioning • 11 Years Experience</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-gutter-sm">
+              <button type="button" onclick="openTrainerModal(currentTrainer.id)" class="px-3 py-2 rounded bg-surface-container-high border border-outline text-on-surface font-label text-label-sm uppercase hover:border-primary">Edit Profile</button>
+              <a href="#member-assignment" class="px-3 py-2 rounded bg-primary text-on-primary font-label text-label-sm uppercase hover:bg-primary-hover">Assign Members</a>
+            </div>
+          </header>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+            <!-- Bio, Qualifications, Performance -->
+            <article class="lg:col-span-5 bg-surface-container-low border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">BIO &amp; CREDENTIALS</span>
+              <p id="prof-bio" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Former national powerlifting coach specializing in barbell biomechanics, progressive overload, and athletic conditioning.</p>
+              <dl class="flex flex-col gap-2 pt-2 border-t border-outline-variant">
+                <div class="flex justify-between gap-2">
+                  <dt class="font-body text-body-md text-on-surface-variant">Qualifications</dt>
+                  <dd id="prof-qual" class="font-title text-title-md text-on-surface text-right">B.Sc Sports Science</dd>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <dt class="font-body text-body-md text-on-surface-variant">Certifications</dt>
+                  <dd id="prof-cert" class="font-title text-title-md text-on-surface text-right">CSCS, NSCA-CPT</dd>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <dt class="font-body text-body-md text-on-surface-variant">Monthly Salary</dt>
+                  <dd id="prof-salary" class="font-title text-title-md text-primary tabular-nums">₹68,000</dd>
+                </div>
+              </dl>
+              <!-- Performance Overview -->
+              <div class="grid grid-cols-3 gap-2 pt-2 border-t border-outline-variant">
+                <div class="p-2.5 bg-surface-container border border-outline-variant rounded text-center">
+                  <span class="block font-title text-title-md text-primary tabular-nums">142</span>
+                  <span class="font-label text-label-sm text-on-surface-variant uppercase">Sessions</span>
+                </div>
+                <div class="p-2.5 bg-surface-container border border-outline-variant rounded text-center">
+                  <span class="block font-title text-title-md text-on-surface tabular-nums">96%</span>
+                  <span class="font-label text-label-sm text-on-surface-variant uppercase">Retention</span>
+                </div>
+                <div class="p-2.5 bg-surface-container border border-outline-variant rounded text-center">
+                  <span class="block font-title text-title-md text-primary tabular-nums">4.9</span>
+                  <span class="font-label text-label-sm text-on-surface-variant uppercase">Rating</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Assigned Members & Attendance History -->
+            <article class="lg:col-span-7 bg-surface-container-low border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">ASSIGNED MEMBERS &amp; ATTENDANCE LOG</span>
+              <div id="prof-members-list" class="flex flex-wrap gap-2">
+                <!-- Populated by JS -->
+              </div>
+              <div class="overflow-x-auto border border-outline-variant rounded">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-surface-container border-b border-outline-variant">
+                      <th class="py-2 px-3 font-label text-label-sm text-on-surface-variant uppercase">Date</th>
+                      <th class="py-2 px-3 font-label text-label-sm text-on-surface-variant uppercase">Shift In</th>
+                      <th class="py-2 px-3 font-label text-label-sm text-on-surface-variant uppercase">Shift Out</th>
+                      <th class="py-2 px-3 font-label text-label-sm text-on-surface-variant uppercase text-right">Sessions</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-outline-variant">
+                    <tr>
+                      <td class="py-2 px-3 font-body text-body-md text-on-surface-variant tabular-nums">10 Dec 2026</td>
+                      <td class="py-2 px-3 font-body text-body-md text-primary tabular-nums">06:00 AM</td>
+                      <td class="py-2 px-3 font-body text-body-md text-on-surface-variant tabular-nums">02:00 PM</td>
+                      <td class="py-2 px-3 font-title text-title-md text-on-surface text-right tabular-nums">6</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-3 font-body text-body-md text-on-surface-variant tabular-nums">09 Dec 2026</td>
+                      <td class="py-2 px-3 font-body text-body-md text-primary tabular-nums">06:00 AM</td>
+                      <td class="py-2 px-3 font-body text-body-md text-on-surface-variant tabular-nums">02:00 PM</td>
+                      <td class="py-2 px-3 font-title text-title-md text-on-surface text-right tabular-nums">7</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- MEMBER ASSIGNMENT INTERFACE -->
+        <section id="member-assignment" class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">CLIENT ALLOCATION</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Member Assignment</h2>
+            </div>
+            <span class="font-body text-body-md text-on-surface-variant">Only active trainers can receive new member assignments.</span>
+          </header>
+
+          <!-- Multi-Select Assignment Controls -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-end bg-surface-container-low border border-outline-variant rounded p-gutter-lg">
+            <div class="lg:col-span-4 flex flex-col gap-1.5">
+              <label for="assign-member-search" class="font-label text-label-sm text-on-surface-variant uppercase">Search Gym Members</label>
+              <input id="assign-member-search" type="search" oninput="renderAssignableMembers()" placeholder="Filter by member name or ID..." class="w-full px-3 py-2 bg-surface-container border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+            </div>
+            <div class="lg:col-span-4 flex flex-col gap-1.5">
+              <label for="assign-trainer-select" class="font-label text-label-sm text-on-surface-variant uppercase">Assign To Active Trainer</label>
+              <select id="assign-trainer-select" class="w-full px-3 py-2 bg-surface-container border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+                <!-- Populated with ACTIVE trainers only -->
+              </select>
+            </div>
+            <div class="lg:col-span-4 flex gap-gutter-sm">
+              <button type="button" onclick="assignSelectedMembers()" class="flex-1 px-gutter-md py-2.5 rounded bg-primary text-on-primary font-label text-label-sm uppercase tracking-wider hover:bg-primary-hover">Assign Selected</button>
+              <button type="button" onclick="showToast(&#39;Reassigned selected members to chosen active trainer.&#39;)" class="px-gutter-md py-2.5 rounded bg-surface-container-high border border-outline text-on-surface font-label text-label-sm uppercase tracking-wider hover:border-primary">Reassign</button>
+            </div>
+          </div>
+
+          <!-- Selectable Members Checkboxes -->
+          <div id="assignable-members-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-sm">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Currently Assigned Members Table -->
+          <div class="overflow-x-auto border border-outline-variant rounded">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-container-low border-b border-outline-variant">
+                  <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase">Member Name</th>
+                  <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase">Member ID</th>
+                  <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase">Membership Plan</th>
+                  <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase">Trainer</th>
+                  <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase">Assignment Date</th>
+                  <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase">Status</th>
+                  <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="assigned-table-body" class="divide-y divide-outline-variant">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TRAINER WEEKLY SCHEDULE -->
+        <section id="trainer-schedule" class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">WEEKLY ROSTER</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Trainer Schedule</h2>
+            </div>
+            <div class="flex flex-wrap gap-gutter-sm">
+              <button type="button" onclick="showToast(&#39;Edit weekly schedule mode enabled.&#39;)" class="px-3 py-2 rounded bg-surface-container-high border border-outline text-on-surface font-label text-label-sm uppercase hover:border-primary">Edit Schedule</button>
+              <button type="button" onclick="showToast(&#39;New 60-min training session added to weekly calendar.&#39;)" class="px-3 py-2 rounded bg-primary text-on-primary font-label text-label-sm uppercase hover:bg-primary-hover">Add Session</button>
+            </div>
+          </header>
+
+          <div class="overflow-x-auto border border-outline-variant rounded">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-container-low border-b border-outline-variant">
+                  <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase">Trainer</th>
+                  <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase">Available Slots</th>
+                  <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase">Assigned Sessions</th>
+                  <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase">Duration</th>
+                  <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase text-right">Rest Days</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <tr>
+                  <td class="py-3 px-3 font-title text-title-md text-on-surface whitespace-nowrap">Marcus Vance</td>
+                  <td class="py-3 px-3 font-body text-body-md text-primary tabular-nums whitespace-nowrap">06:00 AM – 02:00 PM</td>
+                  <td class="py-3 px-3 font-body text-body-md text-on-surface">Mon–Sat • 6 Strength Sessions/day</td>
+                  <td class="py-3 px-3 font-body text-body-md text-on-surface-variant tabular-nums">60 mins</td>
+                  <td class="py-3 px-3 font-label text-label-sm text-on-surface-variant uppercase text-right">Sunday</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3 font-title text-title-md text-on-surface whitespace-nowrap">Elena Rostova</td>
+                  <td class="py-3 px-3 font-body text-body-md text-primary tabular-nums whitespace-nowrap">07:00 AM – 03:00 PM</td>
+                  <td class="py-3 px-3 font-body text-body-md text-on-surface">Mon–Sat • 5 HIIT &amp; Mobility/day</td>
+                  <td class="py-3 px-3 font-body text-body-md text-on-surface-variant tabular-nums">45 mins</td>
+                  <td class="py-3 px-3 font-label text-label-sm text-on-surface-variant uppercase text-right">Sunday</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3 font-title text-title-md text-on-surface whitespace-nowrap">Devon Brooks</td>
+                  <td class="py-3 px-3 font-body text-body-md text-primary tabular-nums whitespace-nowrap">02:00 PM – 10:00 PM</td>
+                  <td class="py-3 px-3 font-body text-body-md text-on-surface">Tue–Sun • 6 Hypertrophy/day</td>
+                  <td class="py-3 px-3 font-body text-body-md text-on-surface-variant tabular-nums">60 mins</td>
+                  <td class="py-3 px-3 font-label text-label-sm text-on-surface-variant uppercase text-right">Monday</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3 font-title text-title-md text-on-surface whitespace-nowrap">Sara Chen</td>
+                  <td class="py-3 px-3 font-body text-body-md text-on-surface-variant tabular-nums whitespace-nowrap">On Leave (Inactive)</td>
+                  <td class="py-3 px-3 font-body text-body-md text-on-surface-variant">Historical logs preserved</td>
+                  <td class="py-3 px-3 font-body text-body-md text-on-surface-variant tabular-nums">60 mins</td>
+                  <td class="py-3 px-3 font-label text-label-sm text-error uppercase text-right">Paused</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT TRAINER MODAL -->
+  <div id="trainer-modal" class="hidden fixed inset-0 z-50 bg-deep-black/85 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-3xl bg-surface-container border border-primary/50 rounded p-gutter-xl flex flex-col gap-gutter-lg my-auto">
+      <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-md">
+        <div class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-primary uppercase tracking-widest">COACHING STAFF</span>
+          <h3 id="trainer-modal-title" class="font-headline text-headline-md text-on-surface uppercase">Add New Trainer</h3>
+        </div>
+        <button type="button" onclick="closeTrainerModal()" aria-label="Close modal" class="w-9 h-9 bg-surface-container-low border border-outline-variant rounded flex items-center justify-center text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <form onsubmit="saveTrainer(event)" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+        <input id="tr-edit-id" type="hidden" value>
+        <div class="md:col-span-2"><span class="font-label text-label-sm text-primary uppercase tracking-widest">Personal Information</span></div>
+        <div class="flex flex-col gap-1">
+          <label for="tr-name" class="font-label text-label-sm text-on-surface-variant uppercase">Full Name</label>
+          <input id="tr-name" type="text" required placeholder="e.g. Kabir Singh" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="tr-email" class="font-label text-label-sm text-on-surface-variant uppercase">Email</label>
+          <input id="tr-email" type="email" required placeholder="kabir@fitzone.in" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="tr-phone" class="font-label text-label-sm text-on-surface-variant uppercase">Phone Number</label>
+          <input id="tr-phone" type="tel" required placeholder="+91 98450 22334" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="tr-dob" class="font-label text-label-sm text-on-surface-variant uppercase">Date of Birth</label>
+          <input id="tr-dob" type="date" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="tr-gender" class="font-label text-label-sm text-on-surface-variant uppercase">Gender</label>
+          <select id="tr-gender" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+            <option>Male</option><option>Female</option><option>Other</option>
+          </select>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="tr-photo" class="font-label text-label-sm text-on-surface-variant uppercase">Profile Photo Upload</label>
+          <input id="tr-photo" type="file" accept="image/*" class="w-full px-3 py-1.5 bg-surface-container-low border border-outline rounded text-on-surface-variant font-body text-body-md">
+        </div>
+        <div class="md:col-span-2 flex flex-col gap-1">
+          <label for="tr-address" class="font-label text-label-sm text-on-surface-variant uppercase">Address</label>
+          <input id="tr-address" type="text" placeholder="Indiranagar, Bengaluru" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+        </div>
+
+        <div class="md:col-span-2 pt-2 border-t border-outline-variant"><span class="font-label text-label-sm text-primary uppercase tracking-widest">Professional Information &amp; Availability</span></div>
+        <div class="flex flex-col gap-1">
+          <label for="tr-code" class="font-label text-label-sm text-on-surface-variant uppercase">Trainer ID</label>
+          <input id="tr-code" type="text" required placeholder="TR-105" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="tr-spec" class="font-label text-label-sm text-on-surface-variant uppercase">Specialization</label>
+          <input id="tr-spec" type="text" required placeholder="Strength &amp; Conditioning" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="tr-exp" class="font-label text-label-sm text-on-surface-variant uppercase">Years of Experience</label>
+          <input id="tr-exp" type="number" required min="1" value="6" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md tabular-nums focus:border-primary focus:ring-0">
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="tr-salary" class="font-label text-label-sm text-on-surface-variant uppercase">Monthly Salary (INR)</label>
+          <input id="tr-salary" type="number" required min="10000" value="55000" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md tabular-nums focus:border-primary focus:ring-0">
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="tr-qual" class="font-label text-label-sm text-on-surface-variant uppercase">Qualifications</label>
+          <input id="tr-qual" type="text" value="B.Sc Sports Science" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="tr-cert" class="font-label text-label-sm text-on-surface-variant uppercase">Certifications</label>
+          <input id="tr-cert" type="text" value="CSCS, NSCA-CPT" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="tr-days" class="font-label text-label-sm text-on-surface-variant uppercase">Working Days</label>
+          <input id="tr-days" type="text" value="Mon – Sat" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="tr-hours" class="font-label text-label-sm text-on-surface-variant uppercase">Working Hours</label>
+          <input id="tr-hours" type="text" value="06:00 AM – 02:00 PM" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+        </div>
+        <div class="md:col-span-2 flex flex-col gap-1">
+          <label for="tr-bio" class="font-label text-label-sm text-on-surface-variant uppercase">Professional Bio &amp; Skills</label>
+          <textarea id="tr-bio" rows="2" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">Strength &amp; conditioning specialist focused on athletic performance.</textarea>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="tr-avail" class="font-label text-label-sm text-on-surface-variant uppercase">Availability Status</label>
+          <select id="tr-avail" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+            <option value="Available">Available</option>
+            <option value="In Session">In Session</option>
+            <option value="Off Duty">Off Duty</option>
+          </select>
+        </div>
+
+        <div class="md:col-span-2 flex justify-end gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+          <button type="button" onclick="closeTrainerModal()" class="px-gutter-lg py-2.5 rounded bg-surface-container-low border border-outline text-on-surface font-label text-label-lg uppercase tracking-wider hover:border-primary">Cancel</button>
+          <button type="submit" class="px-gutter-lg py-2.5 rounded bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider hover:bg-primary-hover">Save Trainer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION DIALOG -->
+  <div id="confirm-dialog" class="hidden fixed inset-0 z-50 bg-deep-black/85 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-surface-container border border-error/50 rounded p-gutter-xl flex flex-col gap-gutter-md">
+      <h3 id="confirm-title" class="font-headline text-headline-md text-on-surface uppercase">Confirm Action</h3>
+      <p id="confirm-desc" class="font-body text-body-md text-on-surface-variant"></p>
+      <div class="flex justify-end gap-gutter-sm pt-2">
+        <button type="button" onclick="closeConfirm()" class="px-gutter-md py-2 rounded bg-surface-container-low border border-outline text-on-surface font-label text-label-sm uppercase">Cancel</button>
+        <button type="button" id="confirm-btn" class="px-gutter-md py-2 rounded bg-error text-on-error font-label text-label-sm uppercase">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script data-stitch-original-script="eadf7af9f2fa76a5===../../images/trainer_marcus.jpg|||8941ca68b041b5ad===../../images/trainer_elena.jpg|||f6bc24778a3df68b===../../images/trainer_devon.jpg|||e5afad3425ff86c1===../../images/trainer_sara.jpg|||eadf7af9f2fa76a5===../../images/trainer_marcus.jpg">
+    const trainersData = [
+      {
+        id: 'TR-101',
+        name: 'Marcus Vance',
+        spec: 'Strength & Conditioning',
+        exp: 11,
+        email: 'marcus.v@fitzone.in',
+        phone: '+91 98450 77101',
+        assignedCount: 24,
+        availability: 'Available',
+        status: 'Active',
+        photo: 'https://lh3.googleusercontent.com/aida/ALJJyrD3ult0MfbDXnWZLTU9pHmHNpmNNDLuNkObsR0LNFtQHVtA3TWIW_RywM1g108d-tbG25m2KbgLmRJMMTFHUotNq9JO9ay6hemiH2JLu9cS0ojRy-ckIzlxaWzwk3jgupF1vsa5L-S1s58vSsNpYHMie3hp6rIiYCEhi0TMfUTtzRImCe6SHXVp8Fafo0QfSEOX-euz2AYi4c39wy-fbKCJoiMSInzn8KZaq7FHcTvwADtxcTUIaNYW',
+        qual: 'B.Sc Sports Science',
+        cert: 'CSCS, NSCA-CPT',
+        salary: '₹68,000',
+        bio: 'Former national powerlifting coach specializing in barbell biomechanics, progressive overload, and athletic conditioning.'
+      },
+      {
+        id: 'TR-102',
+        name: 'Elena Rostova',
+        spec: 'HIIT & Mobility',
+        exp: 8,
+        email: 'elena.r@fitzone.in',
+        phone: '+91 98450 77102',
+        assignedCount: 21,
+        availability: 'In Session',
+        status: 'Active',
+        photo: 'https://lh3.googleusercontent.com/aida/ALJJyrDzzFKFIubban2yei-CAPkXtwz2Pd6NuvKsgqod1gsSzm89bWlo9j0eh0_AxRqBlM3sgr2RmxaHg_FCjxjOM1PbEPd98IB0eWpXnmUbSS-tb9JLTsg5at2RNAjU9g2FpbFFgMoTkZRrDw-A-lLC9NfEY7mnfZTWiMABlCA171SQZFz7jAJOdWEaGcLOgJZf_Zu8su1zH4xPjYS7wdVDjMkdyy8KyhZW-x6ZqnLQJtUwYnnlyceXX54',
+        qual: 'M.Sc Kinesiology',
+        cert: 'ACE-CPT, FRCms',
+        salary: '₹62,000',
+        bio: 'Metabolic conditioning and joint mobility specialist helping members build explosive endurance without injury.'
+      },
+      {
+        id: 'TR-103',
+        name: 'Devon Brooks',
+        spec: 'Hypertrophy',
+        exp: 9,
+        email: 'devon.b@fitzone.in',
+        phone: '+91 98450 77103',
+        assignedCount: 19,
+        availability: 'Available',
+        status: 'Active',
+        photo: 'https://lh3.googleusercontent.com/aida/ALJJyrDgZ76pZWI9CL4B2PWb9_dZAMDWidYxq66DZg_UMhwrhR8jUPuXBeJ8VvKFf7QTfVOcQo13zyejnMhQ9HUVBjRLB7S83--tYsf0XoVjx0cX1hEMqENaxnGs5tYPm8R1be1ID79zAAXFDpTZLlUc7-ums17QW3WXgimrASN2eHYUWh-176yhw7CDcUuwesYc2IoHWZKtQF1SQ-QQWmQjDhjVQL22tIVlWWG0cu7OMpzMh8VdKpF7wIwP',
+        qual: 'B.P.Ed Exercise Science',
+        cert: 'NASM-PES, ISSA',
+        salary: '₹64,000',
+        bio: 'Physique development and structured hypertrophy coach focusing on tempo training and recovery nutrition.'
+      },
+      {
+        id: 'TR-104',
+        name: 'Sara Chen',
+        spec: 'Athletic Conditioning',
+        exp: 6,
+        email: 'sara.c@fitzone.in',
+        phone: '+91 98450 77104',
+        assignedCount: 12,
+        availability: 'Off Duty',
+        status: 'Inactive',
+        photo: 'https://lh3.googleusercontent.com/aida/ALJJyrA4slT6RP6z_yrULTOeXIVF-59XdM0hhqJ_-t_8aHlmTGLcfp5wV8tmO6dtlhVHQ_st5jcfopxLMxN3_jmI-dI8ljBvcfvNTPeZACmcTuVwl7QfU715VOtELA1sT7JSnhAz_eKF8gRssxFa4XCO4Mup-lviPFupYWb-zn-K3ekXchBM9ncLQoDzUW8oWWn18YLcpH4dbC7ETXLWsPjf5CeLDt54jjnBRhAPi9sC0fSsqMv-5wi_-g',
+        qual: 'B.Sc Exercise Physiology',
+        cert: 'EXOS-XPS, CrossFit L2',
+        salary: '₹54,000',
+        bio: 'Sprint mechanics, sled work, and functional agility coach. Currently paused; historical training logs preserved.'
+      }
+    ];
+
+    const assignableMembers = [
+      { id: 'FZ-4819', name: 'Anurag Kulkarni', plan: '6 Months Membership', trainerId: 'TR-101', trainerName: 'Marcus Vance', date: '15 Aug 2026', status: 'Active' },
+      { id: 'FZ-5012', name: 'Ananya Sharma', plan: '1 Year Membership', trainerId: 'TR-102', trainerName: 'Elena Rostova', date: '02 Dec 2026', status: 'Active' },
+      { id: 'FZ-4108', name: 'Rohan Mehta', plan: '6 Months Membership', trainerId: 'TR-103', trainerName: 'Devon Brooks', date: '13 Jun 2026', status: 'Active' },
+      { id: 'FZ-5094', name: 'Vikram Nair', plan: 'Monthly Membership', trainerId: 'TR-101', trainerName: 'Marcus Vance', date: '08 Dec 2026', status: 'Pending' }
+    ];
+
+    let currentTrainer = trainersData[0];
+
+    function filterTrainers() {
+      const q = document.getElementById('trainer-search').value.trim().toLowerCase();
+      const spec = document.getElementById('filter-spec').value;
+      const minExp = parseInt(document.getElementById('filter-exp').value, 10);
+      const active = document.getElementById('filter-active').value;
+      const avail = document.getElementById('filter-avail').value;
+
+      const list = trainersData.filter((t) => {
+        const matchQ = !q || t.name.toLowerCase().includes(q) || t.id.toLowerCase().includes(q);
+        const matchSpec = spec === 'all' || t.spec === spec;
+        const matchExp = t.exp >= minExp;
+        const matchActive = active === 'all' || t.status === active;
+        const matchAvail = avail === 'all' || t.availability === avail;
+        return matchQ && matchSpec && matchExp && matchActive && matchAvail;
+      });
+
+      const grid = document.getElementById('trainers-grid');
+      grid.innerHTML = '';
+
+      list.forEach((t) => {
+        const isActive = t.status === 'Active';
+        const statusCls = isActive ? 'bg-primary/15 text-primary' : 'bg-error/15 text-error';
+        const availCls = t.availability === 'Available' ? 'bg-primary/15 text-primary' : 'bg-surface-container-high border border-outline text-on-surface-variant';
+        const card = document.createElement('article');
+        card.className = `bg-surface-container border ${isActive ? 'border-outline-variant' : 'border-error/40'} rounded p-gutter-lg flex flex-col gap-gutter-md`;
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-md">
+              <img src="${t.photo}" alt="${t.name}" class="w-16 h-16 rounded-full object-cover object-top border-2 ${isActive ? 'border-primary' : 'border-outline'} shrink-0" />
+              <div class="flex flex-col gap-0.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-headline text-headline-md text-on-surface uppercase">${t.name}</h3>
+                  <span class="font-label text-label-sm text-on-surface-variant tabular-nums">${t.id}</span>
+                </div>
+                <span class="font-title text-title-md text-primary">${t.spec}</span>
+                <span class="font-body text-body-md text-on-surface-variant tabular-nums">${t.exp} Years Experience</span>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-1 shrink-0">
+              <span class="px-2 py-0.5 rounded-sm ${statusCls} font-label text-label-sm uppercase">${t.status}</span>
+              <span class="px-2 py-0.5 rounded-sm ${availCls} font-label text-label-sm uppercase">${t.availability}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm p-3 bg-surface-container-low border border-outline-variant rounded">
+            <div class="flex flex-col">
+              <span class="font-label text-label-sm text-on-surface-variant uppercase">Email</span>
+              <span class="font-body text-body-md text-on-surface truncate">${t.email}</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-label text-label-sm text-on-surface-variant uppercase">Phone</span>
+              <span class="font-body text-body-md text-on-surface tabular-nums">${t.phone}</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-label text-label-sm text-on-surface-variant uppercase">Assigned</span>
+              <span class="font-title text-title-md text-primary tabular-nums">${t.assignedCount} Members</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 pt-1">
+            <button type="button" onclick="selectTrainer('${t.id}')" class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm uppercase hover:bg-primary-hover">View Profile</button>
+            <button type="button" onclick="openTrainerModal('${t.id}')" class="px-3 py-1.5 rounded bg-surface-container-high border border-outline text-on-surface hover:border-primary font-label text-label-sm uppercase">Edit Trainer</button>
+            <button type="button" onclick="jumpToAssign('${t.id}')" class="px-3 py-1.5 rounded bg-surface-container-high border border-outline ${isActive ? 'text-on-surface hover:border-primary' : 'text-on-surface-variant cursor-not-allowed'} font-label text-label-sm uppercase">Assign Members</button>
+            <button type="button" onclick="confirmToggleTrainer('${t.id}')" class="px-3 py-1.5 rounded bg-surface-container-high border border-outline text-on-surface-variant hover:border-primary font-label text-label-sm uppercase">${isActive ? 'Deactivate' : 'Activate'}</button>
+            <button type="button" onclick="confirmDeleteTrainer('${t.id}')" class="px-3 py-1.5 rounded bg-surface-container-high border border-error/40 text-error hover:bg-error hover:text-on-error font-label text-label-sm uppercase">Delete</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      populateActiveTrainerDropdown();
+    }
+
+    function selectTrainer(id) {
+      const t = trainersData.find((item) => item.id === id);
+      if (!t) return;
+      currentTrainer = t;
+      document.getElementById('prof-photo').src = t.photo;
+      document.getElementById('prof-photo').alt = t.name;
+      document.getElementById('prof-name').textContent = t.name;
+      document.getElementById('prof-id').textContent = t.id;
+      document.getElementById('prof-spec').textContent = `${t.spec} • ${t.exp} Years Experience`;
+      document.getElementById('prof-bio').textContent = t.bio;
+      document.getElementById('prof-qual').textContent = t.qual;
+      document.getElementById('prof-cert').textContent = t.cert;
+      document.getElementById('prof-salary').textContent = t.salary;
+
+      const badge = document.getElementById('prof-status-badge');
+      badge.textContent = t.status;
+      badge.className = `px-2 py-0.5 rounded-sm ${t.status === 'Active' ? 'bg-primary/15 text-primary' : 'bg-error/15 text-error'} font-label text-label-sm uppercase`;
+
+      const membersWrap = document.getElementById('prof-members-list');
+      const assigned = assignableMembers.filter((m) => m.trainerId === t.id);
+      membersWrap.innerHTML = assigned.length
+        ? assigned.map((m) => `<span class="px-2.5 py-1 rounded bg-surface-container border border-outline-variant font-body text-body-md text-on-surface">${m.name} (${m.id})</span>`).join('')
+        : '<span class="font-body text-body-md text-on-surface-variant">No active members currently assigned.</span>';
+
+      document.getElementById('trainer-profile-panel').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function jumpToAssign(id) {
+      const t = trainersData.find((item) => item.id === id);
+      if (!t) return;
+      if (t.status !== 'Active') {
+        showToast(`${t.name} is Inactive. Only active trainers can receive new member assignments.`);
+        return;
+      }
+      document.getElementById('assign-trainer-select').value = t.id;
+      document.getElementById('member-assignment').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function populateActiveTrainerDropdown() {
+      const sel = document.getElementById('assign-trainer-select');
+      sel.innerHTML = '';
+      trainersData.filter((t) => t.status === 'Active').forEach((t) => {
+        const opt = document.createElement('option');
+        opt.value = t.id;
+        opt.textContent = `${t.name} (${t.id}) — ${t.spec}`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderAssignableMembers() {
+      const q = document.getElementById('assign-member-search').value.trim().toLowerCase();
+      const wrap = document.getElementById('assignable-members-list');
+      const tbody = document.getElementById('assigned-table-body');
+      wrap.innerHTML = '';
+      tbody.innerHTML = '';
+
+      assignableMembers.filter((m) => !q || m.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q)).forEach((m) => {
+        const lbl = document.createElement('label');
+        lbl.className = 'p-2.5 bg-surface-container-low border border-outline-variant rounded flex items-center gap-2 cursor-pointer hover:border-primary';
+        lbl.innerHTML = `
+          <input type="checkbox" value="${m.id}" class="assign-checkbox rounded bg-surface-container border-outline text-primary focus:ring-0" />
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-on-surface leading-tight">${m.name}</span>
+            <span class="font-label text-label-sm text-on-surface-variant tabular-nums">${m.id}</span>
+          </div>
+        `;
+        wrap.appendChild(lbl);
+      });
+
+      assignableMembers.forEach((m) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-title text-title-md text-on-surface whitespace-nowrap">${m.name}</td>
+          <td class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant tabular-nums whitespace-nowrap">${m.id}</td>
+          <td class="py-2.5 px-3 font-body text-body-md text-on-surface whitespace-nowrap">${m.plan}</td>
+          <td class="py-2.5 px-3 font-body text-body-md text-primary whitespace-nowrap">${m.trainerName}</td>
+          <td class="py-2.5 px-3 font-body text-body-md text-on-surface-variant tabular-nums whitespace-nowrap">${m.date}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary font-label text-label-sm uppercase">${m.status}</span></td>
+          <td class="py-2.5 px-3 text-right"><button type="button" onclick="removeAssignment('${m.id}')" class="px-2.5 py-1 rounded bg-surface-container-high border border-error/40 text-error hover:bg-error hover:text-on-error font-label text-label-sm uppercase">Remove</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function assignSelectedMembers() {
+      const trainerId = document.getElementById('assign-trainer-select').value;
+      const trainer = trainersData.find((t) => t.id === trainerId);
+      const checked = Array.from(document.querySelectorAll('.assign-checkbox:checked')).map((el) => el.value);
+      if (!checked.length) {
+        showToast('Select at least one member to assign.');
+        return;
+      }
+      checked.forEach((id) => {
+        const m = assignableMembers.find((item) => item.id === id);
+        if (m && trainer) {
+          m.trainerId = trainer.id;
+          m.trainerName = trainer.name;
+          m.status = 'Active';
+        }
+      });
+      renderAssignableMembers();
+      selectTrainer(trainer.id);
+      showToast(`Assigned ${checked.length} member(s) to ${trainer.name}.`);
+    }
+
+    function removeAssignment(memberId) {
+      const m = assignableMembers.find((item) => item.id === memberId);
+      if (!m) return;
+      m.trainerName = 'Unassigned';
+      m.trainerId = '';
+      m.status = 'Unassigned';
+      renderAssignableMembers();
+      showToast(`Removed trainer assignment for ${m.name}.`);
+    }
+
+    function confirmToggleTrainer(id) {
+      const t = trainersData.find((item) => item.id === id);
+      if (!t) return;
+      const next = t.status === 'Active' ? 'Inactive' : 'Active';
+      document.getElementById('confirm-title').textContent = `${next === 'Inactive' ? 'Deactivate' : 'Activate'} ${t.name}?`;
+      document.getElementById('confirm-desc').textContent = next === 'Inactive'
+        ? 'Deactivating this trainer pauses new member assignments while preserving all historical sessions and logs.'
+        : 'Activating this trainer allows new member assignments and scheduling.';
+      document.getElementById('confirm-btn').onclick = () => {
+        t.status = next;
+        closeConfirm();
+        filterTrainers();
+        if (currentTrainer.id === id) selectTrainer(id);
+        showToast(`${t.name} is now ${next}. Existing trainer history preserved.`);
+      };
+      document.getElementById('confirm-dialog').classList.remove('hidden');
+    }
+
+    function confirmDeleteTrainer(id) {
+      const idx = trainersData.findIndex((item) => item.id === id);
+      if (idx === -1) return;
+      const t = trainersData[idx];
+      document.getElementById('confirm-title').textContent = `Delete ${t.name}?`;
+      document.getElementById('confirm-desc').textContent = 'This will remove the trainer profile from the active directory.';
+      document.getElementById('confirm-btn').onclick = () => {
+        trainersData.splice(idx, 1);
+        closeConfirm();
+        filterTrainers();
+        showToast(`Removed trainer ${t.name} (${t.id}).`);
+      };
+      document.getElementById('confirm-dialog').classList.remove('hidden');
+    }
+
+    function closeConfirm() {
+      document.getElementById('confirm-dialog').classList.add('hidden');
+    }
+
+    function openTrainerModal(id) {
+      const modal = document.getElementById('trainer-modal');
+      if (id) {
+        const t = trainersData.find((item) => item.id === id);
+        if (!t) return;
+        document.getElementById('trainer-modal-title').textContent = 'Edit Trainer Profile';
+        document.getElementById('tr-edit-id').value = t.id;
+        document.getElementById('tr-name').value = t.name;
+        document.getElementById('tr-email').value = t.email;
+        document.getElementById('tr-phone').value = t.phone;
+        document.getElementById('tr-code').value = t.id;
+        document.getElementById('tr-spec').value = t.spec;
+        document.getElementById('tr-exp').value = t.exp;
+        document.getElementById('tr-qual').value = t.qual;
+        document.getElementById('tr-cert').value = t.cert;
+        document.getElementById('tr-bio').value = t.bio;
+        document.getElementById('tr-avail').value = t.availability;
+      } else {
+        document.getElementById('trainer-modal-title').textContent = 'Add New Trainer';
+        document.getElementById('tr-edit-id').value = '';
+        document.getElementById('tr-code').value = 'TR-' + Math.floor(105 + Math.random() * 80);
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeTrainerModal() {
+      document.getElementById('trainer-modal').classList.add('hidden');
+    }
+
+    function saveTrainer(e) {
+      e.preventDefault();
+      const editId = document.getElementById('tr-edit-id').value;
+      const name = document.getElementById('tr-name').value.trim();
+      const email = document.getElementById('tr-email').value.trim();
+      const phone = document.getElementById('tr-phone').value.trim();
+      const id = document.getElementById('tr-code').value.trim();
+      const spec = document.getElementById('tr-spec').value.trim();
+      const exp = parseInt(document.getElementById('tr-exp').value, 10);
+      const salary = '₹' + parseInt(document.getElementById('tr-salary').value, 10).toLocaleString('en-IN');
+      const qual = document.getElementById('tr-qual').value.trim();
+      const cert = document.getElementById('tr-cert').value.trim();
+      const bio = document.getElementById('tr-bio').value.trim();
+      const availability = document.getElementById('tr-avail').value;
+
+      if (editId) {
+        const t = trainersData.find((item) => item.id === editId);
+        if (t) {
+          Object.assign(t, { name, email, phone, spec, exp, salary, qual, cert, bio, availability });
+        }
+        showToast(`Updated trainer profile for ${name}.`);
+      } else {
+        trainersData.unshift({
+          id, name, email, phone, spec, exp, salary, qual, cert, bio, availability,
+          assignedCount: 0, status: 'Active', photo: 'https://lh3.googleusercontent.com/aida/ALJJyrD3ult0MfbDXnWZLTU9pHmHNpmNNDLuNkObsR0LNFtQHVtA3TWIW_RywM1g108d-tbG25m2KbgLmRJMMTFHUotNq9JO9ay6hemiH2JLu9cS0ojRy-ckIzlxaWzwk3jgupF1vsa5L-S1s58vSsNpYHMie3hp6rIiYCEhi0TMfUTtzRImCe6SHXVp8Fafo0QfSEOX-euz2AYi4c39wy-fbKCJoiMSInzn8KZaq7FHcTvwADtxcTUIaNYW'
+        });
+        showToast(`Added ${name} (${id}) to FITZONE coaching roster.`);
+      }
+      closeTrainerModal();
+      filterTrainers();
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('mobile-sidebar').classList.toggle('hidden');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('trainer-toast');
+      document.getElementById('trainer-toast-text').textContent = msg;
+      toast.classList.remove('hidden');
+    }
+
+    filterTrainers();
+    selectTrainer('TR-101');
+    renderAssignableMembers();
+  </script>
+
+
+</body></html>

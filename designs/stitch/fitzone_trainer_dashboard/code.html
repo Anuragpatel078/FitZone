@@ -1,0 +1,615 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FITZONE — Trainer Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-black': '#0B0D0B',
+        'charcoal': '#151815',
+        'neon-lime': '#C8F31D',
+        'on-neon-lime': '#0B0D0B',
+        'muted-gray': '#AAACA7',
+        'primary': '#C8F31D',
+        'on-primary': '#0B0D0B',
+        'primary-hover': '#DCFF65',
+        'on-primary-hover': '#0B0D0B',
+        'surface': '#0B0D0B',
+        'on-surface': '#FFFFFF',
+        'surface-container-low': '#121512',
+        'surface-container': '#151815',
+        'surface-container-high': '#191C19',
+        'surface-container-highest': '#2E312E',
+        'on-surface-variant': '#AAACA7',
+        'outline': '#454844',
+        'outline-variant': '#2E312E',
+        'error': '#FF5449',
+        'on-error': '#0B0D0B',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'metric': ['"Alatsi"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['72px', { lineHeight: '74px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg': ['52px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '600' }],
+        'metric-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'metric-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'media-zoom': '350ms',
+        'drawer-slide': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'media-zoom': '0ms',
+        'drawer-slide': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'media-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-slide': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Desktop Sidebar (Trainer Portal Only — No Financial or Gym Settings) -->
+    <aside class="hidden lg:flex w-64 shrink-0 flex-col justify-between bg-deep-black border-r border-outline-variant">
+      <div class="flex flex-col">
+        <div class="h-16 px-gutter-lg border-b border-outline-variant flex items-center justify-between">
+          <a href="../fitzone-landing/FITZONELanding.html" class="flex items-center gap-gutter-sm">
+            <svg class="w-7 h-7 text-primary shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="28" height="28" stroke="currentColor" stroke-width="2.5"></rect>
+              <path d="M9 10H23V14H13.5V16.5H20.5V20.5H13.5V24H9V10Z" fill="currentColor"></path>
+            </svg>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase tracking-tight">FITZONE</span>
+          </a>
+          <span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary border border-primary/40 font-label text-label-sm uppercase">Trainer</span>
+        </div>
+
+        <nav aria-label="Trainer Portal Navigation" class="p-gutter-md flex flex-col gap-1">
+          <a href="#sec-overview" aria-current="page" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded bg-surface-container border border-primary/40 text-primary transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+          </a>
+          <a href="#sec-members" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">My Members</span>
+          </a>
+          <a href="#sec-workouts" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fitness_center</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Workout Plans</span>
+          </a>
+          <a href="#sec-schedule" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Training Schedule</span>
+          </a>
+          <a href="#sec-attendance" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fact_check</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Attendance</span>
+          </a>
+          <a href="#sec-profile" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">badge</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Profile</span>
+          </a>
+          <a href="#sec-notifications" class="flex items-center justify-between px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Notifications</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded-sm bg-primary text-on-primary font-label text-label-sm tabular-nums">2</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-md border-t border-outline-variant">
+        <a href="../fitzone-auth/FITZONEAuth.html" class="flex items-center gap-gutter-sm px-3 py-2 rounded text-on-surface-variant hover:text-primary transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Mobile Sidebar Drawer -->
+    <div id="mobile-sidebar" class="hidden fixed inset-0 z-50 bg-deep-black/80 lg:hidden">
+      <aside class="w-72 min-h-[1024px] bg-deep-black border-r border-outline-variant flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div>
+          <div class="h-16 px-gutter-lg border-b border-outline-variant flex items-center justify-between">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">FITZONE TRAINER</span>
+            <button type="button" onclick="toggleMobileSidebar()" aria-label="Close sidebar" class="w-9 h-9 bg-surface-container border border-outline-variant rounded flex items-center justify-center text-on-surface">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+            </button>
+          </div>
+          <nav aria-label="Mobile Trainer Navigation" class="p-gutter-md flex flex-col gap-1">
+            <a href="#sec-overview" onclick="toggleMobileSidebar()" class="px-3 py-2.5 rounded bg-surface-container border border-primary/40 text-primary font-label text-label-lg">Dashboard</a>
+            <a href="#sec-members" onclick="toggleMobileSidebar()" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">My Members</a>
+            <a href="#sec-workouts" onclick="toggleMobileSidebar()" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Workout Plans</a>
+            <a href="#sec-schedule" onclick="toggleMobileSidebar()" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Training Schedule</a>
+            <a href="#sec-attendance" onclick="toggleMobileSidebar()" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Attendance</a>
+            <a href="#sec-profile" onclick="toggleMobileSidebar()" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Profile</a>
+            <a href="#sec-notifications" onclick="toggleMobileSidebar()" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Notifications</a>
+          </nav>
+        </div>
+        <div class="p-gutter-md border-t border-outline-variant">
+          <a href="../fitzone-auth/FITZONEAuth.html" class="px-3 py-2 rounded text-on-surface-variant font-label text-label-lg block">Logout</a>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header -->
+      <header class="sticky top-0 z-30 bg-deep-black/95 border-b border-outline-variant px-page-margin py-3 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <button type="button" onclick="toggleMobileSidebar()" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 bg-surface-container border border-outline-variant rounded text-on-surface hover:border-primary shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase tracking-tight truncate">Welcome back, Elena!</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Thursday, 10 Dec 2026 • Trainer Portal</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <a href="#sec-notifications" aria-label="Trainer notifications" class="relative w-10 h-10 bg-surface-container border border-outline-variant rounded flex items-center justify-center text-on-surface hover:border-primary transition-colors">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+          </a>
+
+          <div class="flex items-center gap-gutter-sm bg-surface-container border border-outline-variant rounded p-1.5 pr-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDzzFKFIubban2yei-CAPkXtwz2Pd6NuvKsgqod1gsSzm89bWlo9j0eh0_AxRqBlM3sgr2RmxaHg_FCjxjOM1PbEPd98IB0eWpXnmUbSS-tb9JLTsg5at2RNAjU9g2FpbFFgMoTkZRrDw-A-lLC9NfEY7mnfZTWiMABlCA171SQZFz7jAJOdWEaGcLOgJZf_Zu8su1zH4xPjYS7wdVDjMkdyy8KyhZW-x6ZqnLQJtUwYnnlyceXX54" alt="Elena Rostova" class="w-8 h-8 rounded-full object-cover object-top border border-primary">
+            <div class="hidden sm:flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface leading-none">Elena Rostova</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">Strength Coach</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-page-margin md:p-gutter-xl flex flex-col gap-gutter-xl max-w-[1280px] w-full mx-auto">
+
+        <!-- Toast Feedback -->
+        <div id="trainer-toast" class="hidden p-gutter-md bg-surface-container-high border border-primary rounded flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">check_circle</span>
+            <p id="trainer-toast-text" data-design-text-token="body-md" class="font-body text-body-md text-on-surface"></p>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;trainer-toast&#39;).classList.add(&#39;hidden&#39;)" aria-label="Dismiss" class="text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- DASHBOARD OVERVIEW KPIs -->
+        <section id="sec-overview" class="flex flex-col gap-gutter-lg">
+          <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-gutter-md">
+            <div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">COACHING WORKSPACE</span>
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">Trainer Dashboard</h1>
+            </div>
+            <button type="button" onclick="openPlanModal()" class="self-start inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-sm uppercase tracking-wider">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+              <span data-design-text-token="label-sm">Create Workout Plan</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+            <article class="bg-surface-container border border-outline-variant rounded p-gutter-md flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Total Assigned Members</span>
+              <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-on-surface tabular-nums">18</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-primary">All active plans</span>
+            </article>
+            <article class="bg-surface-container border border-outline-variant rounded p-gutter-md flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Today&#39;s Sessions</span>
+              <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-on-surface tabular-nums">6</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">10 Dec 2026</span>
+            </article>
+            <article class="bg-surface-container border border-primary/40 rounded p-gutter-md flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Completed Sessions</span>
+              <span id="kpi-completed" data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-primary tabular-nums">4</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-primary">Logged today</span>
+            </article>
+            <article class="bg-surface-container border border-outline-variant rounded p-gutter-md flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Upcoming Sessions</span>
+              <span id="kpi-upcoming" data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-on-surface tabular-nums">2</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Evening block</span>
+            </article>
+          </div>
+        </section>
+
+        <!-- MY MEMBERS -->
+        <section id="sec-members" class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="flex items-center justify-between border-b border-outline-variant pb-gutter-md flex-wrap gap-2">
+            <div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">AUTHORIZED ROSTER</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">My Assigned Members</h2>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Showing 3 of 18 Assigned</span>
+          </header>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+            <article class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAg-_N0iTsOzHDjXDY8xvK-z_omrfNAJEiS4CG_0MMaiUmkZiBGlsqEhIb2E99UoUuD9gC9yFlsz9cbH9-vQbSXq2J-mvoyua-AR0VjCbz7TK148YJAJAO2i21XVnt7lMVdqDUfT5u4aF3f9wbxBT_Zfm4U2dHo-JtNvFl9h5SUtk1MdmnPaFADRl7FS4gYyuLSC4PkLAkAPtOnk1LkjIM2FGxyM6UP1cn25Eq811WvkkR2wkJoow" alt="Rohan Mehta" class="w-12 h-12 rounded-full object-cover object-top border border-primary shrink-0">
+                <div class="flex flex-col min-w-0">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Rohan Mehta</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">Active • Assigned 14 Jun</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="showToast(&#39;Opened training profile for Rohan Mehta.&#39;)" class="flex-1 py-2 px-2.5 rounded bg-surface-container border border-outline text-on-surface hover:border-primary font-label text-label-sm uppercase">View Profile</button>
+                <button type="button" onclick="showToast(&#39;Viewing 5-Day PPL Split for Rohan Mehta.&#39;)" class="flex-1 py-2 px-2.5 rounded bg-primary text-on-primary font-label text-label-sm uppercase">Workout Plan</button>
+              </div>
+            </article>
+
+            <article class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCQV-YThKMJcIVGnGMwOniYHtw1oJz2VnWxoSr0r3SAlpNQYD3zRPoc0JCM4jFgYsWo2JNyw6zyFiOmrQtaSRj8siJOKCIJaKnQYu1KB4PSJTnvA8kmp65Mr5pi7FYtX75jNufdo46u52hxsfrGHjYx1e05VG8QNDp_PvAF3Y2ZWJ6wWqimjWX73p5rTBjIMiMUV3wkha1GWk1PQp45qPBwpdpZZSkJlXDB5fFH8pO5lXNA4x8qGDsx" alt="Ananya Sharma" class="w-12 h-12 rounded-full object-cover object-top border border-primary shrink-0">
+                <div class="flex flex-col min-w-0">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Ananya Sharma</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">Active • Assigned 02 Sep</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="showToast(&#39;Opened training profile for Ananya Sharma.&#39;)" class="flex-1 py-2 px-2.5 rounded bg-surface-container border border-outline text-on-surface hover:border-primary font-label text-label-sm uppercase">View Profile</button>
+                <button type="button" onclick="showToast(&#39;Viewing Metabolic Conditioning Plan for Ananya Sharma.&#39;)" class="flex-1 py-2 px-2.5 rounded bg-primary text-on-primary font-label text-label-sm uppercase">Workout Plan</button>
+              </div>
+            </article>
+
+            <article class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAbh7K_I2jLVheslzYaVdxPBKAhmcPMARGB3_1dX2TO974hI3U-RQokIjLGSnVkW_A229QJXvOObBG-YY64I3OMYqZkD0tV5WiK2LyDIG_FFW0FDle21EetqpgVxZVHbV4ZpS9w4kfFIO1hXunz3ZoM_DozeIvlee3giJ4IGFu7qIGp8AXdCxLv86WDO-yOmEuWPBn5k3zBPhOa-JVcGdD8ZHlpK22B0RwVhOqp0dJXKKGnav0DEPg" alt="Vikram Nair" class="w-12 h-12 rounded-full object-cover object-top border border-primary shrink-0">
+                <div class="flex flex-col min-w-0">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Vikram Nair</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">Active • Assigned 19 Oct</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="showToast(&#39;Opened training profile for Vikram Nair.&#39;)" class="flex-1 py-2 px-2.5 rounded bg-surface-container border border-outline text-on-surface hover:border-primary font-label text-label-sm uppercase">View Profile</button>
+                <button type="button" onclick="showToast(&#39;Viewing Athletic Power Plan for Vikram Nair.&#39;)" class="flex-1 py-2 px-2.5 rounded bg-primary text-on-primary font-label text-label-sm uppercase">Workout Plan</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- TRAINING SCHEDULE & WORKOUT PLAN MANAGEMENT -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <!-- Weekly Training Schedule -->
+          <section id="sec-schedule" class="lg:col-span-6 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="border-b border-outline-variant pb-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">WEEKLY CALENDAR</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Training Schedule</h2>
+            </header>
+
+            <div class="grid grid-cols-7 gap-1 text-center">
+              <button type="button" onclick="selectDay(&#39;Mon&#39;, this)" class="day-pill py-2 rounded bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-sm uppercase">Mon</button>
+              <button type="button" onclick="selectDay(&#39;Tue&#39;, this)" class="day-pill py-2 rounded bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-sm uppercase">Tue</button>
+              <button type="button" onclick="selectDay(&#39;Wed&#39;, this)" class="day-pill py-2 rounded bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-sm uppercase">Wed</button>
+              <button type="button" onclick="selectDay(&#39;Thu&#39;, this)" class="day-pill py-2 rounded bg-primary text-on-primary font-label text-label-sm uppercase">Thu</button>
+              <button type="button" onclick="selectDay(&#39;Fri&#39;, this)" class="day-pill py-2 rounded bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-sm uppercase">Fri</button>
+              <button type="button" onclick="selectDay(&#39;Sat&#39;, this)" class="day-pill py-2 rounded bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-sm uppercase">Sat</button>
+              <button type="button" onclick="selectDay(&#39;Sun&#39;, this)" class="day-pill py-2 rounded bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-sm uppercase">Sun</button>
+            </div>
+
+            <div id="schedule-list" class="flex flex-col gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </section>
+
+          <!-- Workout Plan Management -->
+          <section id="sec-workouts" class="lg:col-span-6 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between border-b border-outline-variant pb-gutter-md">
+              <div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">PROGRAM BUILDER</span>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Workout Plans</h2>
+              </div>
+              <button type="button" onclick="openPlanModal()" class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm uppercase">New Plan</button>
+            </header>
+
+            <div id="plans-list" class="flex flex-col gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </section>
+        </div>
+
+        <!-- ATTENDANCE & SESSION COMPLETION + TRAINER PROFILE -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <!-- Assigned Members' Attendance -->
+          <section id="sec-attendance" class="lg:col-span-7 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="border-b border-outline-variant pb-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">SESSION TRACKING</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Member Attendance &amp; Completion</h2>
+            </header>
+
+            <div class="overflow-x-auto border border-outline-variant rounded">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-surface-container-low border-b border-outline-variant">
+                    <th class="py-2.5 px-2.5 font-label text-label-sm text-on-surface-variant uppercase">Member</th>
+                    <th class="py-2.5 px-2.5 font-label text-label-sm text-on-surface-variant uppercase">Check-In</th>
+                    <th class="py-2.5 px-2.5 font-label text-label-sm text-on-surface-variant uppercase">Session</th>
+                    <th class="py-2.5 px-2.5 font-label text-label-sm text-on-surface-variant uppercase text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="att-table-body" class="divide-y divide-outline-variant">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Trainer Profile -->
+          <section id="sec-profile" class="lg:col-span-5 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="border-b border-outline-variant pb-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">COACH CREDENTIALS</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Trainer Profile</h2>
+            </header>
+
+            <div class="flex items-center gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDzzFKFIubban2yei-CAPkXtwz2Pd6NuvKsgqod1gsSzm89bWlo9j0eh0_AxRqBlM3sgr2RmxaHg_FCjxjOM1PbEPd98IB0eWpXnmUbSS-tb9JLTsg5at2RNAjU9g2FpbFFgMoTkZRrDw-A-lLC9NfEY7mnfZTWiMABlCA171SQZFz7jAJOdWEaGcLOgJZf_Zu8su1zH4xPjYS7wdVDjMkdyy8KyhZW-x6ZqnLQJtUwYnnlyceXX54" alt="Elena Rostova" class="w-16 h-16 rounded-full object-cover object-top border-2 border-primary shrink-0">
+              <div class="flex flex-col">
+                <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Elena Rostova</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-primary">Strength &amp; Hypertrophy</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">TRN-104 • elena.r@fitzone.in</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2 pt-2 border-t border-outline-variant">
+              <div class="flex justify-between gap-2"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Experience</span><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">8 Years</span></div>
+              <div class="flex justify-between gap-2"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Qualifications</span><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-right">NSCA-CSCS, ACE PT, CrossFit L2</span></div>
+              <div class="flex justify-between gap-2"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Contact</span><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">+91 98450 22310</span></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- NOTIFICATIONS -->
+        <section id="sec-notifications" class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+          <header class="border-b border-outline-variant pb-gutter-md">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">COACHING ALERTS</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Notifications</h2>
+          </header>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <div class="p-3 bg-surface-container-low border border-primary/40 rounded flex items-start gap-3">
+              <span class="material-symbols-outlined text-primary text-title-md mt-0.5" aria-hidden="true">person_add</span>
+              <div><span class="font-title text-title-md text-on-surface block">New Member Assigned</span><span class="font-body text-body-md text-on-surface-variant">Vikram Nair (FZ-4910) assigned for Athletic Power coaching.</span></div>
+            </div>
+            <div class="p-3 bg-surface-container-low border border-outline-variant rounded flex items-start gap-3">
+              <span class="material-symbols-outlined text-primary text-title-md mt-0.5" aria-hidden="true">schedule</span>
+              <div><span class="font-title text-title-md text-on-surface block">Evening Session Reminder</span><span class="font-body text-body-md text-on-surface-variant">Ananya Sharma • 05:30 PM • Functional Turf Zone.</span></div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Create / Edit Workout Plan Modal -->
+  <div id="plan-modal" class="hidden fixed inset-0 z-50 bg-deep-black/80 flex items-center justify-center p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="plan-modal-title" class="w-full max-w-md bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between border-b border-outline-variant pb-3">
+        <h3 id="plan-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Create Workout Plan</h3>
+        <button type="button" onclick="closePlanModal()" aria-label="Close modal" class="text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <form onsubmit="savePlan(event)" class="flex flex-col gap-3">
+        <input id="plan-name" type="text" required placeholder="Plan Name (e.g. Hypertrophy Split)" class="bg-surface-container-low border border-outline-variant rounded px-3 py-2.5 text-body-md text-on-surface focus:border-primary focus:ring-0">
+        <input id="plan-exercises" type="text" required placeholder="Exercises (e.g. Squat 4x8, Bench 4x8)" class="bg-surface-container-low border border-outline-variant rounded px-3 py-2.5 text-body-md text-on-surface focus:border-primary focus:ring-0">
+        <div class="grid grid-cols-2 gap-2">
+          <input id="plan-duration" type="text" required value="60 min" class="bg-surface-container-low border border-outline-variant rounded px-3 py-2.5 text-body-md text-on-surface focus:border-primary focus:ring-0">
+          <select id="plan-member" class="bg-surface-container-low border border-outline-variant rounded px-3 py-2.5 text-body-md text-on-surface focus:border-primary focus:ring-0">
+            <option>Rohan Mehta</option>
+            <option>Ananya Sharma</option>
+            <option>Vikram Nair</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closePlanModal()" class="px-4 py-2 rounded bg-surface-container-high border border-outline text-on-surface font-label text-label-sm uppercase">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-sm uppercase">Save Plan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const scheduleItems = [
+      { id: 1, day: 'Thu', time: '06:45 AM', member: 'Rohan Mehta', duration: '60 min', status: 'Completed' },
+      { id: 2, day: 'Thu', time: '05:30 PM', member: 'Ananya Sharma', duration: '45 min', status: 'Upcoming' },
+      { id: 3, day: 'Thu', time: '07:00 PM', member: 'Vikram Nair', duration: '60 min', status: 'Upcoming' }
+    ];
+
+    const workoutPlans = [
+      { id: 1, name: '5-Day Push / Pull / Legs', exercises: 'Squat 4x6, Bench 4x8, Deadlift 4x5', duration: '60 min', member: 'Rohan Mehta' },
+      { id: 2, name: 'Metabolic Conditioning', exercises: 'Kettlebell Swings 4x15, Sled Push 5x30m', duration: '45 min', member: 'Ananya Sharma' }
+    ];
+
+    const attendanceRows = [
+      { id: 1, member: 'Rohan Mehta', checkin: '06:42 AM', status: 'Completed' },
+      { id: 2, member: 'Ananya Sharma', checkin: '05:25 PM', status: 'In Progress' },
+      { id: 3, member: 'Vikram Nair', checkin: 'Scheduled 07:00 PM', status: 'Upcoming' }
+    ];
+
+    function toggleMobileSidebar() {
+      document.getElementById('mobile-sidebar').classList.toggle('hidden');
+    }
+
+    function showToast(msg) {
+      document.getElementById('trainer-toast-text').textContent = msg;
+      document.getElementById('trainer-toast').classList.remove('hidden');
+    }
+
+    function selectDay(day, btn) {
+      document.querySelectorAll('.day-pill').forEach((b) => {
+        b.className = 'day-pill py-2 rounded bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-sm uppercase';
+      });
+      btn.className = 'day-pill py-2 rounded bg-primary text-on-primary font-label text-label-sm uppercase';
+      showToast('Showing sessions for ' + day + '.');
+    }
+
+    function renderSchedule() {
+      const wrap = document.getElementById('schedule-list');
+      wrap.innerHTML = '';
+      scheduleItems.forEach((s) => {
+        const badgeCls = s.status === 'Completed' ? 'bg-primary/15 text-primary' : 'bg-surface-container border border-outline text-on-surface-variant';
+        const div = document.createElement('div');
+        div.className = 'p-3 bg-surface-container-low border border-outline-variant rounded flex items-center justify-between gap-2';
+        div.innerHTML = `
+          <div>
+            <span class="font-title text-title-md text-on-surface block">${s.member}</span>
+            <span class="font-body text-body-md text-on-surface-variant tabular-nums">10 Dec • ${s.time} • ${s.duration}</span>
+          </div>
+          <span class="px-2 py-0.5 rounded-sm ${badgeCls} font-label text-label-sm uppercase">${s.status}</span>
+        `;
+        wrap.appendChild(div);
+      });
+    }
+
+    function renderPlans() {
+      const wrap = document.getElementById('plans-list');
+      wrap.innerHTML = '';
+      workoutPlans.forEach((p, idx) => {
+        const div = document.createElement('div');
+        div.className = 'p-3 bg-surface-container-low border border-outline-variant rounded flex flex-col gap-2';
+        div.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="font-title text-title-md text-on-surface block">${p.name}</span>
+              <span class="font-body text-body-md text-on-surface-variant">${p.exercises} • ${p.duration}</span>
+              <span class="font-label text-label-sm text-primary uppercase block mt-1">Assigned: ${p.member}</span>
+            </div>
+            <div class="flex gap-1 shrink-0">
+              <button type="button" onclick="openPlanModal()" class="px-2 py-1 rounded bg-surface-container border border-outline text-on-surface font-label text-label-sm uppercase">Edit</button>
+              <button type="button" onclick="deletePlan(${idx})" class="px-2 py-1 rounded bg-surface-container border border-error/40 text-error font-label text-label-sm uppercase">Delete</button>
+            </div>
+          </div>
+        `;
+        wrap.appendChild(div);
+      });
+    }
+
+    function deletePlan(idx) {
+      workoutPlans.splice(idx, 1);
+      renderPlans();
+      showToast('Workout plan deleted.');
+    }
+
+    function renderAttendance() {
+      const tbody = document.getElementById('att-table-body');
+      tbody.innerHTML = '';
+      attendanceRows.forEach((r, idx) => {
+        const isDone = r.status === 'Completed';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2.5 px-2.5 font-title text-title-md text-on-surface">${r.member}</td>
+          <td class="py-2.5 px-2.5 font-body text-body-md text-on-surface-variant tabular-nums">${r.checkin}</td>
+          <td class="py-2.5 px-2.5"><span class="px-2 py-0.5 rounded-sm ${isDone ? 'bg-primary/15 text-primary' : 'bg-surface-container-low border border-outline text-on-surface-variant'} font-label text-label-sm uppercase">${r.status}</span></td>
+          <td class="py-2.5 px-2.5 text-right">
+            ${isDone
+              ? '<span class="font-label text-label-sm text-primary uppercase">Recorded</span>'
+              : `<button type="button" onclick="markCompleted(${idx})" class="px-2.5 py-1 rounded bg-primary text-on-primary font-label text-label-sm uppercase">Mark Completed</button>`}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function markCompleted(idx) {
+      attendanceRows[idx].status = 'Completed';
+      renderAttendance();
+      const compEl = document.getElementById('kpi-completed');
+      const upEl = document.getElementById('kpi-upcoming');
+      compEl.textContent = String(Number(compEl.textContent) + 1);
+      upEl.textContent = String(Math.max(0, Number(upEl.textContent) - 1));
+      showToast('Recorded session completion for ' + attendanceRows[idx].member + '.');
+    }
+
+    function openPlanModal() {
+      document.getElementById('plan-modal').classList.remove('hidden');
+    }
+
+    function closePlanModal() {
+      document.getElementById('plan-modal').classList.add('hidden');
+    }
+
+    function savePlan(e) {
+      e.preventDefault();
+      workoutPlans.unshift({
+        id: Date.now(),
+        name: document.getElementById('plan-name').value || 'Custom Strength Plan',
+        exercises: document.getElementById('plan-exercises').value || 'Squat 4x8, Row 4x10',
+        duration: document.getElementById('plan-duration').value || '60 min',
+        member: document.getElementById('plan-member').value
+      });
+      renderPlans();
+      closePlanModal();
+      showToast('Workout plan created and assigned.');
+    }
+
+    renderSchedule();
+    renderPlans();
+    renderAttendance();
+  </script>
+
+
+</body></html>

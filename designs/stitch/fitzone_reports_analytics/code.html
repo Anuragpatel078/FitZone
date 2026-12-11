@@ -1,0 +1,618 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FITZONE — Reports &amp; Analytics</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-black': '#0B0D0B',
+        'charcoal': '#151815',
+        'neon-lime': '#C8F31D',
+        'on-neon-lime': '#0B0D0B',
+        'muted-gray': '#AAACA7',
+        'primary': '#C8F31D',
+        'on-primary': '#0B0D0B',
+        'primary-hover': '#DCFF65',
+        'on-primary-hover': '#0B0D0B',
+        'surface': '#0B0D0B',
+        'on-surface': '#FFFFFF',
+        'surface-container-low': '#121512',
+        'surface-container': '#151815',
+        'surface-container-high': '#191C19',
+        'surface-container-highest': '#2E312E',
+        'on-surface-variant': '#AAACA7',
+        'outline': '#454844',
+        'outline-variant': '#2E312E',
+        'error': '#FF5449',
+        'on-error': '#0B0D0B',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'metric': ['"Alatsi"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['72px', { lineHeight: '74px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg': ['52px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '600' }],
+        'metric-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'metric-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'media-zoom': '350ms',
+        'drawer-slide': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'media-zoom': '0ms',
+        'drawer-slide': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'media-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-slide': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Desktop Sidebar (Exact Owner Dashboard Sidebar) -->
+    <aside class="hidden lg:flex w-64 shrink-0 flex-col justify-between bg-deep-black border-r border-outline-variant">
+      <div class="flex flex-col">
+        <!-- FITZONE Brand -->
+        <div class="h-16 px-gutter-lg border-b border-outline-variant flex items-center justify-between">
+          <a href="../fitzone-landing/FITZONELanding.html" class="flex items-center gap-gutter-sm">
+            <svg class="w-7 h-7 text-primary shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="28" height="28" stroke="currentColor" stroke-width="2.5"></rect>
+              <path d="M9 10H23V14H13.5V16.5H20.5V20.5H13.5V24H9V10Z" fill="currentColor"></path>
+            </svg>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase tracking-tight">FITZONE</span>
+          </a>
+          <span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary border border-primary/40 font-label text-label-sm uppercase">Owner</span>
+        </div>
+
+        <!-- Sidebar Navigation -->
+        <nav aria-label="Owner Operational Navigation" class="p-gutter-md flex flex-col gap-1">
+          <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+          </a>
+          <a href="../fitzone-members-management/FITZONEMembersManagement.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Members</span>
+          </a>
+          <a href="../fitzone-membership-management/FITZONEMembershipManagement.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">card_membership</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Membership Plans</span>
+          </a>
+          <a href="../fitzone-trainer-management/FITZONETrainerManagement.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">sports</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Trainers</span>
+          </a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-facilities" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fitness_center</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Facilities</span>
+          </a>
+          <a href="../fitzone-attendance-management/FITZONEAttendanceManagement.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fact_check</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Attendance</span>
+          </a>
+          <a href="../fitzone-payments-revenue/FITZONEPaymentsRevenue.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Payments &amp; Revenue</span>
+          </a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">web</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Website Content</span>
+          </a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-media" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_library</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Media &amp; Gallery</span>
+          </a>
+          <a href="#business-overview" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded bg-surface-container-high border-l-2 border-primary text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">analytics</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Reports &amp; Analytics</span>
+          </a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-contact" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Gym Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Owner Footer -->
+      <div class="p-gutter-md border-t border-outline-variant">
+        <a href="../fitzone-auth/FITZONEAuth.html" class="flex items-center gap-gutter-sm px-3 py-2 rounded text-on-surface-variant hover:text-primary transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Sign Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Mobile Sidebar Drawer -->
+    <div id="mobile-sidebar" class="hidden fixed inset-0 z-50 bg-deep-black/80 lg:hidden">
+      <aside class="w-72 min-h-[1024px] bg-deep-black border-r border-outline-variant flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="h-16 px-gutter-lg border-b border-outline-variant flex items-center justify-between">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">FITZONE OWNER</span>
+          <button type="button" onclick="toggleMobileSidebar()" aria-label="Close sidebar" class="w-9 h-9 bg-surface-container border border-outline-variant rounded flex items-center justify-center text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <nav aria-label="Mobile Operational Navigation" class="p-gutter-md flex flex-col gap-1">
+          <a href="../fitzone-operational-dashboard/FITZONEOperationalDashboard.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Dashboard</a>
+          <a href="../fitzone-members-management/FITZONEMembersManagement.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Members</a>
+          <a href="../fitzone-membership-management/FITZONEMembershipManagement.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Membership Plans</a>
+          <a href="../fitzone-trainer-management/FITZONETrainerManagement.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Trainers</a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-facilities" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Facilities</a>
+          <a href="../fitzone-attendance-management/FITZONEAttendanceManagement.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Attendance</a>
+          <a href="../fitzone-payments-revenue/FITZONEPaymentsRevenue.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Payments &amp; Revenue</a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Website Content</a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-media" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Media &amp; Gallery</a>
+          <a href="#business-overview" onclick="toggleMobileSidebar()" class="px-3 py-2.5 rounded bg-surface-container-high border-l-2 border-primary text-on-surface font-label text-label-lg">Reports &amp; Analytics</a>
+          <a href="../fitzone-owner-dashboard/FITZONEOwnerDashboard.html#section-contact" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Gym Settings</a>
+        </nav>
+      </aside>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Bar (Shared Owner Shell) -->
+      <header class="sticky top-0 z-30 bg-deep-black/95 border-b border-outline-variant px-page-margin py-3 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <button type="button" onclick="toggleMobileSidebar()" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 bg-surface-container border border-outline-variant rounded text-on-surface hover:border-primary shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase tracking-tight truncate">Owner Portal</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Thursday, 10 Dec 2026 • Indiranagar Club</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <a href="#report-history" aria-label="Report notifications" class="relative w-10 h-10 bg-surface-container border border-outline-variant rounded flex items-center justify-center text-on-surface hover:border-primary hover:text-primary transition-colors">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+          </a>
+
+          <div class="flex items-center gap-gutter-sm bg-surface-container border border-outline-variant rounded p-1.5 pr-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDgZ76pZWI9CL4B2PWb9_dZAMDWidYxq66DZg_UMhwrhR8jUPuXBeJ8VvKFf7QTfVOcQo13zyejnMhQ9HUVBjRLB7S83--tYsf0XoVjx0cX1hEMqENaxnGs5tYPm8R1be1ID79zAAXFDpTZLlUc7-ums17QW3WXgimrASN2eHYUWh-176yhw7CDcUuwesYc2IoHWZKtQF1SQ-QQWmQjDhjVQL22tIVlWWG0cu7OMpzMh8VdKpF7wIwP" alt="Arjun Verma" class="w-8 h-8 rounded-full object-cover object-top border border-primary">
+            <div class="hidden sm:flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface leading-none">Arjun Verma</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">Club Owner</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-page-margin md:p-gutter-xl flex flex-col gap-gutter-xl max-w-[1280px] w-full mx-auto">
+
+        <!-- Toast Feedback -->
+        <div id="rep-toast" class="hidden p-gutter-md bg-surface-container-high border border-primary rounded flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">check_circle</span>
+            <p id="rep-toast-text" data-design-text-token="body-md" class="font-body text-body-md text-on-surface"></p>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;rep-toast&#39;).classList.add(&#39;hidden&#39;)" aria-label="Dismiss" class="text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- PAGE HEADER -->
+        <section id="page-header" class="flex flex-col gap-gutter-md border-b border-outline-variant pb-gutter-lg">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">EXECUTIVE INTELLIGENCE</span>
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">Reports &amp; Analytics</h1>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Analyze gym performance, revenue, membership growth and attendance.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-sm shrink-0">
+              <select id="global-range" onchange="updateRange(this.value)" aria-label="Global Date Range" class="px-3 py-2.5 bg-surface-container border border-outline rounded text-on-surface font-body text-body-md focus:border-primary focus:ring-0">
+                <option value="30d" selected>Last 30 Days</option>
+                <option value="7d">Last 7 Days</option>
+                <option value="3m">Last 3 Months</option>
+                <option value="6m">Last 6 Months</option>
+                <option value="12m">Last 12 Months</option>
+                <option value="custom">Custom Date Range</option>
+              </select>
+              <button type="button" onclick="showToast(&#39;Exported Executive Analytics PDF Report.&#39;)" class="inline-flex items-center gap-1.5 bg-surface-container-high text-on-surface border border-outline px-gutter-md py-2.5 rounded font-label text-label-sm uppercase tracking-wider hover:border-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">picture_as_pdf</span>
+                <span>Export PDF</span>
+              </button>
+              <button type="button" onclick="showToast(&#39;Exported Executive Analytics Excel (.xlsx) Report.&#39;)" class="inline-flex items-center gap-1.5 bg-surface-container-high text-on-surface border border-outline px-gutter-md py-2.5 rounded font-label text-label-sm uppercase tracking-wider hover:border-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">table_view</span>
+                <span>Export Excel</span>
+              </button>
+              <a href="#custom-report-builder" class="inline-flex items-center gap-1.5 bg-primary text-on-primary px-gutter-md py-2.5 rounded font-label text-label-sm uppercase tracking-wider hover:bg-primary-hover">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+                <span>Custom Report</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- BUSINESS OVERVIEW (6 Cards) -->
+        <section id="business-overview" class="grid grid-cols-2 md:grid-cols-3 gap-gutter-md">
+          <article class="bg-surface-container border border-primary/40 rounded p-gutter-lg flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">Total Revenue</span>
+            <span id="ov-rev" data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-primary tabular-nums">₹18.4L</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-primary">+14.3% vs prev period</span>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Total Members</span>
+            <span id="ov-mem" data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-on-surface tabular-nums">2,640</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-primary">+6.2% vs prev period</span>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Active Memberships</span>
+            <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-primary tabular-nums">2,418</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-primary">+5.4% vs prev period</span>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">New Members</span>
+            <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-on-surface tabular-nums">124</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-primary">+14.0% vs prev period</span>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Total Attendance</span>
+            <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-on-surface tabular-nums">9,840</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-primary">+11.4% vs prev period</span>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Renewal Rate</span>
+            <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-primary tabular-nums">94.2%</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-primary">+2.1% vs prev period</span>
+          </article>
+        </section>
+
+        <!-- REVENUE REPORTS & FINANCIAL SUMMARY -->
+        <section id="revenue-reports" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <!-- Monthly Revenue Growth Chart -->
+          <article class="lg:col-span-7 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant pb-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">REVENUE REPORTS</span>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Monthly Revenue Growth</h2>
+              </div>
+              <span class="font-label text-label-sm text-on-surface-variant uppercase">Failed payments excluded</span>
+            </header>
+
+            <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md">
+              <svg viewBox="0 0 600 180" class="w-full h-44" role="img" aria-label="Monthly revenue growth chart">
+                <defs>
+                  <linearGradient id="repRevArea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#C8F31D" stop-opacity="0.28"></stop>
+                    <stop offset="100%" stop-color="#C8F31D" stop-opacity="0"></stop>
+                  </linearGradient>
+                </defs>
+                <line x1="40" y1="30" x2="570" y2="30" stroke="#2E312E" stroke-dasharray="4 4"></line>
+                <line x1="40" y1="85" x2="570" y2="85" stroke="#2E312E" stroke-dasharray="4 4"></line>
+                <line x1="40" y1="140" x2="570" y2="140" stroke="#2E312E"></line>
+                <polygon points="60,122 160,108 260,96 360,76 460,64 560,36 560,140 60,140" fill="url(#repRevArea)"></polygon>
+                <polyline fill="none" stroke="#C8F31D" stroke-width="3" points="60,122 160,108 260,96 360,76 460,64 560,36"></polyline>
+                <circle cx="60" cy="122" r="4" fill="#C8F31D"></circle><circle cx="160" cy="108" r="4" fill="#C8F31D"></circle>
+                <circle cx="260" cy="96" r="4" fill="#C8F31D"></circle><circle cx="360" cy="76" r="4" fill="#C8F31D"></circle>
+                <circle cx="460" cy="64" r="4" fill="#C8F31D"></circle><circle cx="560" cy="36" r="5" fill="#C8F31D"></circle>
+                <text x="60" y="162" fill="#AAACA7" font-size="11" font-family="Source Code Pro" text-anchor="middle">JUL</text>
+                <text x="160" y="162" fill="#AAACA7" font-size="11" font-family="Source Code Pro" text-anchor="middle">AUG</text>
+                <text x="260" y="162" fill="#AAACA7" font-size="11" font-family="Source Code Pro" text-anchor="middle">SEP</text>
+                <text x="360" y="162" fill="#AAACA7" font-size="11" font-family="Source Code Pro" text-anchor="middle">OCT</text>
+                <text x="460" y="162" fill="#AAACA7" font-size="11" font-family="Source Code Pro" text-anchor="middle">NOV</text>
+                <text x="560" y="162" fill="#C8F31D" font-size="11" font-family="Source Code Pro" text-anchor="middle">DEC</text>
+              </svg>
+            </div>
+          </article>
+
+          <!-- Financial Summary -->
+          <article class="lg:col-span-5 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="border-b border-outline-variant pb-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">FINANCIAL REPORTS</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Net Revenue Summary</h2>
+            </header>
+
+            <dl class="grid grid-cols-2 gap-gutter-sm">
+              <div class="p-3 bg-surface-container-low border border-outline-variant rounded"><dt class="font-label text-label-sm text-on-surface-variant uppercase">Collected</dt><dd class="font-title text-title-md text-on-surface tabular-nums">₹18,67,495</dd></div>
+              <div class="p-3 bg-surface-container-low border border-primary/40 rounded"><dt class="font-label text-label-sm text-primary uppercase">Net Revenue</dt><dd class="font-title text-title-md text-primary tabular-nums">₹18,42,500</dd></div>
+              <div class="p-3 bg-surface-container-low border border-outline-variant rounded"><dt class="font-label text-label-sm text-on-surface-variant uppercase">Successful</dt><dd class="font-title text-title-md text-primary tabular-nums">2,384</dd></div>
+              <div class="p-3 bg-surface-container-low border border-outline-variant rounded"><dt class="font-label text-label-sm text-on-surface-variant uppercase">Pending</dt><dd class="font-title text-title-md text-on-surface tabular-nums">38</dd></div>
+              <div class="p-3 bg-surface-container-low border border-outline-variant rounded"><dt class="font-label text-label-sm text-on-surface-variant uppercase">Failed (Excl.)</dt><dd class="font-title text-title-md text-error tabular-nums">14</dd></div>
+              <div class="p-3 bg-surface-container-low border border-outline-variant rounded"><dt class="font-label text-label-sm text-on-surface-variant uppercase">Total Refunds</dt><dd class="font-title text-title-md text-error tabular-nums">₹24,995</dd></div>
+            </dl>
+          </article>
+        </section>
+
+        <!-- MEMBERSHIP REPORTS & MEMBER GROWTH ANALYTICS -->
+        <section id="membership-analytics" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <article class="lg:col-span-6 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="border-b border-outline-variant pb-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">MEMBERSHIP REPORTS</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Plan Popularity &amp; Retention</h2>
+            </header>
+            <div class="flex flex-col gap-2">
+              <div class="flex justify-between font-body text-body-md"><span class="text-on-surface">Six-Month Membership</span><span class="text-primary tabular-nums">1,180 (48.8%)</span></div>
+              <div class="h-2 bg-surface-container-low rounded-sm overflow-hidden"><div class="h-full bg-primary w-[49%]"></div></div>
+              <div class="flex justify-between font-body text-body-md"><span class="text-on-surface">Yearly Membership</span><span class="text-on-surface tabular-nums">826 (34.2%)</span></div>
+              <div class="h-2 bg-surface-container-low rounded-sm overflow-hidden"><div class="h-full bg-on-surface w-[34%]"></div></div>
+              <div class="flex justify-between font-body text-body-md"><span class="text-on-surface">Monthly Membership</span><span class="text-on-surface-variant tabular-nums">412 (17.0%)</span></div>
+              <div class="h-2 bg-surface-container-low rounded-sm overflow-hidden"><div class="h-full bg-on-surface-variant w-[17%]"></div></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-outline-variant">
+              <div class="p-2.5 bg-surface-container-low border border-outline-variant rounded"><span class="font-label text-label-sm text-on-surface-variant uppercase">Expired</span><span class="block font-title text-title-md text-error tabular-nums">222</span></div>
+              <div class="p-2.5 bg-surface-container-low border border-outline-variant rounded"><span class="font-label text-label-sm text-on-surface-variant uppercase">Renewal</span><span class="block font-title text-title-md text-primary tabular-nums">94.2%</span></div>
+              <div class="p-2.5 bg-surface-container-low border border-outline-variant rounded"><span class="font-label text-label-sm text-on-surface-variant uppercase">Cancel</span><span class="block font-title text-title-md text-on-surface tabular-nums">1.8%</span></div>
+            </div>
+          </article>
+
+          <!-- Attendance & Trainer Performance -->
+          <article class="lg:col-span-6 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="border-b border-outline-variant pb-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">ATTENDANCE &amp; TRAINER REPORTS</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Peak Hours &amp; Trainer Output</h2>
+            </header>
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <div class="p-3 bg-surface-container-low border border-outline-variant rounded"><span class="font-label text-label-sm text-on-surface-variant uppercase">Peak Hours</span><span class="block font-title text-title-md text-primary tabular-nums">06–08 AM / PM</span></div>
+              <div class="p-3 bg-surface-container-low border border-outline-variant rounded"><span class="font-label text-label-sm text-on-surface-variant uppercase">Avg Daily Visits</span><span class="block font-title text-title-md text-on-surface tabular-nums">385 / day</span></div>
+            </div>
+            <div class="flex flex-col gap-2 pt-1">
+              <span class="font-label text-label-sm text-on-surface-variant uppercase">Trainer Sessions Completed (Month)</span>
+              <div class="p-2.5 bg-surface-container-low border border-outline-variant rounded flex justify-between"><span class="font-title text-title-md text-on-surface">Marcus Vance (24 Members)</span><span class="font-label text-label-sm text-primary tabular-nums">142 SESSIONS</span></div>
+              <div class="p-2.5 bg-surface-container-low border border-outline-variant rounded flex justify-between"><span class="font-title text-title-md text-on-surface">Elena Rostova (21 Members)</span><span class="font-label text-label-sm text-primary tabular-nums">128 SESSIONS</span></div>
+              <div class="p-2.5 bg-surface-container-low border border-outline-variant rounded flex justify-between"><span class="font-title text-title-md text-on-surface">Devon Brooks (19 Members)</span><span class="font-label text-label-sm text-on-surface-variant tabular-nums">124 SESSIONS</span></div>
+            </div>
+          </article>
+        </section>
+
+        <!-- CUSTOM REPORT BUILDER -->
+        <section id="custom-report-builder" class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant pb-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">DATABASE QUERY ENGINE</span>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">Custom Report Builder</h2>
+            </div>
+            <button type="button" onclick="toggleEmptyPreview()" class="px-3 py-1.5 rounded bg-surface-container-high border border-outline text-on-surface-variant hover:border-primary font-label text-label-sm uppercase">Toggle Empty State</button>
+          </header>
+
+          <form onsubmit="generateCustomReport(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+            <div class="flex flex-col gap-1">
+              <label for="rep-type" class="font-label text-label-sm text-on-surface-variant uppercase">Report Type</label>
+              <select id="rep-type" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md">
+                <option>Revenue Report</option>
+                <option>Membership Report</option>
+                <option>Attendance Report</option>
+                <option>Trainer Performance</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="rep-range" class="font-label text-label-sm text-on-surface-variant uppercase">Date Range</label>
+              <select id="rep-range" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md">
+                <option>Last 30 Days</option>
+                <option>Last 7 Days</option>
+                <option>Last 6 Months</option>
+                <option>Last 12 Months</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="rep-plan" class="font-label text-label-sm text-on-surface-variant uppercase">Membership Plan</label>
+              <select id="rep-plan" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md">
+                <option>All Plans</option>
+                <option>Monthly Membership</option>
+                <option>6 Months Membership</option>
+                <option>1 Year Membership</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="rep-pay" class="font-label text-label-sm text-on-surface-variant uppercase">Payment Status</label>
+              <select id="rep-pay" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md">
+                <option>Success Only</option>
+                <option>Pending</option>
+                <option>Refunded</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="rep-mem" class="font-label text-label-sm text-on-surface-variant uppercase">Member Status</label>
+              <select id="rep-mem" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md">
+                <option>All Members</option>
+                <option>Active</option>
+                <option>Expired</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="rep-trainer" class="font-label text-label-sm text-on-surface-variant uppercase">Trainer</label>
+              <select id="rep-trainer" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md">
+                <option>All Trainers</option>
+                <option>Marcus Vance</option>
+                <option>Elena Rostova</option>
+                <option>Devon Brooks</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="rep-att" class="font-label text-label-sm text-on-surface-variant uppercase">Attendance Status</label>
+              <select id="rep-att" class="w-full px-3 py-2 bg-surface-container-low border border-outline rounded text-on-surface font-body text-body-md">
+                <option>All Visits</option>
+                <option>Checked In</option>
+                <option>Absent</option>
+              </select>
+            </div>
+            <div class="flex items-end gap-2">
+              <button type="submit" class="w-full px-gutter-md py-2.5 rounded bg-primary text-on-primary font-label text-label-sm uppercase hover:bg-primary-hover">Generate Report</button>
+            </div>
+          </form>
+
+          <!-- Empty State Preview (Hidden by default) -->
+          <div id="empty-state-box" class="hidden p-gutter-xl bg-surface-container-low border border-outline-variant rounded flex flex-col items-center justify-center gap-2 text-center">
+            <span class="material-symbols-outlined text-headline-lg text-on-surface-variant" aria-hidden="true">analytics</span>
+            <h3 class="font-headline text-headline-md text-on-surface uppercase">No Matching Records Found</h3>
+            <p class="font-body text-body-md text-on-surface-variant">Adjust your date range or filter criteria to generate a report from verified database records.</p>
+          </div>
+        </section>
+
+        <!-- REPORT HISTORY -->
+        <section id="report-history" class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="border-b border-outline-variant pb-gutter-md">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">GENERATED ARCHIVE</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">Report History</h2>
+          </header>
+
+          <!-- Desktop Table -->
+          <div class="hidden md:block overflow-x-auto border border-outline-variant rounded">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-container-low border-b border-outline-variant">
+                  <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase">Report ID</th>
+                  <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase">Report Name</th>
+                  <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase">Type</th>
+                  <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase">Generated Date</th>
+                  <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase">Generated By</th>
+                  <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase">Format</th>
+                  <th class="py-2.5 px-3 font-label text-label-sm text-on-surface-variant uppercase text-right">Download</th>
+                </tr>
+              </thead>
+              <tbody id="history-body" class="divide-y divide-outline-variant">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Report Cards -->
+          <div id="history-mobile" class="grid grid-cols-1 gap-gutter-sm md:hidden">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const reportHistory = [
+      { id: 'REP-4012', name: 'December Net Revenue & GST Summary', type: 'Revenue Report', date: '10 Dec 2026', by: 'Arjun Verma', format: 'PDF' },
+      { id: 'REP-4009', name: 'Q4 Membership Renewal & Churn Audit', type: 'Membership Report', date: '08 Dec 2026', by: 'Arjun Verma', format: 'XLSX' },
+      { id: 'REP-4004', name: 'November Peak Hours & Floor Attendance', type: 'Attendance Report', date: '01 Dec 2026', by: 'Arjun Verma', format: 'PDF' }
+    ];
+
+    function renderHistory() {
+      const tbody = document.getElementById('history-body');
+      const mobile = document.getElementById('history-mobile');
+      tbody.innerHTML = '';
+      mobile.innerHTML = '';
+
+      reportHistory.forEach((r) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-3 px-3 font-label text-label-sm text-primary tabular-nums whitespace-nowrap">${r.id}</td>
+          <td class="py-3 px-3 font-title text-title-md text-on-surface">${r.name}</td>
+          <td class="py-3 px-3 font-body text-body-md text-on-surface-variant whitespace-nowrap">${r.type}</td>
+          <td class="py-3 px-3 font-body text-body-md text-on-surface-variant tabular-nums whitespace-nowrap">${r.date}</td>
+          <td class="py-3 px-3 font-body text-body-md text-on-surface whitespace-nowrap">${r.by}</td>
+          <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-sm bg-surface-container-high border border-outline font-label text-label-sm text-on-surface uppercase">${r.format}</span></td>
+          <td class="py-3 px-3 text-right"><button type="button" onclick="showToast('Downloading ${r.id}.${r.format.toLowerCase()}...')" class="px-3 py-1 rounded bg-surface-container-high border border-outline text-on-surface hover:border-primary font-label text-label-sm uppercase">Download</button></td>
+        `;
+        tbody.appendChild(tr);
+
+        const card = document.createElement('article');
+        card.className = 'bg-surface-container-low border border-outline-variant rounded p-gutter-md flex items-center justify-between gap-2';
+        card.innerHTML = `
+          <div class="flex flex-col min-w-0">
+            <span class="font-title text-title-md text-on-surface truncate">${r.name}</span>
+            <span class="font-label text-label-sm text-on-surface-variant tabular-nums">${r.id} • ${r.date} • ${r.format}</span>
+          </div>
+          <button type="button" onclick="showToast('Downloading ${r.id}.${r.format.toLowerCase()}...')" class="px-2.5 py-1 rounded bg-surface-container-high border border-outline text-on-surface font-label text-label-sm uppercase shrink-0">Download</button>
+        `;
+        mobile.appendChild(card);
+      });
+    }
+
+    function generateCustomReport(e) {
+      e.preventDefault();
+      const type = document.getElementById('rep-type').value;
+      const range = document.getElementById('rep-range').value;
+      const newId = 'REP-' + Math.floor(4020 + Math.random() * 80);
+      reportHistory.unshift({
+        id: newId,
+        name: `${type} (${range})`,
+        type,
+        date: '10 Dec 2026',
+        by: 'Arjun Verma',
+        format: 'PDF'
+      });
+      renderHistory();
+      showToast(`Generated ${newId}: ${type} for ${range}.`);
+    }
+
+    function toggleEmptyPreview() {
+      document.getElementById('empty-state-box').classList.toggle('hidden');
+    }
+
+    function updateRange(val) {
+      showToast(`Updated analytics window to ${val.toUpperCase()} using verified database records.`);
+    }
+
+    function toggleMobileSidebar() { document.getElementById('mobile-sidebar').classList.toggle('hidden'); }
+    function showToast(msg) {
+      const toast = document.getElementById('rep-toast');
+      document.getElementById('rep-toast-text').textContent = msg;
+      toast.classList.remove('hidden');
+    }
+
+    renderHistory();
+  </script>
+
+
+</body></html>

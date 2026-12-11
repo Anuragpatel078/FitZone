@@ -1,0 +1,376 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FITZONE — Verify Reset Code</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-black': '#0B0D0B',
+        'charcoal': '#151815',
+        'neon-lime': '#C8F31D',
+        'on-neon-lime': '#0B0D0B',
+        'muted-gray': '#AAACA7',
+        'primary': '#C8F31D',
+        'on-primary': '#0B0D0B',
+        'primary-hover': '#DCFF65',
+        'on-primary-hover': '#0B0D0B',
+        'surface': '#0B0D0B',
+        'on-surface': '#FFFFFF',
+        'surface-container-low': '#121512',
+        'surface-container': '#151815',
+        'surface-container-high': '#191C19',
+        'surface-container-highest': '#2E312E',
+        'on-surface-variant': '#AAACA7',
+        'outline': '#454844',
+        'outline-variant': '#2E312E',
+        'error': '#FF5449',
+        'on-error': '#0B0D0B',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'metric': ['"Alatsi"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['72px', { lineHeight: '74px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg': ['52px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '600' }],
+        'metric-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'metric-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'media-zoom': '350ms',
+        'drawer-slide': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'media-zoom': '0ms',
+        'drawer-slide': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'media-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-slide': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-12 bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Split Panel: Cinematic Gym Photography & Brand Statement -->
+    <aside class="lg:col-span-6 relative bg-deep-black border-b lg:border-b-0 lg:border-r border-outline-variant overflow-hidden flex flex-col justify-between p-gutter-xl md:p-12 min-h-[320px] lg:min-h-[1024px]" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="absolute inset-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCqlEq7yiXuzf1PPtf5LKyKELhxQVIK0f2vR16enMKPjc3xb3Bm5ri8Emov32eKoE4ZqVwIXran3J738n2PLyJ8T-p6Y63KVDlcDCJ9SNlnSzCRQRuwcIjqBwZEZzEaYBXUgoyeN5-kQtJDo5Jxjeo8Iybcjx-v5gFzmawGwoiXkU0eGr7iVLdM_ZK0xPwdb6PFOyKEylfMvdXS2RQfFXUMx44GJb784oqrRRD4YAauhdeR_hyfTmMs" alt="FITZONE strength zone with matte black squat rack and Olympic barbell" class="w-full h-full object-cover object-center">
+        <div class="absolute inset-0 bg-gradient-to-t from-deep-black via-deep-black/75 to-deep-black/40"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-deep-black/70 via-transparent to-deep-black/30"></div>
+      </div>
+
+      <div class="relative z-10 flex items-center justify-between gap-gutter-md">
+        <a href="../fitzone-landing/FITZONELanding.html" class="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-sm">
+          <svg class="w-8 h-8 text-primary shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="28" height="28" stroke="currentColor" stroke-width="2.5"></rect>
+            <path d="M9 10H23V14H13.5V16.5H20.5V20.5H13.5V24H9V10Z" fill="currentColor"></path>
+          </svg>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase tracking-tight">FITZONE</span>
+        </a>
+
+        <a href="../fitzone-auth/FITZONEAuth.html" class="inline-flex items-center gap-gutter-xs px-3 py-2 rounded bg-surface-container border border-outline-variant text-on-surface hover:border-primary hover:text-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider">Back to Login</span>
+        </a>
+      </div>
+
+      <div class="relative z-10 flex flex-col gap-gutter-md max-w-lg pt-section-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-8 h-1 bg-primary" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">SECURITY VERIFICATION</span>
+        </div>
+
+        <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface uppercase tracking-tight text-balance">
+          CONFIRM YOUR IDENTITY.
+        </h1>
+
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+          Enter the six-digit one-time verification code sent to your inbox to unlock password reset.
+        </p>
+
+        <div class="grid grid-cols-3 gap-gutter-md pt-gutter-md border-t border-outline-variant">
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface-variant tabular-nums">01</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Request</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-primary tabular-nums">02</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">Verify OTP</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface tabular-nums">03</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Reset</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Split Panel: Verify Reset Code Form -->
+    <main class="lg:col-span-6 bg-surface flex flex-col justify-center items-center px-page-margin py-section-sm md:py-gutter-xl">
+      <div class="w-full max-w-md flex flex-col gap-gutter-lg">
+
+        <!-- State Preview Switcher -->
+        <div class="flex items-center justify-between gap-gutter-sm flex-wrap">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-widest">STATE PREVIEW</span>
+          <div class="inline-flex rounded bg-surface-container border border-outline-variant p-1 gap-1">
+            <button type="button" onclick="setOtpState(&#39;default&#39;, this)" class="state-btn px-2.5 py-1 rounded-sm bg-primary text-on-primary font-label text-label-sm uppercase">Default</button>
+            <button type="button" onclick="setOtpState(&#39;loading&#39;, this)" class="state-btn px-2.5 py-1 rounded-sm bg-transparent text-on-surface-variant hover:text-on-surface font-label text-label-sm uppercase">Loading</button>
+            <button type="button" onclick="setOtpState(&#39;success&#39;, this)" class="state-btn px-2.5 py-1 rounded-sm bg-transparent text-on-surface-variant hover:text-on-surface font-label text-label-sm uppercase">Success</button>
+            <button type="button" onclick="setOtpState(&#39;error&#39;, this)" class="state-btn px-2.5 py-1 rounded-sm bg-transparent text-on-surface-variant hover:text-on-surface font-label text-label-sm uppercase">Error</button>
+          </div>
+        </div>
+
+        <!-- Verify OTP Card -->
+        <section class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="flex flex-col gap-gutter-xs border-b border-outline-variant pb-gutter-md">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">STEP 2 OF 3 · ONE-TIME CODE</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">VERIFY RESET CODE</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+              Enter the 6-digit code sent to <span class="text-on-surface font-medium">anurag.k@fitzone.in</span>.
+            </p>
+          </header>
+
+          <!-- Feedback Banner -->
+          <div id="otp-banner" class="hidden p-gutter-md rounded border">
+            <div class="flex items-start gap-gutter-sm">
+              <span id="otp-banner-icon" class="material-symbols-outlined text-title-md shrink-0 mt-0.5" aria-hidden="true">error</span>
+              <div class="flex flex-col gap-1">
+                <span id="otp-banner-title" data-design-text-token="label-lg" class="font-label text-label-lg"></span>
+                <p id="otp-banner-text" data-design-text-token="body-md" class="font-body text-body-md"></p>
+              </div>
+            </div>
+          </div>
+
+          <form id="otp-form" novalidate onsubmit="handleOtpSubmit(event)" class="flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-2">
+                <label for="otp-0" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">6-Digit Verification Code</label>
+                <span id="otp-timer" data-design-text-token="label-sm" class="font-label text-label-sm text-primary tabular-nums uppercase">EXPIRES IN 01:45</span>
+              </div>
+
+              <!-- 6-digit OTP grid -->
+              <div class="grid grid-cols-6 gap-2" id="otp-grid">
+                <input id="otp-0" type="text" inputmode="numeric" maxlength="1" value="4" aria-label="Digit 1" class="otp-box w-full text-center bg-surface-container-low border border-outline-variant rounded py-3 font-headline text-headline-md text-on-surface tabular-nums focus:border-primary focus:ring-0">
+                <input id="otp-1" type="text" inputmode="numeric" maxlength="1" value="8" aria-label="Digit 2" class="otp-box w-full text-center bg-surface-container-low border border-outline-variant rounded py-3 font-headline text-headline-md text-on-surface tabular-nums focus:border-primary focus:ring-0">
+                <input id="otp-2" type="text" inputmode="numeric" maxlength="1" value="2" aria-label="Digit 3" class="otp-box w-full text-center bg-surface-container-low border border-outline-variant rounded py-3 font-headline text-headline-md text-on-surface tabular-nums focus:border-primary focus:ring-0">
+                <input id="otp-3" type="text" inputmode="numeric" maxlength="1" value="9" aria-label="Digit 4" class="otp-box w-full text-center bg-surface-container-low border border-outline-variant rounded py-3 font-headline text-headline-md text-on-surface tabular-nums focus:border-primary focus:ring-0">
+                <input id="otp-4" type="text" inputmode="numeric" maxlength="1" value="1" aria-label="Digit 5" class="otp-box w-full text-center bg-surface-container-low border border-outline-variant rounded py-3 font-headline text-headline-md text-on-surface tabular-nums focus:border-primary focus:ring-0">
+                <input id="otp-5" type="text" inputmode="numeric" maxlength="1" value="6" aria-label="Digit 6" class="otp-box w-full text-center bg-surface-container-low border border-outline-variant rounded py-3 font-headline text-headline-md text-on-surface tabular-nums focus:border-primary focus:ring-0">
+              </div>
+
+              <span id="otp-inline-err" data-design-text-token="body-md" class="hidden font-body text-body-md text-error">Please enter all 6 digits of your verification code.</span>
+            </div>
+
+            <!-- Resend OTP & Countdown row -->
+            <div class="flex items-center justify-between gap-2 p-3 bg-surface-container-low border border-outline-variant rounded">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Didn&#39;t receive the code?</span>
+              <button id="resend-btn" type="button" onclick="handleResendOtp()" class="font-label text-label-sm text-primary hover:underline uppercase tracking-wider">
+                <span data-design-text-token="label-sm">Resend OTP</span>
+              </button>
+            </div>
+
+            <button id="verify-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary py-3.5 px-gutter-lg rounded font-label text-label-lg uppercase tracking-wider transition-colors duration-state-change ease-state-change hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+              <span id="verify-btn-icon" class="material-symbols-outlined text-title-md hidden animate-spin" aria-hidden="true">progress_activity</span>
+              <span id="verify-btn-label" data-design-text-token="label-lg">Verify</span>
+              <span id="verify-btn-arrow" class="material-symbols-outlined text-title-md" aria-hidden="true">verified_user</span>
+            </button>
+
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+              <a href="../fitzone-forgot-password/FITZONEForgotPassword.html" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+                <span data-design-text-token="label-lg">Change Email</span>
+              </a>
+              <a href="../fitzone-reset-password/FITZONEResetPassword.html" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-primary hover:underline uppercase tracking-wider">
+                <span data-design-text-token="label-sm">Next: Reset</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
+              </a>
+            </div>
+          </form>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const otpBoxes = Array.from(document.querySelectorAll('.otp-box'));
+    const otpBanner = document.getElementById('otp-banner');
+    const otpBannerIcon = document.getElementById('otp-banner-icon');
+    const otpBannerTitle = document.getElementById('otp-banner-title');
+    const otpBannerText = document.getElementById('otp-banner-text');
+    const otpInlineErr = document.getElementById('otp-inline-err');
+    const verifyBtn = document.getElementById('verify-btn');
+    const verifyBtnIcon = document.getElementById('verify-btn-icon');
+    const verifyBtnLabel = document.getElementById('verify-btn-label');
+    const verifyBtnArrow = document.getElementById('verify-btn-arrow');
+    const timerEl = document.getElementById('otp-timer');
+
+    let secondsLeft = 105;
+    setInterval(() => {
+      if (secondsLeft > 0) {
+        secondsLeft -= 1;
+        const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+        const secs = String(secondsLeft % 60).padStart(2, '0');
+        timerEl.textContent = `EXPIRES IN ${mins}:${secs}`;
+      } else {
+        timerEl.textContent = 'CODE EXPIRED';
+      }
+    }, 1000);
+
+    otpBoxes.forEach((box, idx) => {
+      box.addEventListener('input', (e) => {
+        box.value = box.value.replace(/\D/g, '').slice(0, 1);
+        if (box.value && idx < otpBoxes.length - 1) {
+          otpBoxes[idx + 1].focus();
+        }
+      });
+      box.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !box.value && idx > 0) {
+          otpBoxes[idx - 1].focus();
+        }
+      });
+    });
+
+    function resetOtpUI() {
+      otpBanner.classList.add('hidden');
+      otpBanner.classList.remove('bg-primary/10', 'border-primary/40', 'bg-error/10', 'border-error/40');
+      otpInlineErr.classList.add('hidden');
+      otpBoxes.forEach((b) => b.classList.remove('border-error'));
+      verifyBtn.disabled = false;
+      verifyBtn.classList.remove('bg-surface-container-highest', 'text-on-surface-variant');
+      verifyBtn.classList.add('bg-primary', 'text-on-primary', 'hover:bg-primary-hover');
+      verifyBtnIcon.classList.add('hidden');
+      verifyBtnArrow.classList.remove('hidden');
+      verifyBtnLabel.textContent = 'Verify';
+    }
+
+    function setOtpState(state, btn) {
+      document.querySelectorAll('.state-btn').forEach((b) => {
+        b.classList.remove('bg-primary', 'text-on-primary');
+        b.classList.add('bg-transparent', 'text-on-surface-variant');
+      });
+      if (btn) {
+        btn.classList.add('bg-primary', 'text-on-primary');
+        btn.classList.remove('bg-transparent', 'text-on-surface-variant');
+      }
+
+      resetOtpUI();
+
+      if (state === 'loading') {
+        verifyBtn.disabled = true;
+        verifyBtn.classList.remove('bg-primary', 'text-on-primary', 'hover:bg-primary-hover');
+        verifyBtn.classList.add('bg-surface-container-highest', 'text-on-surface-variant');
+        verifyBtnIcon.classList.remove('hidden');
+        verifyBtnArrow.classList.add('hidden');
+        verifyBtnLabel.textContent = 'Verifying Code...';
+      } else if (state === 'success') {
+        otpBanner.classList.remove('hidden');
+        otpBanner.classList.add('bg-primary/10', 'border-primary/40');
+        otpBannerIcon.textContent = 'check_circle';
+        otpBannerIcon.className = 'material-symbols-outlined text-title-md text-primary shrink-0 mt-0.5';
+        otpBannerTitle.textContent = 'Code Verified';
+        otpBannerTitle.className = 'font-label text-label-lg text-primary';
+        otpBannerText.textContent = 'Identity confirmed. Proceed to create your new FITZONE password.';
+      } else if (state === 'error') {
+        otpBoxes.forEach((b) => b.classList.add('border-error'));
+        otpInlineErr.classList.remove('hidden');
+        otpBanner.classList.remove('hidden');
+        otpBanner.classList.add('bg-error/10', 'border-error/40');
+        otpBannerIcon.textContent = 'error';
+        otpBannerIcon.className = 'material-symbols-outlined text-title-md text-error shrink-0 mt-0.5';
+        otpBannerTitle.textContent = 'Invalid or Expired Code';
+        otpBannerTitle.className = 'font-label text-label-lg text-error';
+        otpBannerText.textContent = 'The 6-digit code entered does not match or has expired. Request a new OTP.';
+      }
+    }
+
+    function handleResendOtp() {
+      secondsLeft = 120;
+      timerEl.textContent = 'EXPIRES IN 02:00';
+      resetOtpUI();
+      otpBanner.classList.remove('hidden');
+      otpBanner.classList.add('bg-primary/10', 'border-primary/40');
+      otpBannerIcon.textContent = 'mark_email_read';
+      otpBannerIcon.className = 'material-symbols-outlined text-title-md text-primary shrink-0 mt-0.5';
+      otpBannerTitle.textContent = 'New OTP Dispatched';
+      otpBannerTitle.className = 'font-label text-label-lg text-primary';
+      otpBannerText.textContent = 'A fresh 6-digit verification code has been sent to anurag.k@fitzone.in.';
+    }
+
+    function handleOtpSubmit(e) {
+      e.preventDefault();
+      const code = otpBoxes.map((b) => b.value).join('');
+      if (code.length < 6) {
+        setOtpState('error', document.querySelectorAll('.state-btn')[3]);
+        return;
+      }
+      setOtpState('loading', document.querySelectorAll('.state-btn')[1]);
+      setTimeout(() => {
+        setOtpState('success', document.querySelectorAll('.state-btn')[2]);
+      }, 900);
+    }
+  </script>
+
+
+</body></html>

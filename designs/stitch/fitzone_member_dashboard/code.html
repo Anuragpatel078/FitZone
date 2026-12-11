@@ -1,0 +1,775 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FITZONE — Member Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-black': '#0B0D0B',
+        'charcoal': '#151815',
+        'neon-lime': '#C8F31D',
+        'on-neon-lime': '#0B0D0B',
+        'muted-gray': '#AAACA7',
+        'primary': '#C8F31D',
+        'on-primary': '#0B0D0B',
+        'primary-hover': '#DCFF65',
+        'on-primary-hover': '#0B0D0B',
+        'surface': '#0B0D0B',
+        'on-surface': '#FFFFFF',
+        'surface-container-low': '#121512',
+        'surface-container': '#151815',
+        'surface-container-high': '#191C19',
+        'surface-container-highest': '#2E312E',
+        'on-surface-variant': '#AAACA7',
+        'outline': '#454844',
+        'outline-variant': '#2E312E',
+        'error': '#FF5449',
+        'on-error': '#0B0D0B',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'metric': ['"Alatsi"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['72px', { lineHeight: '74px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg': ['52px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '600' }],
+        'metric-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'metric-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'media-zoom': '350ms',
+        'drawer-slide': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'media-zoom': '0ms',
+        'drawer-slide': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'media-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-slide': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex w-64 shrink-0 flex-col justify-between bg-deep-black border-r border-outline-variant">
+      <div class="flex flex-col">
+        <!-- FITZONE Logo -->
+        <div class="h-16 px-gutter-lg border-b border-outline-variant flex items-center justify-between">
+          <a href="../fitzone-landing/FITZONELanding.html" class="flex items-center gap-gutter-sm">
+            <svg class="w-7 h-7 text-primary shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="28" height="28" stroke="currentColor" stroke-width="2.5"></rect>
+              <path d="M9 10H23V14H13.5V16.5H20.5V20.5H13.5V24H9V10Z" fill="currentColor"></path>
+            </svg>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase tracking-tight">FITZONE</span>
+          </a>
+          <span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary border border-primary/40 font-label text-label-sm uppercase">Member</span>
+        </div>
+
+        <!-- Sidebar Navigation -->
+        <nav aria-label="Member Dashboard Navigation" class="p-gutter-md flex flex-col gap-1">
+          <a href="#dashboard-top" onclick="setActiveNav(this)" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded bg-surface-container-high border-l-2 border-primary text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+          </a>
+          <a href="#my-membership" onclick="setActiveNav(this)" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">badge</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">My Membership</span>
+          </a>
+          <a href="#buy-membership" onclick="setActiveNav(this)" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">card_membership</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Buy Membership</span>
+          </a>
+          <a href="#attendance" onclick="setActiveNav(this)" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">qr_code_scanner</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Attendance</span>
+          </a>
+          <a href="#workout-plans" onclick="setActiveNav(this)" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fitness_center</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Workout Plans</span>
+          </a>
+          <a href="#my-trainer" onclick="setActiveNav(this)" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">sports</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">My Trainer</span>
+          </a>
+          <a href="#payment-history" onclick="setActiveNav(this)" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Payment History</span>
+          </a>
+          <a href="#notifications" onclick="setActiveNav(this)" class="flex items-center justify-between px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Notifications</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded-sm bg-primary text-on-primary font-label text-label-sm tabular-nums">4</span>
+          </a>
+          <a href="#my-profile" onclick="setActiveNav(this)" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">My Profile</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Logout -->
+      <div class="p-gutter-md border-t border-outline-variant">
+        <a href="../fitzone-auth/FITZONEAuth.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Mobile / Tablet Sidebar Drawer -->
+    <div id="mobile-sidebar" class="hidden fixed inset-0 z-50 bg-deep-black/80 lg:hidden">
+      <aside class="w-72 min-h-[1024px] bg-deep-black border-r border-outline-variant flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div>
+          <div class="h-16 px-gutter-lg border-b border-outline-variant flex items-center justify-between">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">FITZONE</span>
+            <button type="button" onclick="toggleMobileSidebar()" aria-label="Close navigation" class="w-9 h-9 bg-surface-container border border-outline-variant rounded flex items-center justify-center text-on-surface">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+            </button>
+          </div>
+          <nav aria-label="Mobile Member Navigation" class="p-gutter-md flex flex-col gap-1">
+            <a href="#dashboard-top" onclick="toggleMobileSidebar()" class="px-3 py-2.5 rounded bg-surface-container-high border-l-2 border-primary text-on-surface font-label text-label-lg">Dashboard</a>
+            <a href="#my-membership" onclick="toggleMobileSidebar()" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">My Membership</a>
+            <a href="#buy-membership" onclick="toggleMobileSidebar()" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Buy Membership</a>
+            <a href="#attendance" onclick="toggleMobileSidebar()" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Attendance</a>
+            <a href="#workout-plans" onclick="toggleMobileSidebar()" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Workout Plans</a>
+            <a href="#my-trainer" onclick="toggleMobileSidebar()" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">My Trainer</a>
+            <a href="#payment-history" onclick="toggleMobileSidebar()" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Payment History</a>
+            <a href="#notifications" onclick="toggleMobileSidebar()" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">Notifications</a>
+            <a href="#my-profile" onclick="toggleMobileSidebar()" class="px-3 py-2.5 rounded text-on-surface-variant font-label text-label-lg">My Profile</a>
+            <a href="../fitzone-auth/FITZONEAuth.html" class="px-3 py-2.5 rounded text-primary font-label text-label-lg">Logout</a>
+          </nav>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Dashboard Header -->
+      <header id="dashboard-top" class="sticky top-0 z-30 bg-deep-black/95 border-b border-outline-variant px-page-margin py-3 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <button type="button" onclick="toggleMobileSidebar()" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 bg-surface-container border border-outline-variant rounded text-on-surface hover:border-primary shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+          <div class="flex flex-col min-w-0">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase tracking-tight truncate">Welcome back, Anurag!</h1>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Thursday, 10 Dec 2026</span>
+          </div>
+        </div>
+
+        <!-- Right Header Controls -->
+        <div class="flex items-center gap-gutter-md shrink-0 relative">
+          <!-- Notification Bell -->
+          <a href="#notifications" aria-label="View 4 unread notifications" class="relative w-10 h-10 bg-surface-container border border-outline-variant rounded flex items-center justify-center text-on-surface hover:border-primary hover:text-primary transition-colors">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+          </a>
+
+          <!-- Profile Dropdown Trigger -->
+          <button type="button" onclick="toggleProfileMenu()" aria-expanded="false" aria-controls="profile-dropdown" class="flex items-center gap-gutter-sm bg-surface-container border border-outline-variant rounded p-1.5 pr-3 hover:border-primary transition-colors">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC8p0RDZFp2nQakL4sTKZFI3kvXIOfXjzqB8S94Dc58YQloAj_36_WM_G0iL687a0rz5eVOzgGN8GTIMuPqRNCpx-ksNIAJS4_-r4ZvdFnSvPG1isLvy2HldmLS6Tt7jrFvVFMUUp5IRSE_ImO4IYDMz853YLLd33D8IKQlnKCN8KcchYkWadqKT32vthZ3Ov-AyxhVrzi8R5l2aAyoLBgImJXmOCp7M6X0mOrrgcjLWd_BWwks4Q" alt="Anurag Kulkarni" class="w-8 h-8 rounded-full object-cover border border-outline">
+            <span data-design-text-token="label-lg" class="hidden sm:inline font-label text-label-lg text-on-surface">Anurag K.</span>
+            <span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+
+          <!-- Profile Dropdown Menu -->
+          <div id="profile-dropdown" class="hidden absolute right-0 top-14 w-48 bg-surface-container border border-outline rounded p-1.5 z-50">
+            <a href="#my-profile" onclick="toggleProfileMenu()" class="block px-3 py-2 rounded-sm font-body text-body-md text-on-surface hover:bg-surface-container-high hover:text-primary">My Profile</a>
+            <a href="#my-membership" onclick="toggleProfileMenu()" class="block px-3 py-2 rounded-sm font-body text-body-md text-on-surface hover:bg-surface-container-high hover:text-primary">My Membership</a>
+            <a href="../fitzone-auth/FITZONEAuth.html" class="block px-3 py-2 rounded-sm font-body text-body-md text-error hover:bg-surface-container-high">Logout</a>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Dashboard Body -->
+      <main class="flex-1 p-page-margin md:p-gutter-xl flex flex-col gap-gutter-xl max-w-[1200px] w-full mx-auto">
+
+        <!-- Toast Feedback -->
+        <div id="member-toast" class="hidden p-gutter-md bg-surface-container-high border border-primary rounded flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">check_circle</span>
+            <p id="member-toast-text" data-design-text-token="body-md" class="font-body text-body-md text-on-surface"></p>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;member-toast&#39;).classList.add(&#39;hidden&#39;)" aria-label="Dismiss" class="text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- 3. MEMBERSHIP OVERVIEW & 4. QUICK STATISTICS -->
+        <section id="my-membership" class="flex flex-col gap-gutter-lg">
+          <!-- Prominent Membership Card -->
+          <article class="bg-surface-container border border-primary/50 rounded p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+            <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">ACTIVE MEMBERSHIP PASS</span>
+                  <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">6 Months Membership</h2>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-sm bg-primary/15 text-primary border border-primary/40 font-label text-label-sm uppercase tracking-widest">
+                  <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+                  <span data-design-text-token="label-sm">ACTIVE</span>
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md border-y border-outline-variant py-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Start Date</span>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">15 Aug 2026</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Expiry Date</span>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">14 Feb 2027</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Remaining</span>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-primary tabular-nums">66 Days</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Membership ID</span>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">FZ-4819</span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-gutter-md">
+                <button type="button" onclick="openDetailsModal()" class="inline-flex items-center gap-gutter-xs bg-surface-container-high text-on-surface border border-outline px-gutter-lg py-3 rounded font-label text-label-lg uppercase tracking-wider hover:border-primary hover:text-primary transition-colors">
+                  <span data-design-text-token="label-lg">View Membership Details</span>
+                </button>
+                <!-- COMPONENT: button-primary -->
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="selectPlan(&#39;6 Months Membership&#39;, &#39;₹4,999 / 6 months&#39;)" class="inline-flex items-center gap-gutter-xs bg-primary text-on-primary px-gutter-lg py-3 rounded font-label text-label-lg uppercase tracking-wider hover:bg-primary-hover transition-colors">
+                  <span data-design-text-token="label-lg">Renew Membership</span>
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- QR Code for Gym Attendance -->
+            <div class="lg:col-span-4 flex flex-col items-center justify-center p-gutter-lg bg-surface-container-low border border-outline-variant rounded gap-gutter-sm">
+              <div class="bg-on-surface p-3 rounded">
+                <svg class="w-28 h-28 text-deep-black" viewBox="0 0 36 36" fill="currentColor" aria-label="Member Attendance QR Code">
+                  <path d="M2 2h10v10H2V2zm2 2v6h6V4H4zm2 2h2v2H6V6zm18-4h10v10H24V2zm2 2v6h6V4h-6zm2 2h2v2h-2V6zM2 24h10v10H2V24zm2 2v6h6v-6H4zm2 2h2v2H6v-2zm8-26h2v4h-2V2zm4 0h4v2h-4V2zm-4 6h4v2h-4V8zm6-2h2v4h-2V6zM2 14h4v2H2v-2zm6 0h4v4H8v-4zm6 0h2v2h-2v-2zm4 0h4v2h-4v-2zm6 0h4v4h-4v-4zm6 0h4v2h-4v-2zM2 18h4v4H2v-4zm12 0h4v4h-4v-4zm6 2h4v2h-4v-2zm10-2h4v4h-4v-4zm-16 6h4v2h-4v-2zm6 0h4v4h-4v-4zm6 0h4v2h-4v-2zm-12 6h2v4h-2v-4zm4 2h4v2h-4v-2zm6-2h4v4h-4v-4zm6 2h4v2h-4v-2z"></path>
+                </svg>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface uppercase tracking-widest">Scan at Club Gate</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">ID: FZ-MEM-2026-4819</span>
+            </div>
+          </article>
+
+          <!-- 4. QUICK STATISTICS -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 border border-outline-variant rounded bg-surface-container divide-y lg:divide-y-0 lg:divide-x divide-outline-variant">
+            <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Total Gym Visits</span>
+              <span id="stat-total-visits" data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-on-surface tabular-nums">148</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Since Aug 2026</span>
+            </div>
+            <div class="p-gutter-lg flex flex-col gap-gutter-xs border-l border-outline-variant lg:border-l-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">This Month&#39;s Visits</span>
+              <span id="stat-month-visits" data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-primary tabular-nums">18</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Dec 2026 streak</span>
+            </div>
+            <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Remaining Days</span>
+              <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-on-surface tabular-nums">66</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Expires 14 Feb 2027</span>
+            </div>
+            <div class="p-gutter-lg flex flex-col gap-gutter-xs border-l border-outline-variant lg:border-l-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Membership Status</span>
+              <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-primary">ACTIVE</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">All-zone access</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. ATTENDANCE SECTION & 7. MY TRAINER -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+          <!-- 5. Attendance Section -->
+          <section id="attendance" class="lg:col-span-7 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+            <header class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">ATTENDANCE LOG</span>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Recent Gym Check-ins</h2>
+              </div>
+              <button type="button" onclick="triggerQrCheckIn()" class="inline-flex items-center gap-gutter-xs bg-primary text-on-primary px-gutter-md py-2.5 rounded font-label text-label-lg uppercase tracking-wider hover:bg-primary-hover transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">qr_code_scanner</span>
+                <span data-design-text-token="label-lg">QR Check-in</span>
+              </button>
+            </header>
+
+            <!-- Monthly Attendance Summary -->
+            <div class="p-gutter-md bg-surface-container-low border border-outline-variant rounded flex items-center justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Monthly Attendance Summary</span>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">18 sessions completed in December (82% target)</span>
+              </div>
+              <span class="material-symbols-outlined text-primary text-headline-md shrink-0" aria-hidden="true">trending_up</span>
+            </div>
+
+            <!-- Attendance History Table -->
+            <div class="overflow-x-auto border border-outline-variant rounded">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-surface-container-low border-b border-outline-variant">
+                    <th data-design-text-token="label-sm" class="py-2.5 px-4 font-label text-label-sm text-on-surface-variant uppercase">Date</th>
+                    <th data-design-text-token="label-sm" class="py-2.5 px-4 font-label text-label-sm text-on-surface-variant uppercase">Check-in Time</th>
+                    <th data-design-text-token="label-sm" class="py-2.5 px-4 font-label text-label-sm text-on-surface-variant uppercase">Zone</th>
+                    <th data-design-text-token="label-sm" class="py-2.5 px-4 font-label text-label-sm text-on-surface-variant uppercase text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="attendance-body" class="divide-y divide-outline-variant">
+                  <tr>
+                    <td class="py-3 px-4 font-body text-body-md text-on-surface tabular-nums">09 Dec 2026</td>
+                    <td class="py-3 px-4 font-body text-body-md text-on-surface-variant tabular-nums">06:42 AM</td>
+                    <td class="py-3 px-4 font-body text-body-md text-on-surface-variant">Strength Floor</td>
+                    <td class="py-3 px-4 text-right"><span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary font-label text-label-sm uppercase">Checked In</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 px-4 font-body text-body-md text-on-surface tabular-nums">08 Dec 2026</td>
+                    <td class="py-3 px-4 font-body text-body-md text-on-surface-variant tabular-nums">06:35 AM</td>
+                    <td class="py-3 px-4 font-body text-body-md text-on-surface-variant">Cardio &amp; Turf</td>
+                    <td class="py-3 px-4 text-right"><span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary font-label text-label-sm uppercase">Checked In</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 px-4 font-body text-body-md text-on-surface tabular-nums">06 Dec 2026</td>
+                    <td class="py-3 px-4 font-body text-body-md text-on-surface-variant tabular-nums">07:15 AM</td>
+                    <td class="py-3 px-4 font-body text-body-md text-on-surface-variant">Functional Rig</td>
+                    <td class="py-3 px-4 text-right"><span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary font-label text-label-sm uppercase">Checked In</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 px-4 font-body text-body-md text-on-surface tabular-nums">05 Dec 2026</td>
+                    <td class="py-3 px-4 font-body text-body-md text-on-surface-variant tabular-nums">06:50 AM</td>
+                    <td class="py-3 px-4 font-body text-body-md text-on-surface-variant">Strength Floor</td>
+                    <td class="py-3 px-4 text-right"><span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary font-label text-label-sm uppercase">Checked In</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 7. MY TRAINER -->
+          <section id="my-trainer" class="lg:col-span-5 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+            <header class="flex flex-col gap-gutter-xs border-b border-outline-variant pb-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">ASSIGNED COACH</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">My Trainer</h2>
+            </header>
+
+            <div class="flex items-start gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDUVZo_RjIkdnXNBAn_9FjhrfrM8xAoH4zWfI7u2DbHwlOT67RmH5t8Z3xXicpCAQoUuvnhY7fZUb7G_8uV1g1q7TpDeqJd1YLj4osMA2zl7RFTPZ4FCp5vteI05jnmQVdqBQqarOVan4yqik03AZRctwN0GKyWXLYcUns1Yk-lR0H4iPrV0-s_cEdEi1VrAC40uB9fTvSWrusVN3t0g6o0f6j12CEDUyvoSg90JryX1NrGHH9VZclr" alt="Marcus Vance" class="w-24 h-28 rounded object-cover object-top border border-outline-variant shrink-0">
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Marcus Vance</h3>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-wider">Strength &amp; Powerlifting</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">10 Years Experience • CSCS Certified</span>
+              </div>
+            </div>
+
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+              Next check-in scheduled for Saturday at 07:30 AM: barbell squat depth review and 6-week hypertrophy block adjustments.
+            </p>
+
+            <button type="button" onclick="openTrainerContactModal()" class="w-full inline-flex items-center justify-center gap-gutter-xs bg-surface-container-high text-on-surface border border-outline py-3 px-gutter-lg rounded font-label text-label-lg uppercase tracking-wider hover:border-primary hover:text-primary transition-colors">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">chat</span>
+              <span data-design-text-token="label-lg">Contact Trainer</span>
+            </button>
+          </section>
+        </div>
+
+        <!-- 6. WORKOUT PLANS -->
+        <section id="workout-plans" class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">WEEKLY SPLIT</span>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">Workout Plans</h2>
+            </div>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Programmed by Coach Marcus Vance</span>
+          </header>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+            <article class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Monday</span>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Chest &amp; Triceps</h3>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">6 exercises • 55 min</span>
+            </article>
+            <article class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Tuesday</span>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Back &amp; Biceps</h3>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">6 exercises • 60 min</span>
+            </article>
+            <article class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Wednesday</span>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Legs</h3>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">7 exercises • 65 min</span>
+            </article>
+            <article class="bg-surface-container-high border border-primary rounded p-gutter-md flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">Thursday</span>
+                <span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary font-label text-label-sm uppercase">Today</span>
+              </div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Shoulders</h3>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">5 exercises • 45 min</span>
+            </article>
+            <article class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Friday</span>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Cardio &amp; Core</h3>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">5 exercises • 40 min</span>
+            </article>
+            <article class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Saturday</span>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Full Body</h3>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">8 exercises • 60 min</span>
+            </article>
+            <article class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs sm:col-span-2">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Sunday</span>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Rest &amp; Recovery</h3>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Active mobility, hydration &amp; sleep recovery • 0 exercises</span>
+            </article>
+          </div>
+        </section>
+
+        <!-- 8. MEMBERSHIP PURCHASE SECTION -->
+        <section id="buy-membership" class="flex flex-col gap-gutter-lg">
+          <header class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">UPGRADE OR RENEW</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">Membership Plans</h2>
+          </header>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg items-stretch">
+            <!-- Monthly Membership -->
+            <article class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col justify-between gap-gutter-lg h-full">
+              <div class="flex flex-col gap-gutter-md">
+                <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Monthly Membership</h3>
+                <div class="flex items-baseline gap-1 border-b border-outline-variant pb-gutter-md">
+                  <span data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface tabular-nums">₹999</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">/ month</span>
+                </div>
+                <ul class="flex flex-col gap-gutter-sm">
+                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">check</span><span class="font-body text-body-md text-on-surface">All Strength, Cardio &amp; Turf zones</span></li>
+                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">check</span><span class="font-body text-body-md text-on-surface">Locker room &amp; recovery lounge</span></li>
+                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">check</span><span class="font-body text-body-md text-on-surface">Flexible monthly billing</span></li>
+                </ul>
+              </div>
+              <button type="button" onclick="selectPlan(&#39;Monthly Membership&#39;, &#39;₹999 / month&#39;)" class="w-full bg-surface-container-high text-on-surface border border-outline py-3 rounded font-label text-label-lg uppercase tracking-wider hover:border-primary hover:text-primary transition-colors">
+                <span data-design-text-token="label-lg">Select Plan</span>
+              </button>
+            </article>
+
+            <!-- 6 Months Membership (Most Popular) -->
+            <article class="bg-surface-container-high border border-primary rounded p-gutter-xl flex flex-col justify-between gap-gutter-lg h-full">
+              <div class="flex flex-col gap-gutter-md">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">6 Months Membership</h3>
+                  <span class="px-2.5 py-1 rounded-sm bg-primary/15 text-primary border border-primary/40 font-label text-label-sm uppercase shrink-0">Most Popular</span>
+                </div>
+                <div class="flex items-baseline gap-1 border-b border-outline-variant pb-gutter-md">
+                  <span data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-primary tabular-nums">₹4,999</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">/ 6 months</span>
+                </div>
+                <ul class="flex flex-col gap-gutter-sm">
+                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">check</span><span class="font-body text-body-md text-on-surface">Everything in Monthly Membership</span></li>
+                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">check</span><span class="font-body text-body-md text-on-surface">2 private Personal Training sessions</span></li>
+                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">check</span><span class="font-body text-body-md text-on-surface">Unlimited group conditioning classes</span></li>
+                </ul>
+              </div>
+              <button type="button" onclick="selectPlan(&#39;6 Months Membership&#39;, &#39;₹4,999 / 6 months&#39;)" class="w-full bg-primary text-on-primary py-3 rounded font-label text-label-lg uppercase tracking-wider hover:bg-primary-hover transition-colors">
+                <span data-design-text-token="label-lg">Select Plan</span>
+              </button>
+            </article>
+
+            <!-- 1 Year Membership -->
+            <article class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col justify-between gap-gutter-lg h-full">
+              <div class="flex flex-col gap-gutter-md">
+                <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">1 Year Membership</h3>
+                <div class="flex items-baseline gap-1 border-b border-outline-variant pb-gutter-md">
+                  <span data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface tabular-nums">₹8,999</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">/ year</span>
+                </div>
+                <ul class="flex flex-col gap-gutter-sm">
+                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">check</span><span class="font-body text-body-md text-on-surface">Everything in 6 Months Membership</span></li>
+                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">check</span><span class="font-body text-body-md text-on-surface">6 private Personal Training sessions</span></li>
+                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">check</span><span class="font-body text-body-md text-on-surface">2 monthly guest passes &amp; locker</span></li>
+                </ul>
+              </div>
+              <button type="button" onclick="selectPlan(&#39;1 Year Membership&#39;, &#39;₹8,999 / year&#39;)" class="w-full bg-surface-container-high text-on-surface border border-outline py-3 rounded font-label text-label-lg uppercase tracking-wider hover:border-primary hover:text-primary transition-colors">
+                <span data-design-text-token="label-lg">Select Plan</span>
+              </button>
+            </article>
+          </div>
+        </section>
+
+        <!-- 9. PAYMENT HISTORY -->
+        <section id="payment-history" class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="flex flex-col gap-gutter-xs border-b border-outline-variant pb-gutter-md">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">BILLING &amp; INVOICES</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">Payment History</h2>
+          </header>
+
+          <div class="overflow-x-auto border border-outline-variant rounded">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-container-low border-b border-outline-variant">
+                  <th data-design-text-token="label-sm" class="py-3 px-4 font-label text-label-sm text-on-surface-variant uppercase">Transaction ID</th>
+                  <th data-design-text-token="label-sm" class="py-3 px-4 font-label text-label-sm text-on-surface-variant uppercase">Membership Plan</th>
+                  <th data-design-text-token="label-sm" class="py-3 px-4 font-label text-label-sm text-on-surface-variant uppercase">Payment Date</th>
+                  <th data-design-text-token="label-sm" class="py-3 px-4 font-label text-label-sm text-on-surface-variant uppercase">Amount</th>
+                  <th data-design-text-token="label-sm" class="py-3 px-4 font-label text-label-sm text-on-surface-variant uppercase">Status</th>
+                  <th data-design-text-token="label-sm" class="py-3 px-4 font-label text-label-sm text-on-surface-variant uppercase text-right">Receipt</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <tr>
+                  <td class="py-3.5 px-4 font-body text-body-md text-on-surface tabular-nums">TXN-904812</td>
+                  <td class="py-3.5 px-4 font-title text-title-md text-on-surface">6 Months Membership</td>
+                  <td class="py-3.5 px-4 font-body text-body-md text-on-surface-variant tabular-nums">15 Aug 2026</td>
+                  <td class="py-3.5 px-4 font-title text-title-md text-primary tabular-nums">₹4,999</td>
+                  <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary font-label text-label-sm uppercase">Paid</span></td>
+                  <td class="py-3.5 px-4 text-right"><button type="button" onclick="showToast(&#39;Receipt TXN-904812 opened for download.&#39;)" class="px-3 py-1 rounded bg-surface-container-high border border-outline text-on-surface hover:border-primary font-label text-label-sm uppercase">Download Receipt</button></td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 px-4 font-body text-body-md text-on-surface tabular-nums">TXN-882104</td>
+                  <td class="py-3.5 px-4 font-title text-title-md text-on-surface">Monthly Membership</td>
+                  <td class="py-3.5 px-4 font-body text-body-md text-on-surface-variant tabular-nums">15 Jul 2026</td>
+                  <td class="py-3.5 px-4 font-title text-title-md text-on-surface tabular-nums">₹999</td>
+                  <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary font-label text-label-sm uppercase">Paid</span></td>
+                  <td class="py-3.5 px-4 text-right"><button type="button" onclick="showToast(&#39;Receipt TXN-882104 opened for download.&#39;)" class="px-3 py-1 rounded bg-surface-container-high border border-outline text-on-surface hover:border-primary font-label text-label-sm uppercase">Download Receipt</button></td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 px-4 font-body text-body-md text-on-surface tabular-nums">TXN-851930</td>
+                  <td class="py-3.5 px-4 font-title text-title-md text-on-surface">Monthly Membership</td>
+                  <td class="py-3.5 px-4 font-body text-body-md text-on-surface-variant tabular-nums">15 Jun 2026</td>
+                  <td class="py-3.5 px-4 font-title text-title-md text-on-surface tabular-nums">₹999</td>
+                  <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary font-label text-label-sm uppercase">Paid</span></td>
+                  <td class="py-3.5 px-4 text-right"><button type="button" onclick="showToast(&#39;Receipt TXN-851930 opened for download.&#39;)" class="px-3 py-1 rounded bg-surface-container-high border border-outline text-on-surface hover:border-primary font-label text-label-sm uppercase">Download Receipt</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 10. NOTIFICATIONS & 11. MY PROFILE -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+          <!-- 10. Notifications -->
+          <section id="notifications" class="lg:col-span-5 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between border-b border-outline-variant pb-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">ALERTS</span>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Notifications</h2>
+              </div>
+              <span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary font-label text-label-sm uppercase">4 New</span>
+            </header>
+
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="p-gutter-md bg-surface-container-low border-l-2 border-primary rounded-r flex flex-col gap-1">
+                <span class="font-label text-label-sm text-primary uppercase">Expiry Reminder</span>
+                <p class="font-body text-body-md text-on-surface">Your 6 Months Membership expires in 66 days on 14 Feb 2027.</p>
+              </div>
+              <div class="p-gutter-md bg-surface-container-low border border-outline-variant rounded flex flex-col gap-1">
+                <span class="font-label text-label-sm text-on-surface-variant uppercase">Payment Confirmation</span>
+                <p class="font-body text-body-md text-on-surface">Payment of ₹4,999 confirmed for 6 Months Membership (TXN-904812).</p>
+              </div>
+              <div class="p-gutter-md bg-surface-container-low border border-outline-variant rounded flex flex-col gap-1">
+                <span class="font-label text-label-sm text-on-surface-variant uppercase">Workout Update</span>
+                <p class="font-body text-body-md text-on-surface">Marcus Vance updated your Thursday Shoulders progression block.</p>
+              </div>
+              <div class="p-gutter-md bg-surface-container-low border border-outline-variant rounded flex flex-col gap-1">
+                <span class="font-label text-label-sm text-on-surface-variant uppercase">Gym Announcement</span>
+                <p class="font-body text-body-md text-on-surface">New Concept2 SkiErgs installed in the Cardio Zone this week.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 11. My Profile -->
+          <section id="my-profile" class="lg:col-span-7 bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+            <header class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
+              <div class="flex items-center gap-gutter-md">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrC8p0RDZFp2nQakL4sTKZFI3kvXIOfXjzqB8S94Dc58YQloAj_36_WM_G0iL687a0rz5eVOzgGN8GTIMuPqRNCpx-ksNIAJS4_-r4ZvdFnSvPG1isLvy2HldmLS6Tt7jrFvVFMUUp5IRSE_ImO4IYDMz853YLLd33D8IKQlnKCN8KcchYkWadqKT32vthZ3Ov-AyxhVrzi8R5l2aAyoLBgImJXmOCp7M6X0mOrrgcjLWd_BWwks4Q" alt="Anurag Kulkarni" class="w-14 h-14 rounded-full object-cover border border-primary">
+                <div class="flex flex-col">
+                  <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">My Profile</h2>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Member ID: FZ-MEM-2026-4819</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" onclick="openPasswordModal()" class="px-gutter-md py-2 rounded bg-surface-container-high border border-outline text-on-surface hover:border-primary font-label text-label-sm uppercase">Change Password</button>
+                <button type="button" onclick="saveProfile()" class="px-gutter-md py-2 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-sm uppercase">Edit Profile</button>
+              </div>
+            </header>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="prof-name" class="font-label text-label-lg text-on-surface">Full Name</label>
+                <input id="prof-name" type="text" value="Anurag Kulkarni" class="bg-surface-container-low border border-outline-variant rounded px-3.5 py-2.5 text-body-md text-on-surface focus:border-primary focus:ring-0">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="prof-email" class="font-label text-label-lg text-on-surface">Email</label>
+                <input id="prof-email" type="email" value="anurag.kulkarni@example.com" class="bg-surface-container-low border border-outline-variant rounded px-3.5 py-2.5 text-body-md text-on-surface focus:border-primary focus:ring-0">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="prof-phone" class="font-label text-label-lg text-on-surface">Phone</label>
+                <input id="prof-phone" type="tel" value="+91 98765 43210" class="bg-surface-container-low border border-outline-variant rounded px-3.5 py-2.5 text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-0">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="prof-dob" class="font-label text-label-lg text-on-surface">Date of Birth</label>
+                <input id="prof-dob" type="text" value="18 May 1996" class="bg-surface-container-low border border-outline-variant rounded px-3.5 py-2.5 text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-0">
+              </div>
+              <div class="flex flex-col gap-gutter-xs sm:col-span-2">
+                <label for="prof-gender" class="font-label text-label-lg text-on-surface">Gender</label>
+                <input id="prof-gender" type="text" value="Male" class="bg-surface-container-low border border-outline-variant rounded px-3.5 py-2.5 text-body-md text-on-surface focus:border-primary focus:ring-0">
+              </div>
+            </div>
+          </section>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: Membership Details / Contact Trainer / Change Password -->
+  <div id="member-modal" class="hidden fixed inset-0 z-50 bg-deep-black/80 flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true">
+    <div class="bg-surface-container border border-outline rounded w-full max-w-md p-gutter-xl flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <h3 id="member-modal-title" class="font-headline text-headline-md text-on-surface uppercase">Details</h3>
+        <button type="button" onclick="document.getElementById(&#39;member-modal&#39;).classList.add(&#39;hidden&#39;)" aria-label="Close" class="text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <div id="member-modal-body" class="font-body text-body-md text-on-surface-variant flex flex-col gap-gutter-md"></div>
+    </div>
+  </div>
+
+  <script>
+    function toggleMobileSidebar() {
+      document.getElementById('mobile-sidebar').classList.toggle('hidden');
+    }
+
+    function toggleProfileMenu() {
+      document.getElementById('profile-dropdown').classList.toggle('hidden');
+    }
+
+    function setActiveNav(el) {
+      document.querySelectorAll('aside nav a').forEach(a => {
+        a.classList.remove('bg-surface-container-high', 'border-l-2', 'border-primary', 'text-on-surface');
+        a.classList.add('text-on-surface-variant');
+      });
+      el.classList.add('bg-surface-container-high', 'border-l-2', 'border-primary', 'text-on-surface');
+      el.classList.remove('text-on-surface-variant');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('member-toast');
+      document.getElementById('member-toast-text').textContent = msg;
+      toast.classList.remove('hidden');
+    }
+
+    function triggerQrCheckIn() {
+      const total = document.getElementById('stat-total-visits');
+      const month = document.getElementById('stat-month-visits');
+      total.textContent = parseInt(total.textContent, 10) + 1;
+      month.textContent = parseInt(month.textContent, 10) + 1;
+      const tbody = document.getElementById('attendance-body');
+      const row = document.createElement('tr');
+      row.innerHTML = '<td class="py-3 px-4 font-body text-body-md text-on-surface tabular-nums">10 Dec 2026</td><td class="py-3 px-4 font-body text-body-md text-on-surface-variant tabular-nums">Just Now</td><td class="py-3 px-4 font-body text-body-md text-on-surface-variant">Main Gate QR</td><td class="py-3 px-4 text-right"><span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary font-label text-label-sm uppercase">Checked In</span></td>';
+      tbody.prepend(row);
+      showToast('QR Check-in recorded for 10 Dec 2026. Welcome to your session, Anurag!');
+    }
+
+    function selectPlan(name, price) {
+      showToast('Selected ' + name + ' (' + price + '). Proceed to payment confirmation.');
+    }
+
+    function saveProfile() {
+      showToast('Profile details updated for ' + document.getElementById('prof-name').value + '.');
+    }
+
+    function openDetailsModal() {
+      document.getElementById('member-modal-title').textContent = '6 Months Membership';
+      document.getElementById('member-modal-body').innerHTML = `
+        <p>Plan ID: <strong class="text-on-surface">FZ-MEM-2026-4819</strong> • Status: <strong class="text-primary">ACTIVE</strong></p>
+        <ul class="flex flex-col gap-2">
+          <li>• Unlimited Strength, Cardio &amp; Functional zones</li>
+          <li>• 2 private Personal Training sessions (1 remaining)</li>
+          <li>• Unlimited group conditioning &amp; turf classes</li>
+        </ul>
+      `;
+      document.getElementById('member-modal').classList.remove('hidden');
+    }
+
+    function openTrainerContactModal() {
+      document.getElementById('member-modal-title').textContent = 'Message Marcus Vance';
+      document.getElementById('member-modal-body').innerHTML = `
+        <textarea rows="3" placeholder="Hi Marcus, can we review my Thursday shoulder press weights?" class="bg-surface-container-low border border-outline-variant rounded px-3 py-2 text-body-md text-on-surface focus:border-primary focus:ring-0"></textarea>
+        <button type="button" onclick="document.getElementById('member-modal').classList.add('hidden'); showToast('Message sent to Coach Marcus Vance.');" class="bg-primary text-on-primary py-2.5 rounded font-label text-label-lg uppercase">Send Message</button>
+      `;
+      document.getElementById('member-modal').classList.remove('hidden');
+    }
+
+    function openPasswordModal() {
+      document.getElementById('member-modal-title').textContent = 'Change Password';
+      document.getElementById('member-modal-body').innerHTML = `
+        <input type="password" placeholder="Current Password" class="bg-surface-container-low border border-outline-variant rounded px-3 py-2 text-body-md text-on-surface" />
+        <input type="password" placeholder="New Password" class="bg-surface-container-low border border-outline-variant rounded px-3 py-2 text-body-md text-on-surface" />
+        <button type="button" onclick="document.getElementById('member-modal').classList.add('hidden'); showToast('Password updated successfully.');" class="bg-primary text-on-primary py-2.5 rounded font-label text-label-lg uppercase">Update Password</button>
+      `;
+      document.getElementById('member-modal').classList.remove('hidden');
+    }
+  </script>
+
+
+</body></html>

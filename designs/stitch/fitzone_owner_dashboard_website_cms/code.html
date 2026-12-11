@@ -1,0 +1,995 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FITZONE — Owner Dashboard &amp; Website CMS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-black': '#0B0D0B',
+        'charcoal': '#151815',
+        'neon-lime': '#C8F31D',
+        'on-neon-lime': '#0B0D0B',
+        'muted-gray': '#AAACA7',
+        'primary': '#C8F31D',
+        'on-primary': '#0B0D0B',
+        'primary-hover': '#DCFF65',
+        'on-primary-hover': '#0B0D0B',
+        'surface': '#0B0D0B',
+        'on-surface': '#FFFFFF',
+        'surface-container-low': '#121512',
+        'surface-container': '#151815',
+        'surface-container-high': '#191C19',
+        'surface-container-highest': '#2E312E',
+        'on-surface-variant': '#AAACA7',
+        'outline': '#454844',
+        'outline-variant': '#2E312E',
+        'error': '#FF5449',
+        'on-error': '#0B0D0B',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'metric': ['"Alatsi"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['72px', { lineHeight: '74px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg': ['52px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '600' }],
+        'metric-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'metric-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'media-zoom': '350ms',
+        'drawer-slide': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'media-zoom': '0ms',
+        'drawer-slide': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'media-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-slide': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex w-64 shrink-0 flex-col justify-between bg-deep-black border-r border-outline-variant">
+      <div class="flex flex-col">
+        <!-- Brand Header -->
+        <div class="h-16 px-gutter-lg border-b border-outline-variant flex items-center justify-between">
+          <a href="../fitzone-landing/FITZONELanding.html" class="flex items-center gap-gutter-sm">
+            <svg class="w-7 h-7 text-primary shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="28" height="28" stroke="currentColor" stroke-width="2.5"></rect>
+              <path d="M9 10H23V14H13.5V16.5H20.5V20.5H13.5V24H9V10Z" fill="currentColor"></path>
+            </svg>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase tracking-tight">FITZONE</span>
+          </a>
+          <span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary border border-primary/40 font-label text-label-sm uppercase">Owner</span>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav aria-label="Owner Dashboard Navigation" class="p-gutter-md flex flex-col gap-1">
+          <a href="#cms-overview" onclick="setActiveNav(this)" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+          </a>
+          <a href="#cms-overview" onclick="setActiveNav(this)" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Members</span>
+          </a>
+          <a href="#section-plans" onclick="setActiveNav(this)" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">card_membership</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Membership Plans</span>
+          </a>
+          <a href="#section-trainers" onclick="setActiveNav(this)" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">sports</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Trainers</span>
+          </a>
+          <a href="#section-facilities" onclick="setActiveNav(this)" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fitness_center</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Facilities</span>
+          </a>
+          <a href="#cms-overview" onclick="setActiveNav(this)" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fact_check</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Attendance</span>
+          </a>
+          <a href="#cms-overview" onclick="setActiveNav(this)" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Payments &amp; Revenue</span>
+          </a>
+          <a href="#section-about" onclick="setActiveNav(this)" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded bg-surface-container-high border-l-2 border-primary text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">web</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Website Content</span>
+          </a>
+          <a href="#section-media" onclick="setActiveNav(this)" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_library</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Media &amp; Gallery</span>
+          </a>
+          <a href="#section-contact" onclick="setActiveNav(this)" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Gym Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="p-gutter-md border-t border-outline-variant flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-full bg-surface-container-high border border-primary/40 flex items-center justify-center text-primary font-label text-label-sm">AV</div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Arjun Verma</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Club Owner</span>
+          </div>
+        </div>
+        <a href="../fitzone-auth/FITZONEAuth.html" class="inline-flex items-center gap-gutter-xs text-on-surface-variant hover:text-primary font-label text-label-sm uppercase tracking-wider pt-1">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-sm">Sign Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Mobile Sidebar Drawer -->
+    <div id="mobile-sidebar" class="hidden fixed inset-0 z-50 bg-deep-black/80 lg:hidden">
+      <aside class="w-72 min-h-[1024px] bg-deep-black border-r border-outline-variant flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div>
+          <div class="h-16 px-gutter-lg border-b border-outline-variant flex items-center justify-between">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">FITZONE OWNER</span>
+            <button type="button" onclick="toggleMobileSidebar()" aria-label="Close sidebar" class="w-9 h-9 bg-surface-container border border-outline-variant rounded flex items-center justify-center text-on-surface">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+            </button>
+          </div>
+          <nav aria-label="Mobile Owner Navigation" class="p-gutter-md flex flex-col gap-1">
+            <a href="#cms-overview" onclick="toggleMobileSidebar()" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant">Dashboard</a>
+            <a href="#cms-overview" onclick="toggleMobileSidebar()" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant">Members</a>
+            <a href="#section-plans" onclick="toggleMobileSidebar()" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant">Membership Plans</a>
+            <a href="#section-trainers" onclick="toggleMobileSidebar()" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant">Trainers</a>
+            <a href="#section-facilities" onclick="toggleMobileSidebar()" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant">Facilities</a>
+            <a href="#cms-overview" onclick="toggleMobileSidebar()" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant">Attendance</a>
+            <a href="#cms-overview" onclick="toggleMobileSidebar()" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant">Payments &amp; Revenue</a>
+            <a href="#section-about" onclick="toggleMobileSidebar()" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded bg-surface-container-high border-l-2 border-primary text-on-surface">Website Content</a>
+            <a href="#section-media" onclick="toggleMobileSidebar()" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant">Media &amp; Gallery</a>
+            <a href="#section-contact" onclick="toggleMobileSidebar()" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-on-surface-variant">Gym Settings</a>
+          </nav>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-30 bg-deep-black/95 border-b border-outline-variant px-page-margin py-3 flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <button type="button" onclick="toggleMobileSidebar()" aria-label="Open navigation sidebar" class="lg:hidden inline-flex items-center justify-center w-10 h-10 bg-surface-container border border-outline-variant rounded text-on-surface hover:border-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+          <div class="flex flex-col">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase tracking-tight">Website Content Management</h1>
+            <span id="publish-status-text" data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-wider">Live • fitzoneclub.in</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <button type="button" onclick="openPreviewModal()" class="inline-flex items-center gap-gutter-xs bg-surface-container text-on-surface border border-outline px-gutter-md py-2 rounded font-label text-label-lg hover:border-primary hover:text-primary transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+            <span data-design-text-token="label-lg">Preview</span>
+          </button>
+          <button type="button" onclick="saveAllChanges(false)" class="inline-flex items-center gap-gutter-xs bg-surface-container-high text-on-surface border border-outline px-gutter-md py-2 rounded font-label text-label-lg hover:border-primary transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
+            <span data-design-text-token="label-lg">Save Draft</span>
+          </button>
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="saveAllChanges(true)" class="inline-flex items-center gap-gutter-xs bg-primary text-on-primary px-gutter-lg py-2 rounded font-label text-label-lg uppercase tracking-wider hover:bg-primary-hover transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">publish</span>
+            <span data-design-text-token="label-lg">Publish</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content Container -->
+      <main class="flex-1 p-page-margin md:p-gutter-xl flex flex-col gap-gutter-xl max-w-[1200px] w-full mx-auto">
+
+        <!-- Toast Feedback Banner -->
+        <div id="cms-toast" class="hidden p-gutter-md bg-surface-container-high border border-primary rounded flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">check_circle</span>
+            <p id="cms-toast-text" data-design-text-token="body-md" class="font-body text-body-md text-on-surface"></p>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;cms-toast&#39;).classList.add(&#39;hidden&#39;)" aria-label="Dismiss notification" class="text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Club Overview KPI Strip -->
+        <section id="cms-overview" class="grid grid-cols-2 lg:grid-cols-4 border border-outline-variant rounded bg-surface-container divide-y lg:divide-y-0 lg:divide-x divide-outline-variant">
+          <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Active Members</span>
+            <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-primary tabular-nums">2,418</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">+124 this month</span>
+          </div>
+          <div class="p-gutter-lg flex flex-col gap-gutter-xs border-l border-outline-variant lg:border-l-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Monthly Revenue</span>
+            <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-on-surface tabular-nums">₹18.4L</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">94% renewal rate</span>
+          </div>
+          <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Today Check-ins</span>
+            <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-on-surface tabular-nums">412</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Peak hour: 18:00</span>
+          </div>
+          <div class="p-gutter-lg flex flex-col gap-gutter-xs border-l border-outline-variant lg:border-l-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Website Status</span>
+            <span data-design-text-token="metric-lg" class="font-metric text-metric-lg-mobile md:text-metric-lg text-primary tabular-nums">LIVE</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">4 sections editable</span>
+          </div>
+        </section>
+
+        <!-- Quick Section Jump Bar -->
+        <nav aria-label="CMS Sections" class="flex flex-wrap items-center gap-gutter-xs p-1.5 bg-surface-container border border-outline-variant rounded">
+          <a href="#section-about" class="px-3 py-1.5 rounded-sm bg-surface-container-high text-on-surface font-label text-label-sm uppercase tracking-wider hover:text-primary">A. About Gym</a>
+          <a href="#section-facilities" class="px-3 py-1.5 rounded-sm text-on-surface-variant hover:text-primary font-label text-label-sm uppercase tracking-wider">B. Facilities</a>
+          <a href="#section-plans" class="px-3 py-1.5 rounded-sm text-on-surface-variant hover:text-primary font-label text-label-sm uppercase tracking-wider">C. Plans</a>
+          <a href="#section-trainers" class="px-3 py-1.5 rounded-sm text-on-surface-variant hover:text-primary font-label text-label-sm uppercase tracking-wider">D. Trainers</a>
+          <a href="#section-contact" class="px-3 py-1.5 rounded-sm text-on-surface-variant hover:text-primary font-label text-label-sm uppercase tracking-wider">E. Contact</a>
+          <a href="#section-media" class="px-3 py-1.5 rounded-sm text-on-surface-variant hover:text-primary font-label text-label-sm uppercase tracking-wider">F. Media</a>
+          <a href="#section-preview" class="px-3 py-1.5 rounded-sm text-on-surface-variant hover:text-primary font-label text-label-sm uppercase tracking-wider">G. Publish</a>
+        </nav>
+
+        <!-- A. ABOUT GYM EDITOR -->
+        <section id="section-about" class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">SECTION A</span>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">About Gym Editor</h2>
+            </div>
+            <button type="button" onclick="saveSection(&#39;About Gym&#39;)" class="bg-surface-container-high text-on-surface border border-outline px-gutter-md py-2 rounded font-label text-label-lg hover:border-primary hover:text-primary transition-colors">
+              <span data-design-text-token="label-lg">Save About</span>
+            </button>
+          </header>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
+            <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="cms-gym-name" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Gym Name</label>
+                  <input id="cms-gym-name" type="text" value="FITZONE" class="bg-surface-container-low border border-outline-variant rounded px-3.5 py-2.5 text-body-md text-on-surface focus:border-primary focus:ring-0">
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="cms-gym-tagline" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Brand Tagline</label>
+                  <input id="cms-gym-tagline" type="text" value="TRANSFORM YOUR LIMITS." class="bg-surface-container-low border border-outline-variant rounded px-3.5 py-2.5 text-body-md text-on-surface focus:border-primary focus:ring-0">
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="cms-about-desc" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">About Description</label>
+                <textarea id="cms-about-desc" rows="3" class="bg-surface-container-low border border-outline-variant rounded px-3.5 py-2.5 text-body-md text-on-surface focus:border-primary focus:ring-0">FITZONE eliminates distractions. Across 28,000 square feet of acoustic-damped training floor, you get competition-grade lifting platforms, a dedicated metabolic turf lane, and precision climate control.</textarea>
+              </div>
+
+              <!-- Editable Statistics & Achievements -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md pt-gutter-xs">
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="stat-members" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Members</label>
+                  <input id="stat-members" type="text" value="2,400+" class="bg-surface-container-low border border-outline-variant rounded px-3 py-2 text-title-md text-primary tabular-nums focus:border-primary focus:ring-0">
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="stat-trainers" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Trainers</label>
+                  <input id="stat-trainers" type="text" value="28" class="bg-surface-container-low border border-outline-variant rounded px-3 py-2 text-title-md text-on-surface tabular-nums focus:border-primary focus:ring-0">
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="stat-equipment" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Equipment</label>
+                  <input id="stat-equipment" type="text" value="140+" class="bg-surface-container-low border border-outline-variant rounded px-3 py-2 text-title-md text-on-surface tabular-nums focus:border-primary focus:ring-0">
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="stat-years" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Years</label>
+                  <input id="stat-years" type="text" value="12" class="bg-surface-container-low border border-outline-variant rounded px-3 py-2 text-title-md text-on-surface tabular-nums focus:border-primary focus:ring-0">
+                </div>
+              </div>
+            </div>
+
+            <!-- Upload Gym Photos -->
+            <div class="lg:col-span-5 flex flex-col gap-gutter-sm">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">About Section Photo</span>
+              <div class="border border-outline-variant rounded overflow-hidden bg-surface-container-low">
+                <img id="about-photo-preview" src="https://lh3.googleusercontent.com/aida/ALJJyrAgLAuijVSob8H0MRGW8zmQyeUqhPLvGPtUB8pFqZTsAn6ucNVsezLpv7LxAm9GHHEMWXJsgNb9cidIT-f3s3D1LPGBvomNAdrNAfgJew6a4iaHQkLi4PNTFZIX5Nq9YF93MYKlTDq9BIQvRQhNnxuU2WuYkPoCn7RuMSQ7YHKWZcTIKJaqfritA8892k4a7iC5yohNMXts62AMfcHd8eFEJs7F35Ydd7ZwSULRoo1t6EdjQyOEw-aYRM6anWFs_g" alt="About FITZONE floor" class="w-full aspect-[4/3] object-cover">
+                <div class="p-gutter-md border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant truncate">about_gym_environment.jpg</span>
+                  <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container-high border border-outline text-on-surface hover:border-primary hover:text-primary font-label text-label-sm uppercase">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload</span>
+                    <span data-design-text-token="label-sm">Upload Photo</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="previewUploadedImage(this, &#39;about-photo-preview&#39;)">
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- B. FACILITIES MANAGER -->
+        <section id="section-facilities" class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">SECTION B</span>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">Facilities Manager</h2>
+            </div>
+            <button type="button" onclick="openFacilityModal()" class="inline-flex items-center gap-gutter-xs bg-primary text-on-primary px-gutter-md py-2 rounded font-label text-label-lg uppercase tracking-wider hover:bg-primary-hover transition-colors">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg">Add Facility</span>
+            </button>
+          </header>
+
+          <div id="facilities-grid" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+            <!-- Rendered by JS -->
+          </div>
+        </section>
+
+        <!-- C. MEMBERSHIP PLAN MANAGER -->
+        <section id="section-plans" class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">SECTION C</span>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">Membership Plan Manager</h2>
+            </div>
+            <button type="button" onclick="openPlanModal()" class="inline-flex items-center gap-gutter-xs bg-primary text-on-primary px-gutter-md py-2 rounded font-label text-label-lg uppercase tracking-wider hover:bg-primary-hover transition-colors">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg">Add Plan</span>
+            </button>
+          </header>
+
+          <div class="overflow-x-auto border border-outline-variant rounded">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-container-low border-b border-outline-variant">
+                  <th data-design-text-token="label-sm" class="py-3 px-4 font-label text-label-sm text-on-surface-variant uppercase">Plan Name</th>
+                  <th data-design-text-token="label-sm" class="py-3 px-4 font-label text-label-sm text-on-surface-variant uppercase">Price (INR)</th>
+                  <th data-design-text-token="label-sm" class="py-3 px-4 font-label text-label-sm text-on-surface-variant uppercase">Duration</th>
+                  <th data-design-text-token="label-sm" class="py-3 px-4 font-label text-label-sm text-on-surface-variant uppercase">Benefits</th>
+                  <th data-design-text-token="label-sm" class="py-3 px-4 font-label text-label-sm text-on-surface-variant uppercase">Status</th>
+                  <th data-design-text-token="label-sm" class="py-3 px-4 font-label text-label-sm text-on-surface-variant uppercase text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="plans-table-body" class="divide-y divide-outline-variant">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- D. TRAINER MANAGER -->
+        <section id="section-trainers" class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">SECTION D</span>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">Trainer Manager</h2>
+            </div>
+            <button type="button" onclick="openTrainerModal()" class="inline-flex items-center gap-gutter-xs bg-primary text-on-primary px-gutter-md py-2 rounded font-label text-label-lg uppercase tracking-wider hover:bg-primary-hover transition-colors">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span>
+              <span data-design-text-token="label-lg">Add Trainer</span>
+            </button>
+          </header>
+
+          <div id="trainers-grid" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+            <!-- Rendered by JS -->
+          </div>
+        </section>
+
+        <!-- E. CONTACT INFORMATION EDITOR -->
+        <section id="section-contact" class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">SECTION E</span>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">Contact Information Editor</h2>
+            </div>
+            <button type="button" onclick="saveSection(&#39;Contact Information&#39;)" class="bg-surface-container-high text-on-surface border border-outline px-gutter-md py-2 rounded font-label text-label-lg hover:border-primary hover:text-primary transition-colors">
+              <span data-design-text-token="label-lg">Save Contact</span>
+            </button>
+          </header>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs md:col-span-2">
+              <label for="cms-address" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Gym Address</label>
+              <input id="cms-address" type="text" value="740 Indiranagar 100 Feet Road, Bengaluru 560038" class="bg-surface-container-low border border-outline-variant rounded px-3.5 py-2.5 text-body-md text-on-surface focus:border-primary focus:ring-0">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="cms-phone" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Phone Number</label>
+              <input id="cms-phone" type="tel" value="+91 80 4120 8890" class="bg-surface-container-low border border-outline-variant rounded px-3.5 py-2.5 text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-0">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="cms-email" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Email Address</label>
+              <input id="cms-email" type="email" value="hello@fitzoneclub.in" class="bg-surface-container-low border border-outline-variant rounded px-3.5 py-2.5 text-body-md text-on-surface focus:border-primary focus:ring-0">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="cms-hours" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Opening Hours</label>
+              <input id="cms-hours" type="text" value="Mon – Sun: 05:00 – 23:00" class="bg-surface-container-low border border-outline-variant rounded px-3.5 py-2.5 text-body-md text-on-surface focus:border-primary focus:ring-0">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="cms-instagram" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Instagram URL</label>
+              <input id="cms-instagram" type="url" value="https://instagram.com/fitzoneclub.in" class="bg-surface-container-low border border-outline-variant rounded px-3.5 py-2.5 text-body-md text-on-surface focus:border-primary focus:ring-0">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="cms-youtube" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">YouTube URL</label>
+              <input id="cms-youtube" type="url" value="https://youtube.com/@fitzoneclub" class="bg-surface-container-low border border-outline-variant rounded px-3.5 py-2.5 text-body-md text-on-surface focus:border-primary focus:ring-0">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="cms-x" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">X (Twitter) URL</label>
+              <input id="cms-x" type="url" value="https://x.com/fitzoneclub" class="bg-surface-container-low border border-outline-variant rounded px-3.5 py-2.5 text-body-md text-on-surface focus:border-primary focus:ring-0">
+            </div>
+          </div>
+        </section>
+
+        <!-- F. WEBSITE MEDIA MANAGER -->
+        <section id="section-media" class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">SECTION F</span>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">Website Media Manager</h2>
+            </div>
+            <label class="cursor-pointer inline-flex items-center gap-gutter-xs bg-primary text-on-primary px-gutter-md py-2 rounded font-label text-label-lg uppercase tracking-wider hover:bg-primary-hover transition-colors">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_photo_alternate</span>
+              <span data-design-text-token="label-lg">Upload Gallery Image</span>
+              <input type="file" accept="image/*" class="hidden" onchange="addGalleryImage(this)">
+            </label>
+          </header>
+
+          <!-- Hero Banner Slot -->
+          <div class="border border-outline-variant rounded overflow-hidden bg-surface-container-low">
+            <div class="p-gutter-md border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary border border-primary/40 font-label text-label-sm uppercase">Hero Banner</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">16:9 Full-Width Landing Background</span>
+              </div>
+              <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container-high border border-outline text-on-surface hover:border-primary hover:text-primary font-label text-label-sm uppercase">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">swap_horiz</span>
+                <span data-design-text-token="label-sm">Replace Hero</span>
+                <input type="file" accept="image/*" class="hidden" onchange="previewUploadedImage(this, &#39;hero-banner-preview&#39;)">
+              </label>
+            </div>
+            <img id="hero-banner-preview" src="https://lh3.googleusercontent.com/aida/ALJJyrAqn6FwPMsDuVuR1AnpxA4NYZPBP4iS6PRmVSITSimNJhVfTXAl6XLIkIWHcTqbIpRUOH1DEVdIQLFw7CKbHw2TymRKcJO7cesnK-1CruYdOOrDcqG1ON-w0w4g0J9-vzT5OGCLa4YTIEUg4kARvad2ZW1zIU5kZ3N3VYr730IfgPxUxVyGE-ZujKZgr8fkda7auLK8wxFYC0QM4_KiASXg6F72819ttT_O4m7Fut2e_Skk" alt="Hero Banner Preview" class="w-full h-56 object-cover">
+          </div>
+
+          <!-- Gallery Grid -->
+          <div id="media-gallery-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md">
+            <!-- Rendered by JS -->
+          </div>
+        </section>
+
+        <!-- G. WEBSITE PREVIEW & PUBLISH -->
+        <section id="section-preview" class="bg-surface-container border border-primary/50 rounded p-gutter-xl flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs max-w-xl">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">SECTION G — WEBSITE PREVIEW</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">Review &amp; Publish Changes</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+              Preview your updated About stats, facilities, INR membership plans, trainers, and contact details before pushing live to fitzoneclub.in.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-md shrink-0">
+            <button type="button" onclick="openPreviewModal()" class="inline-flex items-center gap-gutter-xs bg-surface-container-high text-on-surface border border-outline px-gutter-lg py-3 rounded font-label text-label-lg uppercase tracking-wider hover:border-primary hover:text-primary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              <span data-design-text-token="label-lg">Preview Website</span>
+            </button>
+            <button type="button" onclick="saveAllChanges(false)" class="inline-flex items-center gap-gutter-xs bg-surface-container-high text-on-surface border border-outline px-gutter-lg py-3 rounded font-label text-label-lg uppercase tracking-wider hover:border-primary">
+              <span data-design-text-token="label-lg">Save Changes</span>
+            </button>
+            <button type="button" onclick="saveAllChanges(true)" class="inline-flex items-center gap-gutter-xs bg-primary text-on-primary px-gutter-xl py-3 rounded font-label text-label-lg uppercase tracking-wider hover:bg-primary-hover">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">publish</span>
+              <span data-design-text-token="label-lg">Publish Changes</span>
+            </button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: Add/Edit Facility -->
+  <div id="facility-modal" class="hidden fixed inset-0 z-50 bg-deep-black/80 flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true">
+    <div class="bg-surface-container border border-outline rounded w-full max-w-md p-gutter-xl flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <h3 id="facility-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Edit Facility</h3>
+        <button type="button" onclick="closeModal(&#39;facility-modal&#39;)" aria-label="Close" class="text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <form onsubmit="saveFacilityForm(event)" class="flex flex-col gap-gutter-md">
+        <input type="hidden" id="facility-edit-idx" value="-1">
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="facility-name" class="font-label text-label-lg text-on-surface">Facility Name</label>
+          <input id="facility-name" type="text" required class="bg-surface-container-low border border-outline-variant rounded px-3 py-2 text-body-md text-on-surface focus:border-primary focus:ring-0">
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="facility-desc" class="font-label text-label-lg text-on-surface">Description</label>
+          <textarea id="facility-desc" rows="3" required class="bg-surface-container-low border border-outline-variant rounded px-3 py-2 text-body-md text-on-surface focus:border-primary focus:ring-0"></textarea>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label class="font-label text-label-lg text-on-surface">Facility Image</label>
+          <input id="facility-img-input" type="file" accept="image/*" class="text-body-md text-on-surface-variant">
+        </div>
+        <button type="submit" class="bg-primary text-on-primary py-3 rounded font-label text-label-lg uppercase tracking-wider hover:bg-primary-hover">Save Facility</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add/Edit Plan -->
+  <div id="plan-modal" class="hidden fixed inset-0 z-50 bg-deep-black/80 flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true">
+    <div class="bg-surface-container border border-outline rounded w-full max-w-md p-gutter-xl flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <h3 id="plan-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Edit Membership Plan</h3>
+        <button type="button" onclick="closeModal(&#39;plan-modal&#39;)" aria-label="Close" class="text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <form onsubmit="savePlanForm(event)" class="flex flex-col gap-gutter-md">
+        <input type="hidden" id="plan-edit-idx" value="-1">
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="plan-name" class="font-label text-label-lg text-on-surface">Plan Name</label>
+          <input id="plan-name" type="text" required class="bg-surface-container-low border border-outline-variant rounded px-3 py-2 text-body-md text-on-surface focus:border-primary focus:ring-0">
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="plan-price" class="font-label text-label-lg text-on-surface">Price (₹)</label>
+            <input id="plan-price" type="text" required placeholder="₹4,999" class="bg-surface-container-low border border-outline-variant rounded px-3 py-2 text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-0">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="plan-duration" class="font-label text-label-lg text-on-surface">Duration</label>
+            <input id="plan-duration" type="text" required placeholder="6 months" class="bg-surface-container-low border border-outline-variant rounded px-3 py-2 text-body-md text-on-surface focus:border-primary focus:ring-0">
+          </div>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="plan-benefits" class="font-label text-label-lg text-on-surface">Key Benefits</label>
+          <textarea id="plan-benefits" rows="2" required class="bg-surface-container-low border border-outline-variant rounded px-3 py-2 text-body-md text-on-surface focus:border-primary focus:ring-0"></textarea>
+        </div>
+        <label class="inline-flex items-center gap-gutter-sm">
+          <input id="plan-popular" type="checkbox" class="rounded-sm bg-surface-container-low border-outline text-primary focus:ring-primary">
+          <span class="font-body text-body-md text-on-surface">Highlight as Most Popular</span>
+        </label>
+        <button type="submit" class="bg-primary text-on-primary py-3 rounded font-label text-label-lg uppercase tracking-wider hover:bg-primary-hover">Save Plan</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add/Edit Trainer -->
+  <div id="trainer-modal" class="hidden fixed inset-0 z-50 bg-deep-black/80 flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true">
+    <div class="bg-surface-container border border-outline rounded w-full max-w-md p-gutter-xl flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <h3 id="trainer-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Edit Trainer</h3>
+        <button type="button" onclick="closeModal(&#39;trainer-modal&#39;)" aria-label="Close" class="text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <form onsubmit="saveTrainerForm(event)" class="flex flex-col gap-gutter-md">
+        <input type="hidden" id="trainer-edit-idx" value="-1">
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="trainer-name" class="font-label text-label-lg text-on-surface">Trainer Name</label>
+          <input id="trainer-name" type="text" required class="bg-surface-container-low border border-outline-variant rounded px-3 py-2 text-body-md text-on-surface focus:border-primary focus:ring-0">
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="trainer-spec" class="font-label text-label-lg text-on-surface">Specialization</label>
+            <input id="trainer-spec" type="text" required class="bg-surface-container-low border border-outline-variant rounded px-3 py-2 text-body-md text-on-surface focus:border-primary focus:ring-0">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="trainer-exp" class="font-label text-label-lg text-on-surface">Experience</label>
+            <input id="trainer-exp" type="text" required placeholder="8 yrs" class="bg-surface-container-low border border-outline-variant rounded px-3 py-2 text-body-md text-on-surface focus:border-primary focus:ring-0">
+          </div>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="trainer-bio" class="font-label text-label-lg text-on-surface">Bio</label>
+          <textarea id="trainer-bio" rows="2" required class="bg-surface-container-low border border-outline-variant rounded px-3 py-2 text-body-md text-on-surface focus:border-primary focus:ring-0"></textarea>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label class="font-label text-label-lg text-on-surface">Profile Photo</label>
+          <input id="trainer-img-input" type="file" accept="image/*" class="text-body-md text-on-surface-variant">
+        </div>
+        <button type="submit" class="bg-primary text-on-primary py-3 rounded font-label text-label-lg uppercase tracking-wider hover:bg-primary-hover">Save Trainer</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Delete Confirmation -->
+  <div id="confirm-delete-modal" class="hidden fixed inset-0 z-50 bg-deep-black/80 flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true">
+    <div class="bg-surface-container border border-error rounded w-full max-w-sm p-gutter-xl flex flex-col gap-gutter-md">
+      <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase">Confirm Deletion</h3>
+      <p id="confirm-delete-text" class="font-body text-body-md text-on-surface-variant"></p>
+      <div class="flex items-center justify-end gap-gutter-sm pt-gutter-xs">
+        <button type="button" onclick="closeModal(&#39;confirm-delete-modal&#39;)" class="px-gutter-md py-2 rounded bg-surface-container-high border border-outline text-on-surface font-label text-label-lg">Cancel</button>
+        <button type="button" onclick="executeDelete()" class="px-gutter-md py-2 rounded bg-error text-on-error font-label text-label-lg uppercase">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Website Preview -->
+  <div id="preview-modal" class="hidden fixed inset-0 z-50 bg-deep-black/85 flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true">
+    <div class="bg-surface-container border border-primary rounded w-full max-w-2xl p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary border border-primary/40 font-label text-label-sm uppercase">Live Preview</span>
+          <h3 id="preview-gym-title" class="font-headline text-headline-md text-on-surface uppercase">FITZONE — Website Snapshot</h3>
+        </div>
+        <button type="button" onclick="closeModal(&#39;preview-modal&#39;)" aria-label="Close preview" class="text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <div id="preview-body" class="flex flex-col gap-gutter-md">
+        <!-- Populated by JS -->
+      </div>
+      <div class="flex items-center justify-end gap-gutter-sm border-t border-outline-variant pt-gutter-md">
+        <button type="button" onclick="closeModal(&#39;preview-modal&#39;)" class="px-gutter-md py-2.5 rounded bg-surface-container-high border border-outline text-on-surface font-label text-label-lg">Close</button>
+        <button type="button" onclick="closeModal(&#39;preview-modal&#39;); saveAllChanges(true)" class="px-gutter-lg py-2.5 rounded bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider hover:bg-primary-hover">Publish Now</button>
+      </div>
+    </div>
+  </div>
+
+  <script data-stitch-original-script="b429e588accdebed===../../images/facility_strength.jpg|||c252aff25aa232a7===../../images/facility_cardio.jpg|||e0ccc5f5f6838acc===../../images/facility_personal.jpg|||7ecca6f237e459bd===../../images/facility_functional.jpg|||71a0d73f43f71f68===../../images/trainer_marcus.jpg|||3d35f613b1a7140f===../../images/trainer_elena.jpg|||31ef3ae8cdae0e63===../../images/trainer_devon.jpg|||04a10d25ba2bc0c1===../../images/trainer_sara.jpg|||03af057d1ae6bc13===../../images/about_gym_environment.jpg|||b429e588accdebed===../../images/facility_strength.jpg|||c252aff25aa232a7===../../images/facility_cardio.jpg|||7ecca6f237e459bd===../../images/facility_functional.jpg|||b429e588accdebed===../../images/facility_strength.jpg|||71a0d73f43f71f68===../../images/trainer_marcus.jpg">
+    const facilities = [
+      { name: 'Strength Training', desc: '16 competition power racks, calibrated steel plates, and custom dumbbell runs.', img: 'https://lh3.googleusercontent.com/aida/ALJJyrDjUGcYv0j_gUk8a6mm6SrxZAjMKVvqWB2NU1_E-l8jTqXRlI-CHtNjPB9DpFo8CUF-qeo_sijETpgoH676IL-nSGWCVFHv5wbhV1Frp68q9ZITsy8qdSMoeuP1naIJFZQqo9CANch63-ztGVXEAuM4Nu-5r1H9OiSdWBTRPD_uyYMwCkEaQyCmmqqljovu-cjOs7gCLNO_anoSKTUamr-uzrxuL188TPnaoaWYBU3cRUeX0lFPFXX56wK8hg' },
+      { name: 'Cardio Zone', desc: 'Non-motorized curved sprint treadmills, Concept2 rowers, and assault air bikes.', img: 'https://lh3.googleusercontent.com/aida/ALJJyrCRWy_97HEOANcWnJBl4lA9pV8uBlPtB5AuH9RrVRI6cgSsYNjRaYc6k_TfWk_kYieYOkt34sbalclnl4SyuXvmk2sZUraUvkcvj7JoXAf3BIzhuYO4IFzd7zK7tX4DLHsRo2TrdPkpR8DwwEvWpg1jiMLsGBE6HiOX6ABacQlFd55H5B5-fYQvTKt6E7e3u6wZWg_Xd02JxWnvEvd-WyEphrq6a4mZa1hxpKg3wCBpcY4nhEww0uRsey0' },
+      { name: 'Personal Training', desc: 'Private 1-on-1 coaching bays with biomechanics feedback and programming.', img: 'https://lh3.googleusercontent.com/aida/ALJJyrBV4m9nNDNR4ZXUvcG5NeWjeq1aiOWlkXuTr9qCqT8nRCY4lF6exPm4vWEL7K_GMJw3hq_pPhKCJEUsXiaF5fVa5TUjwnLku7f6JvjgVbU-ULewfqHWLYdppMgMKL6sHUR0A2oikY98N9stCx88IgsitX9aR3yVhE09vyZkvB9PvMQuzDU7Ey96u7lU_lgFfR6CQNEEMWADCML7ltNMUABBs704B42zMpIwnAtZOrHXQny65KlhfQUXUMsQQQ' },
+      { name: 'Functional Training', desc: '40-meter sprint turf, competition kettlebells, heavy sleds, and plyo rigs.', img: 'https://lh3.googleusercontent.com/aida/ALJJyrDbYtww1_VGoB-mucGmuiaKQfdqwEDwQnVBDeQSg2PpbgdICOoHz2jLfef2-lB7m4QWonBhC_1KypBx4NgKrUaR6xo49wVzcv3hvgUQucula9cgdOnrQURrEnQuNxaNNQvll5gpm1U7IIKaXjZ-uqextQfzmy1WO9DgBpxRTnzHXx1Qeg_DxEXYMk9GXHJzCIAULaMlb-j_sTwCTslZZv07nVHgXjA0Px53wq4EDcTZQsbOP5UXSwQdwi014kQ' }
+    ];
+
+    const plans = [
+      { name: 'Monthly Membership', price: '₹999', duration: 'month', benefits: 'Unlimited zones, recovery lounge, baseline check', enabled: true, popular: false },
+      { name: '6 Months Membership', price: '₹4,999', duration: '6 months', benefits: 'All zones, 2 PT sessions, unlimited turf classes', enabled: true, popular: true },
+      { name: '1 Year Membership', price: '₹8,999', duration: 'year', benefits: 'All zones, 6 PT sessions, 2 guest passes/mo, locker', enabled: true, popular: false }
+    ];
+
+    const trainers = [
+      { name: 'Marcus Vance', spec: 'Strength & Powerlifting', exp: '10 yrs', bio: 'CSCS coach specializing in competition deadlift and squat mechanics.', img: 'https://lh3.googleusercontent.com/aida/ALJJyrDUVZo_RjIkdnXNBAn_9FjhrfrM8xAoH4zWfI7u2DbHwlOT67RmH5t8Z3xXicpCAQoUuvnhY7fZUb7G_8uV1g1q7TpDeqJd1YLj4osMA2zl7RFTPZ4FCp5vteI05jnmQVdqBQqarOVan4yqik03AZRctwN0GKyWXLYcUns1Yk-lR0H4iPrV0-s_cEdEi1VrAC40uB9fTvSWrusVN3t0g6o0f6j12CEDUyvoSg90JryX1NrGHH9VZclr' },
+      { name: 'Elena Rostova', spec: 'HIIT & Conditioning', exp: '7 yrs', bio: 'Metabolic conditioning and endurance race preparation specialist.', img: 'https://lh3.googleusercontent.com/aida/ALJJyrChNJoeCmbAoAmEBWU_1ig8CFBMHFoyQFMJal6b2m4gBDN61hIwSMWZ2D4Vw3tv2FwOPyRuaOxhrVcq04AupDtsJfdLNr5fyalEdO_m66UWB8dizlNn0bnhlSyuP-wDRQekqP8VM1Ze76xgHsQc4Hm6VmJVk42AobCiEv8pTDc3WkYzwGxgLHDwOD7lsR8xv69oNfCQTEETNEiLxnG1hE9_3nm2G5qSLV1C6bwv_CEKK_4JAHGpHug' },
+      { name: 'Devon Brooks', spec: 'Olympic Weightlifting', exp: '9 yrs', bio: 'National-level weightlifting coach for snatch and clean & jerk.', img: 'https://lh3.googleusercontent.com/aida/ALJJyrAE4dPk7yGlm4D2p_QIYXPTHJCwBe9uGUva-ZpVIsBUvigluJmzHfvamXb8Al0rX8mxPaE3Gld9cH0gzlocqiOMvLN-MaVJZ-J8d2hQ_8Fgv0bwr8YYC4FPuA9t6lqg3Ch8ddn75xPJrcnRBOO23RytmGZ1iHzXkacPz6rUVMgjZVQH4YLJ4IVWJFRr5jOIKIVLmtIlVMkD3iQ9IOlAUHaHmkZZB7MMbV8yWNbbudHjdhg4OA6XTTh0' },
+      { name: 'Sara Lindqvist', spec: 'Mobility & Endurance', exp: '8 yrs', bio: 'Joint resilience, athletic mobility, and marathon strength programming.', img: 'https://lh3.googleusercontent.com/aida/ALJJyrCCZ4AqBGfOUsXKPO_snms9zvC0S2XbMCOnno-wIaQKewjfk7c6224hDxiZ8S1CIkO23R8QxAKJkLRgpJOcIHuXFYTnjtXPT2uphv2PUAsHeSscnwTq9azlYVcWJ-tHn646u5Am5Lqa3C5YWe4eNKvmSUL-cUlIBfT8c-afTy7Fr2gWwTNc63rjkqqCrIPxbwB_Z-u9QTlkjnMvyzfl2dAkyMEpLnj6dTU8a6OE2FaZ4TgOfg4OzA' }
+    ];
+
+    const galleryImages = [
+      { label: 'Training Floor', src: 'https://lh3.googleusercontent.com/aida/ALJJyrAgLAuijVSob8H0MRGW8zmQyeUqhPLvGPtUB8pFqZTsAn6ucNVsezLpv7LxAm9GHHEMWXJsgNb9cidIT-f3s3D1LPGBvomNAdrNAfgJew6a4iaHQkLi4PNTFZIX5Nq9YF93MYKlTDq9BIQvRQhNnxuU2WuYkPoCn7RuMSQ7YHKWZcTIKJaqfritA8892k4a7iC5yohNMXts62AMfcHd8eFEJs7F35Ydd7ZwSULRoo1t6EdjQyOEw-aYRM6anWFs_g' },
+      { label: 'Strength Zone', src: 'https://lh3.googleusercontent.com/aida/ALJJyrDjUGcYv0j_gUk8a6mm6SrxZAjMKVvqWB2NU1_E-l8jTqXRlI-CHtNjPB9DpFo8CUF-qeo_sijETpgoH676IL-nSGWCVFHv5wbhV1Frp68q9ZITsy8qdSMoeuP1naIJFZQqo9CANch63-ztGVXEAuM4Nu-5r1H9OiSdWBTRPD_uyYMwCkEaQyCmmqqljovu-cjOs7gCLNO_anoSKTUamr-uzrxuL188TPnaoaWYBU3cRUeX0lFPFXX56wK8hg' },
+      { label: 'Cardio Studio', src: 'https://lh3.googleusercontent.com/aida/ALJJyrCRWy_97HEOANcWnJBl4lA9pV8uBlPtB5AuH9RrVRI6cgSsYNjRaYc6k_TfWk_kYieYOkt34sbalclnl4SyuXvmk2sZUraUvkcvj7JoXAf3BIzhuYO4IFzd7zK7tX4DLHsRo2TrdPkpR8DwwEvWpg1jiMLsGBE6HiOX6ABacQlFd55H5B5-fYQvTKt6E7e3u6wZWg_Xd02JxWnvEvd-WyEphrq6a4mZa1hxpKg3wCBpcY4nhEww0uRsey0' },
+      { label: 'Turf & Sleds', src: 'https://lh3.googleusercontent.com/aida/ALJJyrDbYtww1_VGoB-mucGmuiaKQfdqwEDwQnVBDeQSg2PpbgdICOoHz2jLfef2-lB7m4QWonBhC_1KypBx4NgKrUaR6xo49wVzcv3hvgUQucula9cgdOnrQURrEnQuNxaNNQvll5gpm1U7IIKaXjZ-uqextQfzmy1WO9DgBpxRTnzHXx1Qeg_DxEXYMk9GXHJzCIAULaMlb-j_sTwCTslZZv07nVHgXjA0Px53wq4EDcTZQsbOP5UXSwQdwi014kQ' }
+    ];
+
+    let pendingDelete = null;
+
+    function renderFacilities() {
+      const grid = document.getElementById('facilities-grid');
+      grid.innerHTML = facilities.map((f, i) => `
+        <article class="bg-surface-container-low border border-outline-variant rounded overflow-hidden flex flex-col sm:flex-row">
+          <img src="${f.img}" alt="${f.name}" class="w-full sm:w-36 h-36 sm:h-auto object-cover shrink-0" />
+          <div class="p-gutter-md flex flex-col justify-between gap-gutter-sm flex-1">
+            <div>
+              <h3 class="font-title text-title-md text-on-surface">${f.name}</h3>
+              <p class="font-body text-body-md text-on-surface-variant">${f.desc}</p>
+            </div>
+            <div class="flex items-center gap-gutter-sm pt-1">
+              <button type="button" onclick="openFacilityModal(${i})" class="px-3 py-1 rounded bg-surface-container-high border border-outline text-on-surface hover:border-primary font-label text-label-sm uppercase">Edit</button>
+              <button type="button" onclick="confirmDelete('facility', ${i}, '${f.name}')" class="px-3 py-1 rounded bg-surface-container-high border border-outline-variant text-error hover:border-error font-label text-label-sm uppercase">Delete</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderPlans() {
+      const tbody = document.getElementById('plans-table-body');
+      tbody.innerHTML = plans.map((p, i) => `
+        <tr class="hover:bg-surface-container-low">
+          <td class="py-3.5 px-4">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="font-title text-title-md text-on-surface">${p.name}</span>
+              ${p.popular ? '<span class="px-2 py-0.5 rounded-sm bg-primary/15 text-primary border border-primary/40 font-label text-label-sm uppercase">Most Popular</span>' : ''}
+            </div>
+          </td>
+          <td class="py-3.5 px-4 font-title text-title-md text-primary tabular-nums">${p.price}</td>
+          <td class="py-3.5 px-4 font-body text-body-md text-on-surface-variant">/ ${p.duration}</td>
+          <td class="py-3.5 px-4 font-body text-body-md text-on-surface-variant max-w-xs">${p.benefits}</td>
+          <td class="py-3.5 px-4">
+            <button type="button" onclick="togglePlanStatus(${i})" class="px-2.5 py-1 rounded-sm border font-label text-label-sm uppercase ${p.enabled ? 'bg-primary/15 text-primary border-primary/40' : 'bg-surface-container-high text-on-surface-variant border-outline-variant'}">
+              ${p.enabled ? 'Enabled' : 'Disabled'}
+            </button>
+          </td>
+          <td class="py-3.5 px-4 text-right">
+            <button type="button" onclick="openPlanModal(${i})" class="px-3 py-1 rounded bg-surface-container-high border border-outline text-on-surface hover:border-primary font-label text-label-sm uppercase">Edit</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderTrainers() {
+      const grid = document.getElementById('trainers-grid');
+      grid.innerHTML = trainers.map((t, i) => `
+        <article class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex items-start gap-gutter-md">
+          <img src="${t.img}" alt="${t.name}" class="w-20 h-24 rounded object-cover object-top border border-outline-variant shrink-0" />
+          <div class="flex flex-col gap-1 flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-title text-title-md text-on-surface truncate">${t.name}</h3>
+              <span class="font-label text-label-sm text-on-surface-variant uppercase shrink-0">${t.exp}</span>
+            </div>
+            <span class="font-label text-label-sm text-primary uppercase tracking-wider">${t.spec}</span>
+            <p class="font-body text-body-md text-on-surface-variant">${t.bio}</p>
+            <div class="flex items-center gap-gutter-sm pt-2">
+              <button type="button" onclick="openTrainerModal(${i})" class="px-3 py-1 rounded bg-surface-container-high border border-outline text-on-surface hover:border-primary font-label text-label-sm uppercase">Edit</button>
+              <button type="button" onclick="confirmDelete('trainer', ${i}, '${t.name}')" class="px-3 py-1 rounded bg-surface-container-high border border-outline-variant text-error hover:border-error font-label text-label-sm uppercase">Delete</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById('media-gallery-grid');
+      grid.innerHTML = galleryImages.map((g, i) => `
+        <div class="border border-outline-variant rounded overflow-hidden bg-surface-container-low flex flex-col">
+          <img src="${g.src}" alt="${g.label}" class="w-full aspect-[4/3] object-cover" />
+          <div class="p-2.5 flex items-center justify-between gap-2 border-t border-outline-variant">
+            <span class="font-label text-label-sm text-on-surface truncate">${g.label}</span>
+            <button type="button" onclick="confirmDelete('media', ${i}, '${g.label}')" aria-label="Delete ${g.label}" class="text-error hover:underline font-label text-label-sm uppercase">Remove</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function togglePlanStatus(idx) {
+      plans[idx].enabled = !plans[idx].enabled;
+      renderPlans();
+      showToast(plans[idx].name + ' ' + (plans[idx].enabled ? 'enabled' : 'disabled') + '.');
+    }
+
+    function openFacilityModal(idx = -1) {
+      document.getElementById('facility-edit-idx').value = idx;
+      if (idx >= 0) {
+        document.getElementById('facility-modal-title').textContent = 'Edit Facility';
+        document.getElementById('facility-name').value = facilities[idx].name;
+        document.getElementById('facility-desc').value = facilities[idx].desc;
+      } else {
+        document.getElementById('facility-modal-title').textContent = 'Add New Facility';
+        document.getElementById('facility-name').value = '';
+        document.getElementById('facility-desc').value = '';
+      }
+      document.getElementById('facility-modal').classList.remove('hidden');
+    }
+
+    function saveFacilityForm(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById('facility-edit-idx').value, 10);
+      const name = document.getElementById('facility-name').value.trim();
+      const desc = document.getElementById('facility-desc').value.trim();
+      if (idx >= 0) {
+        facilities[idx].name = name;
+        facilities[idx].desc = desc;
+      } else {
+        facilities.push({ name, desc, img: 'https://lh3.googleusercontent.com/aida/ALJJyrDjUGcYv0j_gUk8a6mm6SrxZAjMKVvqWB2NU1_E-l8jTqXRlI-CHtNjPB9DpFo8CUF-qeo_sijETpgoH676IL-nSGWCVFHv5wbhV1Frp68q9ZITsy8qdSMoeuP1naIJFZQqo9CANch63-ztGVXEAuM4Nu-5r1H9OiSdWBTRPD_uyYMwCkEaQyCmmqqljovu-cjOs7gCLNO_anoSKTUamr-uzrxuL188TPnaoaWYBU3cRUeX0lFPFXX56wK8hg' });
+      }
+      renderFacilities();
+      closeModal('facility-modal');
+      showToast('Facility "' + name + '" saved.');
+    }
+
+    function openPlanModal(idx = -1) {
+      document.getElementById('plan-edit-idx').value = idx;
+      if (idx >= 0) {
+        document.getElementById('plan-modal-title').textContent = 'Edit Membership Plan';
+        document.getElementById('plan-name').value = plans[idx].name;
+        document.getElementById('plan-price').value = plans[idx].price;
+        document.getElementById('plan-duration').value = plans[idx].duration;
+        document.getElementById('plan-benefits').value = plans[idx].benefits;
+        document.getElementById('plan-popular').checked = plans[idx].popular;
+      } else {
+        document.getElementById('plan-modal-title').textContent = 'Add Membership Plan';
+        document.getElementById('plan-name').value = '';
+        document.getElementById('plan-price').value = '₹';
+        document.getElementById('plan-duration').value = '3 months';
+        document.getElementById('plan-benefits').value = '';
+        document.getElementById('plan-popular').checked = false;
+      }
+      document.getElementById('plan-modal').classList.remove('hidden');
+    }
+
+    function savePlanForm(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById('plan-edit-idx').value, 10);
+      const item = {
+        name: document.getElementById('plan-name').value.trim(),
+        price: document.getElementById('plan-price').value.trim(),
+        duration: document.getElementById('plan-duration').value.trim(),
+        benefits: document.getElementById('plan-benefits').value.trim(),
+        enabled: true,
+        popular: document.getElementById('plan-popular').checked
+      };
+      if (item.popular) plans.forEach(p => p.popular = false);
+      if (idx >= 0) {
+        item.enabled = plans[idx].enabled;
+        plans[idx] = item;
+      } else {
+        plans.push(item);
+      }
+      renderPlans();
+      closeModal('plan-modal');
+      showToast('Plan "' + item.name + '" updated.');
+    }
+
+    function openTrainerModal(idx = -1) {
+      document.getElementById('trainer-edit-idx').value = idx;
+      if (idx >= 0) {
+        document.getElementById('trainer-modal-title').textContent = 'Edit Trainer';
+        document.getElementById('trainer-name').value = trainers[idx].name;
+        document.getElementById('trainer-spec').value = trainers[idx].spec;
+        document.getElementById('trainer-exp').value = trainers[idx].exp;
+        document.getElementById('trainer-bio').value = trainers[idx].bio;
+      } else {
+        document.getElementById('trainer-modal-title').textContent = 'Add Trainer';
+        document.getElementById('trainer-name').value = '';
+        document.getElementById('trainer-spec').value = '';
+        document.getElementById('trainer-exp').value = '';
+        document.getElementById('trainer-bio').value = '';
+      }
+      document.getElementById('trainer-modal').classList.remove('hidden');
+    }
+
+    function saveTrainerForm(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById('trainer-edit-idx').value, 10);
+      const name = document.getElementById('trainer-name').value.trim();
+      const spec = document.getElementById('trainer-spec').value.trim();
+      const exp = document.getElementById('trainer-exp').value.trim();
+      const bio = document.getElementById('trainer-bio').value.trim();
+      if (idx >= 0) {
+        Object.assign(trainers[idx], { name, spec, exp, bio });
+      } else {
+        trainers.push({ name, spec, exp, bio, img: 'https://lh3.googleusercontent.com/aida/ALJJyrDUVZo_RjIkdnXNBAn_9FjhrfrM8xAoH4zWfI7u2DbHwlOT67RmH5t8Z3xXicpCAQoUuvnhY7fZUb7G_8uV1g1q7TpDeqJd1YLj4osMA2zl7RFTPZ4FCp5vteI05jnmQVdqBQqarOVan4yqik03AZRctwN0GKyWXLYcUns1Yk-lR0H4iPrV0-s_cEdEi1VrAC40uB9fTvSWrusVN3t0g6o0f6j12CEDUyvoSg90JryX1NrGHH9VZclr' });
+      }
+      renderTrainers();
+      closeModal('trainer-modal');
+      showToast('Trainer "' + name + '" saved.');
+    }
+
+    function confirmDelete(type, idx, label) {
+      pendingDelete = { type, idx };
+      document.getElementById('confirm-delete-text').textContent = 'Remove "' + label + '" from the live FITZONE website?';
+      document.getElementById('confirm-delete-modal').classList.remove('hidden');
+    }
+
+    function executeDelete() {
+      if (!pendingDelete) return;
+      const { type, idx } = pendingDelete;
+      if (type === 'facility') { facilities.splice(idx, 1); renderFacilities(); }
+      if (type === 'trainer') { trainers.splice(idx, 1); renderTrainers(); }
+      if (type === 'media') { galleryImages.splice(idx, 1); renderGallery(); }
+      pendingDelete = null;
+      closeModal('confirm-delete-modal');
+      showToast('Item removed from website content.');
+    }
+
+    function previewUploadedImage(input, targetImgId) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => { document.getElementById(targetImgId).src = e.target.result; };
+        reader.readAsDataURL(input.files[0]);
+        showToast('Image preview updated.');
+      }
+    }
+
+    function addGalleryImage(input) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          galleryImages.push({ label: input.files[0].name.slice(0, 18), src: e.target.result });
+          renderGallery();
+          showToast('Gallery image added.');
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    function openPreviewModal() {
+      const gymName = document.getElementById('cms-gym-name').value;
+      const aboutDesc = document.getElementById('cms-about-desc').value;
+      const address = document.getElementById('cms-address').value;
+      const phone = document.getElementById('cms-phone').value;
+      const enabledPlans = plans.filter(p => p.enabled).map(p => `<div class="p-3 bg-surface-container-low border ${p.popular ? 'border-primary' : 'border-outline-variant'} rounded"><div class="font-title text-title-md text-on-surface">${p.name}</div><div class="font-headline text-headline-md text-primary tabular-nums">${p.price} <span class="text-body-md text-on-surface-variant">/ ${p.duration}</span></div></div>`).join('');
+      document.getElementById('preview-gym-title').textContent = gymName + ' — Website Snapshot';
+      document.getElementById('preview-body').innerHTML = `
+        <p class="font-body text-body-md text-on-surface-variant">${aboutDesc}</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">${enabledPlans}</div>
+        <div class="p-3 bg-surface-container-low border border-outline-variant rounded font-body text-body-md text-on-surface-variant">
+          <strong class="text-on-surface">Contact:</strong> ${address} • ${phone}
+        </div>
+      `;
+      document.getElementById('preview-modal').classList.remove('hidden');
+    }
+
+    function saveSection(name) {
+      showToast(name + ' changes saved to draft.');
+    }
+
+    function saveAllChanges(publish) {
+      const status = document.getElementById('publish-status-text');
+      if (publish) {
+        status.textContent = 'Published Just Now • fitzoneclub.in';
+        showToast('All website changes published live to fitzoneclub.in.');
+      } else {
+        status.textContent = 'Draft Saved • Unstaged changes';
+        showToast('Draft saved. Preview and publish when ready.');
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('cms-toast');
+      document.getElementById('cms-toast-text').textContent = msg;
+      toast.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('mobile-sidebar').classList.toggle('hidden');
+    }
+
+    function setActiveNav(el) {
+      document.querySelectorAll('aside nav a').forEach(a => {
+        a.classList.remove('bg-surface-container-high', 'border-l-2', 'border-primary', 'text-on-surface');
+        a.classList.add('text-on-surface-variant');
+      });
+      el.classList.add('bg-surface-container-high', 'border-l-2', 'border-primary', 'text-on-surface');
+      el.classList.remove('text-on-surface-variant');
+    }
+
+    renderFacilities();
+    renderPlans();
+    renderTrainers();
+    renderGallery();
+  </script>
+
+
+</body></html>

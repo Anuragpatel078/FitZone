@@ -1,0 +1,398 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FITZONE — Reset Password</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-black': '#0B0D0B',
+        'charcoal': '#151815',
+        'neon-lime': '#C8F31D',
+        'on-neon-lime': '#0B0D0B',
+        'muted-gray': '#AAACA7',
+        'primary': '#C8F31D',
+        'on-primary': '#0B0D0B',
+        'primary-hover': '#DCFF65',
+        'on-primary-hover': '#0B0D0B',
+        'surface': '#0B0D0B',
+        'on-surface': '#FFFFFF',
+        'surface-container-low': '#121512',
+        'surface-container': '#151815',
+        'surface-container-high': '#191C19',
+        'surface-container-highest': '#2E312E',
+        'on-surface-variant': '#AAACA7',
+        'outline': '#454844',
+        'outline-variant': '#2E312E',
+        'error': '#FF5449',
+        'on-error': '#0B0D0B',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'metric': ['"Alatsi"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['72px', { lineHeight: '74px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg': ['52px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '600' }],
+        'metric-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'metric-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'media-zoom': '350ms',
+        'drawer-slide': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'media-zoom': '0ms',
+        'drawer-slide': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'media-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-slide': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-12 bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Split Panel: Cinematic Gym Photography & Brand Statement -->
+    <aside class="lg:col-span-6 relative bg-deep-black border-b lg:border-b-0 lg:border-r border-outline-variant overflow-hidden flex flex-col justify-between p-gutter-xl md:p-12 min-h-[320px] lg:min-h-[1024px]" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="absolute inset-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCqlEq7yiXuzf1PPtf5LKyKELhxQVIK0f2vR16enMKPjc3xb3Bm5ri8Emov32eKoE4ZqVwIXran3J738n2PLyJ8T-p6Y63KVDlcDCJ9SNlnSzCRQRuwcIjqBwZEZzEaYBXUgoyeN5-kQtJDo5Jxjeo8Iybcjx-v5gFzmawGwoiXkU0eGr7iVLdM_ZK0xPwdb6PFOyKEylfMvdXS2RQfFXUMx44GJb784oqrRRD4YAauhdeR_hyfTmMs" alt="FITZONE strength zone with matte black squat rack and Olympic barbell" class="w-full h-full object-cover object-center">
+        <div class="absolute inset-0 bg-gradient-to-t from-deep-black via-deep-black/75 to-deep-black/40"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-deep-black/70 via-transparent to-deep-black/30"></div>
+      </div>
+
+      <div class="relative z-10 flex items-center justify-between gap-gutter-md">
+        <a href="../fitzone-landing/FITZONELanding.html" class="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-sm">
+          <svg class="w-8 h-8 text-primary shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="28" height="28" stroke="currentColor" stroke-width="2.5"></rect>
+            <path d="M9 10H23V14H13.5V16.5H20.5V20.5H13.5V24H9V10Z" fill="currentColor"></path>
+          </svg>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface uppercase tracking-tight">FITZONE</span>
+        </a>
+
+        <a href="../fitzone-auth/FITZONEAuth.html" class="inline-flex items-center gap-gutter-xs px-3 py-2 rounded bg-surface-container border border-outline-variant text-on-surface hover:border-primary hover:text-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider">Back to Login</span>
+        </a>
+      </div>
+
+      <div class="relative z-10 flex flex-col gap-gutter-md max-w-lg pt-section-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-8 h-1 bg-primary" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">SET NEW CREDENTIALS</span>
+        </div>
+
+        <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface uppercase tracking-tight text-balance">
+          LOCK IN YOUR NEW PASSWORD.
+        </h1>
+
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+          Choose a strong password to protect your FITZONE profile, membership QR pass, and payment history.
+        </p>
+
+        <div class="grid grid-cols-3 gap-gutter-md pt-gutter-md border-t border-outline-variant">
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface-variant tabular-nums">01</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Request</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface-variant tabular-nums">02</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Verify OTP</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-primary tabular-nums">03</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">Reset</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Split Panel: Reset Password Form -->
+    <main class="lg:col-span-6 bg-surface flex flex-col justify-center items-center px-page-margin py-section-sm md:py-gutter-xl">
+      <div class="w-full max-w-md flex flex-col gap-gutter-lg">
+
+        <!-- State Preview Switcher -->
+        <div class="flex items-center justify-between gap-gutter-sm flex-wrap">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-widest">STATE PREVIEW</span>
+          <div class="inline-flex rounded bg-surface-container border border-outline-variant p-1 gap-1">
+            <button type="button" onclick="setResetState(&#39;default&#39;, this)" class="state-btn px-2.5 py-1 rounded-sm bg-primary text-on-primary font-label text-label-sm uppercase">Default</button>
+            <button type="button" onclick="setResetState(&#39;loading&#39;, this)" class="state-btn px-2.5 py-1 rounded-sm bg-transparent text-on-surface-variant hover:text-on-surface font-label text-label-sm uppercase">Loading</button>
+            <button type="button" onclick="setResetState(&#39;success&#39;, this)" class="state-btn px-2.5 py-1 rounded-sm bg-transparent text-on-surface-variant hover:text-on-surface font-label text-label-sm uppercase">Success</button>
+            <button type="button" onclick="setResetState(&#39;error&#39;, this)" class="state-btn px-2.5 py-1 rounded-sm bg-transparent text-on-surface-variant hover:text-on-surface font-label text-label-sm uppercase">Error</button>
+          </div>
+        </div>
+
+        <!-- Reset Password Card -->
+        <section class="bg-surface-container border border-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="flex flex-col gap-gutter-xs border-b border-outline-variant pb-gutter-md">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-widest">STEP 3 OF 3 · PASSWORD UPDATE</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase">RESET PASSWORD</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+              Create a new password for <span class="text-on-surface font-medium">anurag.k@fitzone.in</span>.
+            </p>
+          </header>
+
+          <!-- Feedback Banner -->
+          <div id="reset-banner" class="hidden p-gutter-md rounded border">
+            <div class="flex items-start gap-gutter-sm">
+              <span id="reset-banner-icon" class="material-symbols-outlined text-title-md shrink-0 mt-0.5" aria-hidden="true">error</span>
+              <div class="flex flex-col gap-1">
+                <span id="reset-banner-title" data-design-text-token="label-lg" class="font-label text-label-lg"></span>
+                <p id="reset-banner-text" data-design-text-token="body-md" class="font-body text-body-md"></p>
+              </div>
+            </div>
+          </div>
+
+          <form id="reset-form" novalidate onsubmit="handleResetSubmit(event)" class="flex flex-col gap-gutter-md">
+            <!-- New Password -->
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="new-password" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">New Password</label>
+              <div class="relative">
+                <input id="new-password" type="password" required value="Fitzone@2026" oninput="evaluateStrength()" placeholder="Minimum 8 characters" class="w-full bg-surface-container-low border border-outline-variant rounded px-3.5 py-3 pr-11 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0">
+                <button type="button" aria-label="Toggle new password visibility" onclick="toggleVis(&#39;new-password&#39;, this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-primary rounded">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Password Strength Indicator -->
+            <div class="flex flex-col gap-gutter-xs p-3 bg-surface-container-low border border-outline-variant rounded">
+              <div class="flex items-center justify-between gap-2">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Password Strength</span>
+                <span id="strength-label" data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">Strong</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5" aria-hidden="true">
+                <div id="bar-1" class="h-1.5 rounded-sm bg-primary"></div>
+                <div id="bar-2" class="h-1.5 rounded-sm bg-primary"></div>
+                <div id="bar-3" class="h-1.5 rounded-sm bg-primary"></div>
+                <div id="bar-4" class="h-1.5 rounded-sm bg-primary"></div>
+              </div>
+              <div class="grid grid-cols-2 gap-1 pt-1">
+                <span id="rule-len" data-design-text-token="label-sm" class="font-label text-label-sm text-primary">• 8+ Characters</span>
+                <span id="rule-upper" data-design-text-token="label-sm" class="font-label text-label-sm text-primary">• Uppercase</span>
+                <span id="rule-num" data-design-text-token="label-sm" class="font-label text-label-sm text-primary">• Number</span>
+                <span id="rule-sym" data-design-text-token="label-sm" class="font-label text-label-sm text-primary">• Special Symbol</span>
+              </div>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="confirm-password" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Confirm Password</label>
+              <div class="relative">
+                <input id="confirm-password" type="password" required value="Fitzone@2026" placeholder="Re-enter new password" class="w-full bg-surface-container-low border border-outline-variant rounded px-3.5 py-3 pr-11 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0">
+                <button type="button" aria-label="Toggle confirm password visibility" onclick="toggleVis(&#39;confirm-password&#39;, this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-primary rounded">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+              <span id="match-error" data-design-text-token="body-md" class="hidden font-body text-body-md text-error">Passwords do not match. Please re-enter.</span>
+            </div>
+
+            <button id="update-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary py-3.5 px-gutter-lg rounded font-label text-label-lg uppercase tracking-wider transition-colors duration-state-change ease-state-change hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+              <span id="update-btn-icon" class="material-symbols-outlined text-title-md hidden animate-spin" aria-hidden="true">progress_activity</span>
+              <span id="update-btn-label" data-design-text-token="label-lg">Update Password</span>
+              <span id="update-btn-arrow" class="material-symbols-outlined text-title-md" aria-hidden="true">lock_reset</span>
+            </button>
+
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+              <a href="../fitzone-auth/FITZONEAuth.html" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+                <span data-design-text-token="label-lg">Back to Login</span>
+              </a>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">256-BIT ENCRYPTED</span>
+            </div>
+          </form>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const newPassEl = document.getElementById('new-password');
+    const confirmPassEl = document.getElementById('confirm-password');
+    const matchErrorEl = document.getElementById('match-error');
+    const strengthLabel = document.getElementById('strength-label');
+    const bars = [1, 2, 3, 4].map((n) => document.getElementById('bar-' + n));
+    const resetBanner = document.getElementById('reset-banner');
+    const resetBannerIcon = document.getElementById('reset-banner-icon');
+    const resetBannerTitle = document.getElementById('reset-banner-title');
+    const resetBannerText = document.getElementById('reset-banner-text');
+    const updateBtn = document.getElementById('update-btn');
+    const updateBtnIcon = document.getElementById('update-btn-icon');
+    const updateBtnLabel = document.getElementById('update-btn-label');
+    const updateBtnArrow = document.getElementById('update-btn-arrow');
+
+    function toggleVis(id, btn) {
+      const inp = document.getElementById(id);
+      const icon = btn.querySelector('.material-symbols-outlined');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.textContent = 'visibility_off';
+      } else {
+        inp.type = 'password';
+        icon.textContent = 'visibility';
+      }
+    }
+
+    function evaluateStrength() {
+      const v = newPassEl.value;
+      const checks = [
+        v.length >= 8,
+        /[A-Z]/.test(v),
+        /\d/.test(v),
+        /[^A-Za-z0-9]/.test(v)
+      ];
+      const ruleIds = ['rule-len', 'rule-upper', 'rule-num', 'rule-sym'];
+      let score = 0;
+      checks.forEach((ok, i) => {
+        const el = document.getElementById(ruleIds[i]);
+        if (ok) {
+          score += 1;
+          el.classList.remove('text-on-surface-variant');
+          el.classList.add('text-primary');
+        } else {
+          el.classList.remove('text-primary');
+          el.classList.add('text-on-surface-variant');
+        }
+      });
+
+      const labels = ['Too Short', 'Weak', 'Fair', 'Good', 'Strong'];
+      strengthLabel.textContent = labels[score];
+      strengthLabel.className = score <= 1
+        ? 'font-label text-label-sm text-error uppercase'
+        : 'font-label text-label-sm text-primary uppercase';
+
+      bars.forEach((bar, i) => {
+        bar.className = 'h-1.5 rounded-sm ' + (i < score ? (score <= 1 ? 'bg-error' : 'bg-primary') : 'bg-surface-container-highest');
+      });
+    }
+
+    function resetFormUI() {
+      resetBanner.classList.add('hidden');
+      resetBanner.classList.remove('bg-primary/10', 'border-primary/40', 'bg-error/10', 'border-error/40');
+      matchErrorEl.classList.add('hidden');
+      confirmPassEl.classList.remove('border-error');
+      updateBtn.disabled = false;
+      updateBtn.classList.remove('bg-surface-container-highest', 'text-on-surface-variant');
+      updateBtn.classList.add('bg-primary', 'text-on-primary', 'hover:bg-primary-hover');
+      updateBtnIcon.classList.add('hidden');
+      updateBtnArrow.classList.remove('hidden');
+      updateBtnLabel.textContent = 'Update Password';
+    }
+
+    function setResetState(state, btn) {
+      document.querySelectorAll('.state-btn').forEach((b) => {
+        b.classList.remove('bg-primary', 'text-on-primary');
+        b.classList.add('bg-transparent', 'text-on-surface-variant');
+      });
+      if (btn) {
+        btn.classList.add('bg-primary', 'text-on-primary');
+        btn.classList.remove('bg-transparent', 'text-on-surface-variant');
+      }
+
+      resetFormUI();
+
+      if (state === 'loading') {
+        updateBtn.disabled = true;
+        updateBtn.classList.remove('bg-primary', 'text-on-primary', 'hover:bg-primary-hover');
+        updateBtn.classList.add('bg-surface-container-highest', 'text-on-surface-variant');
+        updateBtnIcon.classList.remove('hidden');
+        updateBtnArrow.classList.add('hidden');
+        updateBtnLabel.textContent = 'Updating Password...';
+      } else if (state === 'success') {
+        resetBanner.classList.remove('hidden');
+        resetBanner.classList.add('bg-primary/10', 'border-primary/40');
+        resetBannerIcon.textContent = 'check_circle';
+        resetBannerIcon.className = 'material-symbols-outlined text-title-md text-primary shrink-0 mt-0.5';
+        resetBannerTitle.textContent = 'Password Updated';
+        resetBannerTitle.className = 'font-label text-label-lg text-primary';
+        resetBannerText.textContent = 'Your FITZONE password has been updated. You can now sign in with your new credentials.';
+      } else if (state === 'error') {
+        confirmPassEl.classList.add('border-error');
+        matchErrorEl.classList.remove('hidden');
+        resetBanner.classList.remove('hidden');
+        resetBanner.classList.add('bg-error/10', 'border-error/40');
+        resetBannerIcon.textContent = 'error';
+        resetBannerIcon.className = 'material-symbols-outlined text-title-md text-error shrink-0 mt-0.5';
+        resetBannerTitle.textContent = 'Password Mismatch';
+        resetBannerTitle.className = 'font-label text-label-lg text-error';
+        resetBannerText.textContent = 'New password and confirmation do not match, or password does not meet strength rules.';
+      }
+    }
+
+    function handleResetSubmit(e) {
+      e.preventDefault();
+      if (newPassEl.value.length < 8 || newPassEl.value !== confirmPassEl.value) {
+        setResetState('error', document.querySelectorAll('.state-btn')[3]);
+        return;
+      }
+      setResetState('loading', document.querySelectorAll('.state-btn')[1]);
+      setTimeout(() => {
+        setResetState('success', document.querySelectorAll('.state-btn')[2]);
+      }, 900);
+    }
+
+    evaluateStrength();
+  </script>
+
+
+</body></html>
