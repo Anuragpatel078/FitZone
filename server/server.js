@@ -5,9 +5,19 @@ import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import morgan from "morgan";
 import { rateLimit } from "express-rate-limit";
+import mongoose from "mongoose";
+import { shouldSkipApiRateLimit } from "./utils/apiRateLimit.js";
 import env from "./config/env.js";
 import ApiError from "./utils/ApiError.js";
 import ApiResponse from "./utils/ApiResponse.js";
+import { createGracefulShutdown } from "./utils/gracefulShutdown.js";
+import {
+  connectRateLimitStore,
+  createRateLimitStore,
+  disconnectRateLimitStore,
+  rateLimitStoreMode,
+} from "./utils/rateLimitStore.js";
+import { getTrustedProxySetting } from "./utils/trustedProxy.js";
 import notFoundMiddleware from "./middleware/notFound.middleware.js";
 import errorMiddleware from "./middleware/error.middleware.js";
 import captureRazorpayWebhookRawBody from
@@ -16,6 +26,7 @@ import v1Routes from "./routes/v1/index.js";
 import healthRoutes from "./routes/v1/health.routes.js";
 
 const app = express();
+app.set("trust proxy", getTrustedProxySetting(env.NODE_ENV));
 
 const redactSensitiveQuery = (url) => {
   const parsedUrl = new URL(url, "http://localhost");
@@ -76,9 +87,9 @@ const apiLimiter = rateLimit({
   limit: env.NODE_ENV === "production" ? 100 : 1000,
   standardHeaders: true,
   legacyHeaders: false,
-  skip: (req) =>
-    req.originalUrl === "/api/v1/health" ||
-    req.originalUrl === "/api/health",
+  store: createRateLimitStore("api:"),
+  passOnStoreError: false,
+  skip: shouldSkipApiRateLimit,
   handler: (req, res) => {
     res.status(429).json(
       new ApiResponse(
@@ -107,11 +118,56 @@ app.use(errorMiddleware);
 
 // Server
 const startServer = async () => {
+  if (rateLimitStoreMode === "memory") {
+    console.warn(
+      "Rate limits use process-local memory and are not shared across instances."
+    );
+  }
+
+  await connectRateLimitStore();
   await connectDB();
 
-  app.listen(env.PORT, () => {
+  const server = app.listen(env.PORT, () => {
     console.log(`FITZONE server running on port ${env.PORT}`);
   });
+
+  const shutdown = createGracefulShutdown({
+    server,
+    disconnectDatabase: () => mongoose.disconnect(),
+    disconnectRateLimitStore,
+  });
+
+  for (const signal of ["SIGINT", "SIGTERM"]) {
+    process.once(signal, () => {
+      console.log(`Received ${signal}; starting graceful shutdown.`);
+
+      shutdown()
+        .then(() => {
+          console.log("FITZONE server stopped.");
+        })
+        .catch(() => {
+          console.error("FITZONE graceful shutdown failed.");
+          process.exitCode = 1;
+        });
+    });
+  }
+
+  return server;
 };
 
-startServer();
+startServer().catch(async () => {
+  console.error("FITZONE server startup failed.");
+
+  for (const disconnect of [
+    () => mongoose.disconnect(),
+    disconnectRateLimitStore,
+  ]) {
+    try {
+      await disconnect();
+    } catch {
+      console.error("Startup cleanup failed.");
+    }
+  }
+
+  process.exitCode = 1;
+});

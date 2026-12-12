@@ -278,6 +278,12 @@
   line-height: var(--text-body-md-line-height);
 }
 
+.auth-feedback--success {
+  border-color: rgba(200, 243, 29, 0.55);
+  background: rgba(200, 243, 29, 0.08);
+  color: var(--color-primary);
+}
+
 .auth-form {
   display: flex;
   flex-direction: column;

@@ -71,6 +71,7 @@ export const createCheckoutService = ({
       _id: planId,
       gym: gymId,
       isActive: true,
+      isPublished: true,
     })
       .select(CHECKOUT_PLAN_PROJECTION)
       .lean();

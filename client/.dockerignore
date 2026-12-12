@@ -1,0 +1,15 @@
+node_modules
+dist
+coverage
+.vite
+.git
+.npmrc
+**/.npmrc
+.env
+.env.*
+**/.env
+**/.env.*
+*.log
+npm-debug.log*
+README.md
+.DS_Store

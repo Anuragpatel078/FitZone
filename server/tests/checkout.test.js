@@ -49,6 +49,7 @@ const createPlan = (overrides = {}) => ({
   duration: 30,
   price: 999,
   gym: gymId,
+  isPublished: true,
   ...overrides,
 });
 
@@ -84,7 +85,11 @@ const createCheckoutModels = ({
     MembershipPlanModel: {
       findOne(query) {
         state.planQueries.push(query);
-        return createQuery(plan);
+        return createQuery(
+          query.isPublished === true && plan?.isPublished !== true
+            ? null
+            : plan
+        );
       },
     },
     MembershipModel: {
@@ -285,6 +290,7 @@ test("checkout resolves price from the active database plan and persists pending
     _id: planId.toString(),
     gym: gymId,
     isActive: true,
+    isPublished: true,
   });
   assert.deepEqual(state.planQueries[1], state.planQueries[0]);
   assert.equal(state.membershipCreates.length, 1);
@@ -348,6 +354,29 @@ test("invalid and unavailable plans are rejected before checkout persistence", a
     service.createOrder({ userId, planId: planId.toString(), idempotencyKey }),
     { statusCode: 404 }
   );
+  assert.equal(state.membershipCreates.length, 0);
+  assert.equal(state.paymentCreates.length, 0);
+});
+
+test("unpublished plans cannot be checked out", async () => {
+  const { models, state } = createCheckoutModels({
+    plan: createPlan({ isPublished: false }),
+  });
+  const service = createCheckoutService({
+    ...models,
+    orderProvider: createOrderProvider(),
+  });
+
+  await assert.rejects(
+    service.createOrder({ userId, planId: planId.toString(), idempotencyKey }),
+    { statusCode: 404 }
+  );
+  assert.deepEqual(state.planQueries[0], {
+    _id: planId.toString(),
+    gym: gymId,
+    isActive: true,
+    isPublished: true,
+  });
   assert.equal(state.membershipCreates.length, 0);
   assert.equal(state.paymentCreates.length, 0);
 });

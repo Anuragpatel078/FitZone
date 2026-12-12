@@ -1,0 +1,161 @@
+name: fitzone
+
+services:
+  api:
+    image: fitzone-api:production
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    init: true
+    restart: unless-stopped
+    read_only: true
+    stop_grace_period: 30s
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: "${API_MEMORY_LIMIT:-1g}"
+    cpus: "${API_CPUS:-1.0}"
+    pids_limit: 128
+    environment:
+      NODE_ENV: production
+      PORT: "5000"
+      CLIENT_URL: "${CLIENT_URL:?Set CLIENT_URL to the public HTTPS origin}"
+      MONGODB_URI: "${MONGODB_URI:?Set MONGODB_URI to the production MongoDB Atlas URI}"
+      JWT_ACCESS_SECRET: "${JWT_ACCESS_SECRET:?Set JWT_ACCESS_SECRET through the deployment secret manager}"
+      JWT_ACCESS_EXPIRES_IN: "${JWT_ACCESS_EXPIRES_IN:-15m}"
+      COOKIE_NAME: "${COOKIE_NAME:-fitzone_access_token}"
+      CSRF_COOKIE_NAME: "${CSRF_COOKIE_NAME:-fitzone_csrf_token}"
+      JWT_ISSUER: "${JWT_ISSUER:-fitzone-api}"
+      JWT_AUDIENCE: "${JWT_AUDIENCE:-fitzone-web}"
+      EMAIL_PROVIDER: "${EMAIL_PROVIDER:-none}"
+      RESEND_API_KEY: "${RESEND_API_KEY:-}"
+      EMAIL_FROM: "${EMAIL_FROM:-}"
+      EMAIL_REPLY_TO: "${EMAIL_REPLY_TO:-}"
+      RAZORPAY_KEY_ID: "${RAZORPAY_KEY_ID:-}"
+      RAZORPAY_KEY_SECRET: "${RAZORPAY_KEY_SECRET:-}"
+      RAZORPAY_WEBHOOK_SECRET: "${RAZORPAY_WEBHOOK_SECRET:-}"
+      RATE_LIMIT_STORE: redis
+      REDIS_URL: redis://redis:6379/0
+      REDIS_PASSWORD: "${REDIS_PASSWORD:?Set a strong REDIS_PASSWORD through the deployment secret manager}"
+    expose:
+      - "5000"
+    volumes:
+      - uploads:/app/uploads
+    networks:
+      backend-egress:
+        gw_priority: 1
+      app-internal:
+        gw_priority: 0
+      rate-limit-internal:
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:5000/api/v1/health/ready').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      start_period: 90s
+      retries: 3
+
+  redis:
+    image: redis:7-alpine
+    init: true
+    restart: unless-stopped
+    read_only: true
+    stop_grace_period: 30s
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: "${REDIS_MEMORY_LIMIT:-256m}"
+    cpus: "${REDIS_CPUS:-0.50}"
+    pids_limit: 64
+    environment:
+      REDIS_PASSWORD: "${REDIS_PASSWORD:?Set a strong REDIS_PASSWORD through the deployment secret manager}"
+      REDISCLI_AUTH: "${REDIS_PASSWORD:?Set a strong REDIS_PASSWORD through the deployment secret manager}"
+    command:
+      - sh
+      - -c
+      - |
+        escaped_password=$$(printf '%s' "$$REDIS_PASSWORD" | sed 's/\\/\\\\/g; s/"/\\"/g')
+        printf 'appendonly yes\nrequirepass "%s"\n' "$$escaped_password" > /tmp/redis.conf
+        unset REDIS_PASSWORD REDISCLI_AUTH escaped_password
+        exec redis-server /tmp/redis.conf
+    volumes:
+      - redis-data:/data
+    networks:
+      - rate-limit-internal
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - redis-cli ping | grep -q PONG
+      interval: 10s
+      timeout: 3s
+      start_period: 10s
+      retries: 5
+
+  frontend:
+    image: fitzone-web:production
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api/v1
+    init: true
+    restart: unless-stopped
+    user: "101:101"
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx:rw,noexec,nosuid,size=32m,uid=101,gid=101,mode=0755
+      - /run:rw,noexec,nosuid,size=1m,uid=101,gid=101,mode=0755
+      - /tmp:rw,noexec,nosuid,size=16m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: "${FRONTEND_MEMORY_LIMIT:-256m}"
+    cpus: "${FRONTEND_CPUS:-0.50}"
+    pids_limit: 64
+    stop_grace_period: 10s
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${FITZONE_HTTP_PORT:-8081}:8080"
+    volumes:
+      - uploads:/usr/share/nginx/html/uploads:ro
+    networks:
+      - app-internal
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        -         http://127.0.0.1:8080/healthz
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+networks:
+  app-internal:
+    internal: true
+  backend-egress:
+    driver: bridge
+  rate-limit-internal:
+    internal: true
+
+volumes:
+  uploads:
+  redis-data:

@@ -12,6 +12,56 @@ const addressSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const websiteAboutSchema = new mongoose.Schema(
+  {
+    headline: { type: String, trim: true, maxlength: 150 },
+    introduction: { type: String, trim: true, maxlength: 1000 },
+    description: { type: String, trim: true, maxlength: 5000 },
+    mission: { type: String, trim: true, maxlength: 2000 },
+    imageUrl: { type: String, trim: true, maxlength: 2048 },
+  },
+  { _id: false }
+);
+
+const websiteFacilitySchema = new mongoose.Schema({
+  title: {
+    type: String,
+    required: [true, "Facility title is required"],
+    trim: true,
+    maxlength: 120,
+  },
+  description: { type: String, trim: true, maxlength: 1000 },
+  imageUrl: { type: String, trim: true, maxlength: 2048 },
+  displayOrder: {
+    type: Number,
+    min: 0,
+    max: 10000,
+    default: 0,
+    validate: {
+      validator: Number.isInteger,
+      message: "Facility display order must be a whole number",
+    },
+  },
+});
+
+const websiteContentSchema = new mongoose.Schema(
+  {
+    aboutDraft: { type: websiteAboutSchema, default: undefined },
+    aboutPublished: { type: websiteAboutSchema, default: undefined },
+    aboutPublishedAt: { type: Date, default: null },
+    facilitiesDraft: {
+      type: [websiteFacilitySchema],
+      default: undefined,
+    },
+    facilitiesPublished: {
+      type: [websiteFacilitySchema],
+      default: undefined,
+    },
+    facilitiesPublishedAt: { type: Date, default: null },
+  },
+  { _id: false }
+);
+
 const gymSchema = new mongoose.Schema(
   {
     name: {
@@ -61,6 +111,10 @@ const gymSchema = new mongoose.Schema(
       facebook: { type: String, trim: true },
       instagram: { type: String, trim: true },
       youtube: { type: String, trim: true },
+    },
+    websiteContent: {
+      type: websiteContentSchema,
+      default: undefined,
     },
     owner: {
       type: mongoose.Schema.Types.ObjectId,

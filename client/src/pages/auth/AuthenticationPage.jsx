@@ -12,6 +12,7 @@ import {
 import useAuth from '../../context/useAuth'
 import { Button, Card, FormField } from '../../components/ui'
 import { ROUTES } from '../../routes/routeConfig'
+import { consumeMemberPasswordChangeNotice } from '../../services/memberProfile.service'
 import SafeImage from '../public/landing/SafeImage'
 import './AuthenticationPage.css'
 
@@ -45,6 +46,7 @@ function AuthenticationPage() {
   const { login, register, error: authError } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
+  const [memberPasswordNotice] = useState(consumeMemberPasswordChangeNotice)
   const mode =
     location.pathname === ROUTES.register ? 'register' : 'login'
   const [portal, setPortal] = useState('user')
@@ -288,6 +290,11 @@ function AuthenticationPage() {
           </div>
 
           <Card className="auth-card">
+            {mode === 'login' && (location.state?.notice || memberPasswordNotice) ? (
+              <div className="auth-feedback auth-feedback--success" role="status">
+                {location.state?.notice || memberPasswordNotice}
+              </div>
+            ) : null}
             {portal === 'user' ? (
               <UserAuth
                 mode={mode}

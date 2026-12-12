@@ -1,0 +1,862 @@
+.owner-attendance-page {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-lg);
+}
+
+.owner-attendance-page__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-gutter-lg);
+  padding-bottom: var(--space-gutter-lg);
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+
+.owner-attendance-page__heading {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-xs);
+}
+
+.owner-attendance-page__heading h1 {
+  font-size: var(--text-headline-lg-mobile-size);
+  line-height: var(--text-headline-lg-mobile-line-height);
+  letter-spacing: var(--text-headline-lg-mobile-letter-spacing);
+}
+
+.owner-attendance-page__heading p {
+  color: var(--color-on-surface-variant);
+}
+
+.owner-attendance-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-primary);
+  font-family: var(--font-metric);
+  font-size: var(--text-label-sm-size);
+  line-height: var(--text-label-sm-line-height);
+  font-weight: 600;
+  letter-spacing: var(--text-label-sm-letter-spacing);
+  text-transform: uppercase;
+}
+
+.owner-attendance-page__header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-gutter-md);
+}
+
+.owner-attendance-count {
+  min-width: 142px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-gutter-sm);
+  padding: var(--space-gutter-sm) var(--space-gutter-md);
+  border: 1px solid rgba(200, 243, 29, 0.4);
+  border-radius: var(--radius-default);
+  background: rgba(200, 243, 29, 0.06);
+}
+
+.owner-attendance-count strong {
+  color: var(--color-primary);
+  font-family: var(--font-display);
+  font-size: var(--text-headline-md-size);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.owner-attendance-count span {
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-label-sm-size);
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.owner-attendance-notice,
+.owner-attendance-gym-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-gutter-md);
+  padding: var(--space-gutter-md);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-default);
+  background: var(--color-surface-container-low);
+}
+
+.owner-attendance-notice > span,
+.owner-attendance-gym-error p {
+  min-width: 0;
+  flex: 1 1 auto;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.owner-attendance-notice--success {
+  border-color: rgba(200, 243, 29, 0.45);
+  color: var(--color-primary);
+}
+
+.owner-attendance-notice--error,
+.owner-attendance-gym-error {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.owner-attendance-icon-button {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-default);
+  background: var(--color-surface-container-low);
+  color: var(--color-on-surface);
+  cursor: pointer;
+}
+
+.owner-attendance-icon-button:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.owner-attendance-icon-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.owner-attendance-summary,
+.owner-attendance-directory {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-lg);
+  padding: var(--space-gutter-xl);
+}
+
+.owner-attendance-summary {
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-default);
+  background: var(--color-surface-container);
+}
+
+.owner-attendance-section-heading {
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-gutter-md);
+  padding-bottom: var(--space-gutter-md);
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+
+.owner-attendance-section-heading > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-xs);
+}
+
+.owner-attendance-section-heading h2 {
+  font-size: var(--text-headline-md-size);
+  line-height: var(--text-headline-md-line-height);
+}
+
+.owner-attendance-summary__range,
+.owner-attendance-muted {
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-label-sm-size);
+}
+
+.owner-attendance-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-gutter-md);
+}
+
+.owner-attendance-stat {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-xs);
+  padding: var(--space-gutter-md);
+}
+
+.owner-attendance-stat > span {
+  color: var(--color-on-surface-variant);
+  font-family: var(--font-metric);
+  font-size: var(--text-label-sm-size);
+  letter-spacing: var(--text-label-sm-letter-spacing);
+  text-transform: uppercase;
+}
+
+.owner-attendance-stat strong {
+  color: var(--color-on-surface);
+  font-family: var(--font-display);
+  font-size: var(--text-metric-lg-size);
+  font-weight: 400;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.owner-attendance-stat small {
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-body-sm-size);
+}
+
+.owner-attendance-stat--highlight {
+  border-color: rgba(200, 243, 29, 0.45);
+  background: rgba(200, 243, 29, 0.06);
+}
+
+.owner-attendance-stat--highlight strong,
+.owner-attendance-stat--highlight > span {
+  color: var(--color-primary);
+}
+
+.owner-attendance-daily {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-sm);
+}
+
+.owner-attendance-daily h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-on-surface);
+  font-size: var(--text-title-md-size);
+}
+
+.owner-attendance-daily h3 svg {
+  color: var(--color-primary);
+}
+
+.owner-attendance-daily__scroll {
+  max-height: 260px;
+  overflow: auto;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-default);
+}
+
+.owner-attendance-daily table,
+.owner-attendance-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.owner-attendance-daily th,
+.owner-attendance-table th {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-outline-variant);
+  background: var(--color-surface-container-low);
+  color: var(--color-on-surface-variant);
+  font-family: var(--font-metric);
+  font-size: var(--text-label-sm-size);
+  font-weight: 600;
+  letter-spacing: var(--text-label-sm-letter-spacing);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.owner-attendance-daily td,
+.owner-attendance-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--color-outline-variant);
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-body-md-size);
+  vertical-align: middle;
+}
+
+.owner-attendance-daily tbody tr:last-child td,
+.owner-attendance-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.owner-attendance-filters {
+  display: grid;
+  grid-template-columns: minmax(200px, 2fr) repeat(2, minmax(150px, 1fr)) auto;
+  align-items: end;
+  gap: var(--space-gutter-md);
+}
+
+.owner-attendance-filters > label,
+.owner-attendance-search,
+.owner-attendance-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-xs);
+}
+
+.owner-attendance-filters > label > span:first-child,
+.owner-attendance-search > span:first-child,
+.owner-attendance-field > span:first-child {
+  color: var(--color-on-surface-variant);
+  font-family: var(--font-metric);
+  font-size: var(--text-label-sm-size);
+  font-weight: 600;
+  letter-spacing: var(--text-label-sm-letter-spacing);
+  text-transform: uppercase;
+}
+
+.owner-attendance-search__control {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.owner-attendance-search__control > svg {
+  position: absolute;
+  left: 12px;
+  color: var(--color-on-surface-variant);
+  pointer-events: none;
+}
+
+.owner-attendance-search__control input {
+  padding-left: 40px;
+}
+
+.owner-attendance-filters input,
+.owner-attendance-filters select,
+.owner-attendance-field input,
+.owner-attendance-field select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-default);
+  background: var(--color-surface-container-low);
+  color: var(--color-on-surface);
+  font: inherit;
+}
+
+.owner-attendance-filters input:focus,
+.owner-attendance-filters select:focus,
+.owner-attendance-field input:focus,
+.owner-attendance-field select:focus {
+  border-color: var(--color-primary);
+  outline: 2px solid rgba(200, 243, 29, 0.2);
+  outline-offset: 1px;
+}
+
+.owner-attendance-filter-actions {
+  display: flex;
+  gap: var(--space-gutter-xs);
+}
+
+.owner-attendance-search-pending {
+  margin: -8px 0 0;
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-label-sm-size);
+}
+
+.owner-attendance-inline-error {
+  margin: 0;
+  color: var(--color-error);
+  font-size: var(--text-body-sm-size);
+}
+
+.owner-attendance-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-default);
+}
+
+.owner-attendance-table {
+  min-width: 1040px;
+}
+
+.owner-attendance-table td:first-child {
+  color: var(--color-on-surface);
+}
+
+.owner-attendance-table__action-heading,
+.owner-attendance-table__actions {
+  text-align: right;
+}
+
+.owner-attendance-id {
+  color: var(--color-on-surface-variant);
+  font-family: var(--font-metric);
+  font-size: var(--text-label-sm-size);
+  white-space: nowrap;
+}
+
+.owner-attendance-time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.owner-attendance-member {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-gutter-sm);
+}
+
+.owner-attendance-member__avatar {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-container-high);
+  color: var(--color-primary);
+  font-family: var(--font-display);
+  font-size: var(--text-label-lg-size);
+}
+
+.owner-attendance-member__identity {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.owner-attendance-member__identity strong {
+  color: var(--color-on-surface);
+  font-size: var(--text-body-md-size);
+}
+
+.owner-attendance-member__identity > span {
+  max-width: 220px;
+  overflow: hidden;
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-label-sm-size);
+  text-overflow: ellipsis;
+}
+
+.owner-attendance-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.owner-attendance-cards {
+  display: none;
+}
+
+.owner-attendance-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-md);
+  padding: var(--space-gutter-md);
+  background: var(--color-surface-container-low);
+}
+
+.owner-attendance-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-gutter-sm);
+}
+
+.owner-attendance-card__facts,
+.owner-attendance-detail__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-gutter-sm);
+  margin: 0;
+}
+
+.owner-attendance-card__facts > div,
+.owner-attendance-detail__facts > div {
+  min-width: 0;
+}
+
+.owner-attendance-card__facts dt,
+.owner-attendance-detail__facts dt,
+.owner-attendance-confirmation dt {
+  margin-bottom: 3px;
+  color: var(--color-on-surface-variant);
+  font-family: var(--font-metric);
+  font-size: var(--text-label-sm-size);
+  text-transform: uppercase;
+}
+
+.owner-attendance-card__facts dd,
+.owner-attendance-detail__facts dd,
+.owner-attendance-confirmation dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-on-surface);
+  font-size: var(--text-body-md-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.owner-attendance-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-gutter-md);
+}
+
+.owner-attendance-pagination p {
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-body-sm-size);
+}
+
+.owner-attendance-pagination p span {
+  color: var(--color-on-surface);
+}
+
+.owner-attendance-pagination__controls {
+  display: flex;
+  gap: var(--space-gutter-sm);
+}
+
+.owner-attendance-state {
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-gutter-sm);
+  padding: var(--space-gutter-lg);
+  color: var(--color-on-surface-variant);
+  text-align: center;
+}
+
+.owner-attendance-state p {
+  max-width: 520px;
+  margin: 0;
+}
+
+.owner-attendance-state--error {
+  color: var(--color-error);
+}
+
+.owner-attendance-link {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.owner-attendance-spinner {
+  animation: owner-attendance-spin 1s linear infinite;
+}
+
+@keyframes owner-attendance-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.owner-attendance-empty {
+  min-height: 250px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-gutter-sm);
+  padding: var(--space-gutter-xl);
+  text-align: center;
+}
+
+.owner-attendance-empty__icon {
+  width: 54px;
+  height: 54px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-default);
+  background: var(--color-surface-container-low);
+  color: var(--color-primary);
+}
+
+.owner-attendance-empty h3 {
+  color: var(--color-on-surface);
+  font-size: var(--text-headline-md-size);
+}
+
+.owner-attendance-empty p {
+  max-width: 430px;
+  color: var(--color-on-surface-variant);
+}
+
+.owner-attendance-modal-backdrop {
+  position: fixed;
+  z-index: 1100;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: var(--space-gutter-lg);
+  background: rgba(0, 0, 0, 0.82);
+}
+
+.owner-attendance-modal {
+  width: min(100%, 620px);
+  max-height: min(90vh, 900px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-lg);
+  overflow-y: auto;
+  padding: var(--space-gutter-xl);
+  border: 1px solid rgba(200, 243, 29, 0.45);
+  border-radius: var(--radius-default);
+  background: var(--color-surface-container);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+}
+
+.owner-attendance-modal--compact {
+  width: min(100%, 500px);
+}
+
+.owner-attendance-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-gutter-md);
+  padding-bottom: var(--space-gutter-md);
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+
+.owner-attendance-modal__header > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-xs);
+}
+
+.owner-attendance-modal__header h2 {
+  color: var(--color-on-surface);
+  font-size: var(--text-headline-md-size);
+  text-transform: uppercase;
+}
+
+.owner-attendance-form,
+.owner-attendance-confirmation,
+.owner-attendance-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-md);
+}
+
+.owner-attendance-field > span:first-child {
+  color: var(--color-on-surface-variant);
+  font-family: var(--font-metric);
+  font-size: var(--text-label-sm-size);
+  font-weight: 600;
+  letter-spacing: var(--text-label-sm-letter-spacing);
+  text-transform: uppercase;
+}
+
+.owner-attendance-form-hint {
+  margin: 0;
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-body-sm-size);
+}
+
+.owner-attendance-form-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-gutter-sm);
+  color: var(--color-error);
+}
+
+.owner-attendance-form-error p {
+  margin: 0;
+}
+
+.owner-attendance-gym-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-gutter-md);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-default);
+  background: var(--color-surface-container-low);
+}
+
+.owner-attendance-gym-summary span {
+  color: var(--color-on-surface-variant);
+  font-family: var(--font-metric);
+  font-size: var(--text-label-sm-size);
+  text-transform: uppercase;
+}
+
+.owner-attendance-gym-summary strong {
+  color: var(--color-on-surface);
+}
+
+.owner-attendance-confirmation > p {
+  margin: 0;
+  color: var(--color-on-surface-variant);
+}
+
+.owner-attendance-confirmation dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-gutter-md);
+  margin: 0;
+  padding: var(--space-gutter-md);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-default);
+  background: var(--color-surface-container-low);
+}
+
+.owner-attendance-confirmation dd {
+  font-weight: 600;
+}
+
+.owner-attendance-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-gutter-sm);
+  padding-top: var(--space-gutter-md);
+  border-top: 1px solid var(--color-outline-variant);
+}
+
+.owner-attendance-detail__facts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-gutter-md);
+  padding: var(--space-gutter-md);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-default);
+  background: var(--color-surface-container-low);
+}
+
+.owner-attendance-detail__facts > div:first-child,
+.owner-attendance-detail__facts > div:nth-child(2) {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 1200px) {
+  .owner-attendance-page__heading h1 {
+    font-size: var(--text-headline-lg-size);
+    line-height: var(--text-headline-lg-line-height);
+    letter-spacing: var(--text-headline-lg-letter-spacing);
+  }
+}
+
+@media (max-width: 1000px) {
+  .owner-attendance-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .owner-attendance-search {
+    grid-column: 1 / -1;
+  }
+
+  .owner-attendance-filter-actions {
+    align-self: end;
+  }
+}
+
+@media (max-width: 760px) {
+  .owner-attendance-page__header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .owner-attendance-page__header-actions {
+    justify-content: space-between;
+  }
+
+  .owner-attendance-directory,
+  .owner-attendance-summary {
+    padding: var(--space-gutter-md);
+  }
+
+  .owner-attendance-table-scroll {
+    display: none;
+  }
+
+  .owner-attendance-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-gutter-md);
+  }
+
+  .owner-attendance-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .owner-attendance-stat:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 520px) {
+  .owner-attendance-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .owner-attendance-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .owner-attendance-search {
+    grid-column: auto;
+  }
+
+  .owner-attendance-filter-actions {
+    justify-content: flex-start;
+  }
+
+  .owner-attendance-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .owner-attendance-pagination__controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .owner-attendance-modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .owner-attendance-modal {
+    width: 100%;
+    max-height: 94vh;
+    padding: var(--space-gutter-lg) var(--space-gutter-md);
+    border-radius: var(--radius-default) var(--radius-default) 0 0;
+  }
+
+  .owner-attendance-detail__facts,
+  .owner-attendance-card__facts,
+  .owner-attendance-confirmation dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .owner-attendance-detail__facts > div:first-child,
+  .owner-attendance-detail__facts > div:nth-child(2) {
+    grid-column: auto;
+  }
+
+  .owner-attendance-modal__actions > button {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .owner-attendance-spinner {
+    animation-duration: 2s;
+  }
+}

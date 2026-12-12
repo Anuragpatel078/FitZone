@@ -1,7 +1,8 @@
 import {
   DASHBOARD_BY_ROLE,
   ROUTES,
-} from './routeConfig'
+  ROUTE_GROUPS,
+} from './routeConfig.js'
 
 const supportedRoles = ['owner', 'user']
 
@@ -37,5 +38,42 @@ export const getRoleRedirect = (
   return null
 }
 
-export const getPostLoginRedirect = (userRole) =>
-  DASHBOARD_BY_ROLE[userRole] ?? ROUTES.home
+export const getEmailVerificationRedirect = (user, location) => {
+  if (user?.role !== 'user' || user.isEmailVerified === true) {
+    return null
+  }
+
+  return {
+    to: ROUTES.verifyEmail,
+    state: {
+      verificationRequired: true,
+      email: typeof user.email === 'string' ? user.email : '',
+      from: location,
+    },
+  }
+}
+
+export const getPostLoginRedirect = (userRole, requestedLocation) => {
+  const defaultDestination = DASHBOARD_BY_ROLE[userRole] ?? ROUTES.home
+  const requestedPath = requestedLocation?.pathname
+  const allowedRoutes = userRole === 'user'
+    ? ROUTE_GROUPS.member
+    : ROUTE_GROUPS[userRole]
+
+  if (
+    typeof requestedPath === 'string'
+    && allowedRoutes?.includes(requestedPath)
+  ) {
+    return {
+      pathname: requestedPath,
+      search: typeof requestedLocation.search === 'string'
+        ? requestedLocation.search
+        : '',
+      hash: typeof requestedLocation.hash === 'string'
+        ? requestedLocation.hash
+        : '',
+    }
+  }
+
+  return defaultDestination
+}

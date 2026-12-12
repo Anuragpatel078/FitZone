@@ -1,9 +1,8 @@
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import PublicOnlyRoute from './PublicOnlyRoute'
 import RoleRoute from './RoleRoute'
-import {
-  MemberDashboardPlaceholder,
-} from './RoutePlaceholders'
+import RouteLoading from './RouteLoading'
 import OwnerDashboardLayout from '../layouts/OwnerDashboardLayout'
 import {
   AccessDeniedPage,
@@ -12,25 +11,67 @@ import {
   NetworkErrorPage,
   NotFoundPage,
 } from '../pages/errors/ErrorPages'
-import LandingPage from '../pages/public/landing/LandingPage'
-import AboutPage from '../pages/public/about/AboutPage'
-import FacilitiesPage from '../pages/public/facilities/FacilitiesPage'
-import ContactPage from '../pages/public/contact/ContactPage'
-import AuthenticationPage from '../pages/auth/AuthenticationPage'
-import MembershipPlansPage from '../pages/public/membership/MembershipPlansPage'
-import MembershipCheckoutPage from '../pages/public/membership/MembershipCheckoutPage'
-import TrainersPage from '../pages/public/trainers/TrainersPage'
-import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage'
-import ResetPasswordPage from '../pages/auth/ResetPasswordPage'
-import OwnerDashboardPage from '../pages/owner/OwnerDashboardPage'
-import MembersManagementPage from '../pages/owner/members/MembersManagementPage'
-import MembershipManagementPage from '../pages/owner/memberships/MembershipManagementPage'
-import MembershipPlansManagementPage from '../pages/owner/membership-plans/MembershipPlansManagementPage'
 import { ROUTES } from './routeConfig'
+
+const LandingPage = lazy(() => import('../pages/public/landing/LandingPage'))
+const AboutPage = lazy(() => import('../pages/public/about/AboutPage'))
+const FacilitiesPage = lazy(() => import('../pages/public/facilities/FacilitiesPage'))
+const ContactPage = lazy(() => import('../pages/public/contact/ContactPage'))
+const AuthenticationPage = lazy(() => import('../pages/auth/AuthenticationPage'))
+const MembershipPlansPage = lazy(() =>
+  import('../pages/public/membership/MembershipPlansPage'),
+)
+const MembershipCheckoutPage = lazy(() =>
+  import('../pages/public/membership/MembershipCheckoutPage'),
+)
+const TrainersPage = lazy(() => import('../pages/public/trainers/TrainersPage'))
+const ForgotPasswordPage = lazy(() =>
+  import('../pages/auth/ForgotPasswordPage'),
+)
+const VerifyEmailPage = lazy(() =>
+  import('../pages/auth/VerifyEmailPage'),
+)
+const ResetPasswordPage = lazy(() =>
+  import('../pages/auth/ResetPasswordPage'),
+)
+const OwnerDashboardPage = lazy(() =>
+  import('../pages/owner/OwnerDashboardPage'),
+)
+const MembersManagementPage = lazy(() =>
+  import('../pages/owner/members/MembersManagementPage'),
+)
+const MembershipManagementPage = lazy(() =>
+  import('../pages/owner/memberships/MembershipManagementPage'),
+)
+const MembershipPlansManagementPage = lazy(() =>
+  import('../pages/owner/membership-plans/MembershipPlansManagementPage'),
+)
+const TrainerManagementPage = lazy(() =>
+  import('../pages/owner/trainers/TrainerManagementPage'),
+)
+const AttendanceManagementPage = lazy(() =>
+  import('../pages/owner/attendance/AttendanceManagementPage'),
+)
+const ReportsManagementPage = lazy(() =>
+  import('../pages/owner/reports/ReportsManagementPage'),
+)
+const OwnerSettingsPage = lazy(() =>
+  import('../pages/owner/settings/OwnerSettingsPage'),
+)
+const OwnerCmsPage = lazy(() =>
+  import('../pages/owner/cms/OwnerCmsPage'),
+)
+const MemberDashboardPage = lazy(() =>
+  import('../pages/member/MemberDashboardPage'),
+)
+const MemberProfilePage = lazy(() =>
+  import('../pages/member/MemberProfilePage'),
+)
 
 function AppRoutes() {
   return (
-    <Routes>
+    <Suspense fallback={<RouteLoading />}>
+      <Routes>
       <Route path={ROUTES.home} element={<LandingPage />} />
       <Route path={ROUTES.about} element={<AboutPage />} />
       <Route path={ROUTES.facilities} element={<FacilitiesPage />} />
@@ -65,19 +106,15 @@ function AppRoutes() {
       />
       <Route
         path={ROUTES.forgotPassword}
-        element={
-          <PublicOnlyRoute>
-            <ForgotPasswordPage />
-          </PublicOnlyRoute>
-        }
+        element={<ForgotPasswordPage />}
+      />
+      <Route
+        path={ROUTES.verifyEmail}
+        element={<VerifyEmailPage />}
       />
       <Route
         path={ROUTES.resetPassword}
-        element={
-          <PublicOnlyRoute>
-            <ResetPasswordPage />
-          </PublicOnlyRoute>
-        }
+        element={<ResetPasswordPage />}
       />
       <Route
         path={ROUTES.ownerDashboard}
@@ -105,7 +142,6 @@ function AppRoutes() {
           <RoleRoute allowedRoles={['owner']}>
             <OwnerDashboardLayout
               activeItem="Memberships"
-              showDashboardDemo={false}
             >
               <MembershipManagementPage />
             </OwnerDashboardLayout>
@@ -118,9 +154,68 @@ function AppRoutes() {
           <RoleRoute allowedRoles={['owner']}>
             <OwnerDashboardLayout
               activeItem="Membership Plans"
-              showDashboardDemo={false}
             >
               <MembershipPlansManagementPage />
+            </OwnerDashboardLayout>
+          </RoleRoute>
+        }
+      />
+      <Route
+        path={ROUTES.ownerTrainers}
+        element={
+          <RoleRoute allowedRoles={['owner']}>
+            <OwnerDashboardLayout
+              activeItem="Trainers"
+            >
+              <TrainerManagementPage />
+            </OwnerDashboardLayout>
+          </RoleRoute>
+        }
+      />
+      <Route
+        path={ROUTES.ownerAttendance}
+        element={
+          <RoleRoute allowedRoles={['owner']}>
+            <OwnerDashboardLayout
+              activeItem="Attendance"
+            >
+              <AttendanceManagementPage />
+            </OwnerDashboardLayout>
+          </RoleRoute>
+        }
+      />
+      <Route
+        path={ROUTES.ownerReports}
+        element={
+          <RoleRoute allowedRoles={['owner']}>
+            <OwnerDashboardLayout
+              activeItem="Reports & Analytics"
+            >
+              <ReportsManagementPage />
+            </OwnerDashboardLayout>
+          </RoleRoute>
+        }
+      />
+      <Route
+        path={ROUTES.ownerSettings}
+        element={
+          <RoleRoute allowedRoles={['owner']}>
+            <OwnerDashboardLayout
+              activeItem="Gym Settings"
+            >
+              <OwnerSettingsPage />
+            </OwnerDashboardLayout>
+          </RoleRoute>
+        }
+      />
+      <Route
+        path={ROUTES.ownerCms}
+        element={
+          <RoleRoute allowedRoles={['owner']}>
+            <OwnerDashboardLayout
+              activeItem="Website Content"
+            >
+              <OwnerCmsPage />
             </OwnerDashboardLayout>
           </RoleRoute>
         }
@@ -129,7 +224,15 @@ function AppRoutes() {
         path={ROUTES.memberDashboard}
         element={
           <RoleRoute allowedRoles={['user']}>
-            <MemberDashboardPlaceholder />
+            <MemberDashboardPage />
+          </RoleRoute>
+        }
+      />
+      <Route
+        path={ROUTES.memberProfile}
+        element={
+          <RoleRoute allowedRoles={['user']}>
+            <MemberProfilePage />
           </RoleRoute>
         }
       />
@@ -154,7 +257,8 @@ function AppRoutes() {
         element={<NetworkErrorPage />}
       />
       <Route path={ROUTES.unknown} element={<NotFoundPage />} />
-    </Routes>
+      </Routes>
+    </Suspense>
   )
 }
 

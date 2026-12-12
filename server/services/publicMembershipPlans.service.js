@@ -3,7 +3,7 @@ import ApiError from "../utils/ApiError.js";
 import { createPublicGymScopeResolver } from "./publicGymScope.service.js";
 
 const SAFE_PUBLIC_PLAN_PROJECTION =
-  "name description duration price features isActive";
+  "name description duration price features isActive isPublished";
 const PUBLIC_PLAN_SORT = { createdAt: -1, _id: -1 };
 
 const serializePublicPlan = (plan) => ({
@@ -32,6 +32,7 @@ export const createPublicMembershipPlansService = ({
     const plans = await MembershipPlanModel.find({
       gym: gymId,
       isActive: true,
+      isPublished: true,
     })
       .select(SAFE_PUBLIC_PLAN_PROJECTION)
       .sort(PUBLIC_PLAN_SORT)
@@ -51,6 +52,7 @@ export const createPublicMembershipPlansService = ({
       _id: planId,
       gym: gymId,
       isActive: true,
+      isPublished: true,
     })
       .select(SAFE_PUBLIC_PLAN_PROJECTION)
       .lean();

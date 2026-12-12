@@ -1,0 +1,196 @@
+.member-profile-content {
+  max-width: 1040px;
+}
+
+.member-profile-page-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-sm);
+  padding-bottom: var(--space-gutter-md);
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+
+.member-profile-page-heading h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-headline-lg-size);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.member-profile-page-heading p,
+.member-account-heading p,
+.member-password-note {
+  margin: 0;
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-body-md-size);
+}
+
+.member-account-panel,
+.member-password-panel {
+  align-items: stretch;
+}
+
+.member-account-heading {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-gutter-md);
+}
+
+.member-account-heading h2,
+.member-password-panel h2 {
+  margin: 4px 0;
+  font-family: var(--font-display);
+  font-size: var(--text-headline-md-size);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.member-account-heading p {
+  overflow-wrap: anywhere;
+}
+
+.member-account-heading__icon {
+  flex: 0 0 auto;
+  color: var(--color-primary);
+}
+
+.member-account-avatar {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--color-primary);
+  border-radius: 50%;
+  background: var(--color-surface-container-high);
+  color: var(--color-primary);
+  font-family: var(--font-display);
+  font-size: 25px;
+}
+
+.member-account-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.member-account-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-md);
+}
+
+.member-account-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-gutter-md);
+}
+
+.member-account-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-xs);
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-label-sm-size);
+  letter-spacing: 0.6px;
+}
+
+.member-account-field input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-default);
+  background: var(--color-surface-container-low);
+  color: var(--color-on-surface);
+  font: var(--text-body-md-size)/1.4 var(--font-body);
+  letter-spacing: normal;
+}
+
+.member-account-field input:read-only {
+  color: var(--color-on-surface-variant);
+  cursor: not-allowed;
+}
+
+.member-account-field input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.member-account-field small {
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-label-sm-size);
+  letter-spacing: normal;
+}
+
+.member-account-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--space-gutter-sm);
+  border-top: 1px solid var(--color-outline-variant);
+}
+
+.member-account-image-preview {
+  display: flex;
+  align-items: center;
+  gap: var(--space-gutter-md);
+  padding-top: var(--space-gutter-md);
+  border-top: 1px solid var(--color-outline-variant);
+}
+
+.member-account-image-preview img {
+  width: 80px;
+  height: 80px;
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-default);
+  background: var(--color-surface-container-low);
+  object-fit: cover;
+}
+
+.member-password-note {
+  margin-top: calc(-1 * var(--space-gutter-md));
+}
+
+.member-inline-success {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: var(--text-body-md-size);
+}
+
+.member-profile-back {
+  flex: 0 0 auto;
+  color: var(--color-on-surface);
+  text-decoration: none;
+}
+
+@media (max-width: 420px) {
+  .member-profile-topbar-link-label {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .member-profile-page-heading h2 {
+    font-size: var(--text-headline-lg-mobile-size);
+    line-height: var(--text-headline-lg-mobile-line-height);
+  }
+
+  .member-account-form__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .member-account-panel,
+  .member-password-panel {
+    padding: var(--space-gutter-md);
+  }
+
+  .member-account-heading h2,
+  .member-password-panel h2 {
+    font-size: 21px;
+  }
+}

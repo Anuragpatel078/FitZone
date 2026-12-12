@@ -55,6 +55,10 @@ const trainerSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    isPublished: {
+      type: Boolean,
+      default: false,
+    },
     gym: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Gym",
@@ -67,6 +71,7 @@ const trainerSchema = new mongoose.Schema(
 
 trainerSchema.index({ gym: 1, email: 1 }, { unique: true });
 trainerSchema.index({ gym: 1, isActive: 1 });
+trainerSchema.index({ gym: 1, isPublished: 1, isActive: 1 });
 
 const Trainer = mongoose.model("Trainer", trainerSchema);
 

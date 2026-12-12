@@ -82,7 +82,7 @@ function ActivityList({ items }) {
         const Icon = activityIcons[item.type] || Activity
 
         return (
-          <li className="owner-activity-list__item" key={`${item.type}-${item.title}`}>
+          <li className="owner-activity-list__item" key={`${item.type}-${item.id}`}>
             <span className="owner-activity-list__icon" aria-hidden="true">
               <Icon size={18} />
             </span>

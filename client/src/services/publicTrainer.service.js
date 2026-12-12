@@ -1,4 +1,3 @@
-import { trainerProfiles } from '../data/trainerProfiles'
+import { getPublishedTrainers } from './cms.service'
 
-export const getPublicTrainers = async () =>
-  trainerProfiles.filter((trainer) => trainer.isActive)
+export const getPublicTrainers = getPublishedTrainers

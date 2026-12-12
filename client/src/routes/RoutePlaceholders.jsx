@@ -37,40 +37,4 @@ function FoundationPreview() {
   )
 }
 
-function MemberDashboardPlaceholder() {
-  return (
-    <RoutePlaceholder
-      eyebrow="Member route"
-      title="Member dashboard"
-      description="Member dashboard implementation is pending."
-    />
-  )
-}
-
-function RoutePlaceholder({
-  eyebrow,
-  title,
-  description,
-  action,
-}) {
-  return (
-    <main className="foundation-preview">
-      <div className="fitzone-container route-fallback">
-        <PageHeader
-          eyebrow={eyebrow}
-          title={title}
-          description={description}
-          actions={action}
-        />
-        <Card>
-          <p>Temporary route placeholder for frontend integration.</p>
-        </Card>
-      </div>
-    </main>
-  )
-}
-
-export {
-  FoundationPreview,
-  MemberDashboardPlaceholder,
-}
+export { FoundationPreview }

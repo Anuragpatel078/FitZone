@@ -93,6 +93,169 @@ export const validateRazorpayConfiguration = ({
   return errors;
 };
 
+const isValidEmailHeader = (value) => {
+  if (
+    typeof value !== "string"
+    || value.length > 320
+    || /[\r\n\u0000-\u001f\u007f]/.test(value)
+  ) {
+    return false;
+  }
+
+  const match = /^(?:[^<>]*<([^<>]+)>|([^<>]+))$/.exec(value);
+  const address = match?.[1]?.trim() || match?.[2]?.trim();
+  return Boolean(
+    address
+    && /^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(address)
+  );
+};
+
+export const validateEmailConfiguration = ({ apiKey, from, replyTo }) => {
+  const errors = [];
+  const normalizedApiKey =
+    typeof apiKey === "string" ? apiKey.trim() : apiKey;
+  const normalizedFrom =
+    typeof from === "string" ? from.trim() : from;
+  const normalizedReplyTo =
+    typeof replyTo === "string" ? replyTo.trim() : replyTo;
+
+  if (
+    normalizedApiKey
+    && !/^re_[A-Za-z0-9_-]{1,253}$/.test(normalizedApiKey)
+  ) {
+    errors.push("RESEND_API_KEY must be a valid Resend API key.");
+  }
+
+  if (normalizedFrom && !isValidEmailHeader(normalizedFrom)) {
+    errors.push(
+      "EMAIL_FROM must be a valid sender email address, optionally with a display name."
+    );
+  }
+
+  if (normalizedReplyTo && !isValidEmailHeader(normalizedReplyTo)) {
+    errors.push(
+      "EMAIL_REPLY_TO must be a valid reply-to email address, optionally with a display name."
+    );
+  }
+
+  return errors;
+};
+
+export const validateRateLimitConfiguration = ({
+  nodeEnv,
+  store,
+  redisUrl,
+  redisUsername,
+  redisPassword,
+  connectTimeoutMs,
+}) => {
+  const errors = [];
+  const normalizedStore =
+    typeof store === "string" ? store.trim().toLowerCase() : store;
+  const normalizedUrl =
+    typeof redisUrl === "string" ? redisUrl.trim() : redisUrl;
+  const hasRedisPassword =
+    typeof redisPassword === "string" && redisPassword.length > 0;
+
+  if (!["memory", "redis"].includes(normalizedStore)) {
+    errors.push("RATE_LIMIT_STORE must be either memory or redis.");
+  }
+
+  if (nodeEnv === "production" && normalizedStore !== "redis") {
+    errors.push("RATE_LIMIT_STORE must be redis in production.");
+  }
+
+  if (normalizedStore === "redis" && !normalizedUrl) {
+    errors.push("REDIS_URL is required when RATE_LIMIT_STORE is redis.");
+  }
+
+  if (normalizedUrl) {
+    try {
+      const parsedUrl = new URL(normalizedUrl);
+      const databaseNumber = parsedUrl.pathname.slice(1);
+      if (
+        !["redis:", "rediss:"].includes(parsedUrl.protocol)
+        || !parsedUrl.hostname
+        || parsedUrl.username
+        || parsedUrl.password
+        || parsedUrl.search
+        || parsedUrl.hash
+        || !/^\/(?:0|[1-9]\d*)?$/.test(parsedUrl.pathname)
+        || (
+          databaseNumber
+          && !Number.isSafeInteger(Number(databaseNumber))
+        )
+      ) {
+        throw new Error("Unsupported Redis URL.");
+      }
+    } catch {
+      errors.push(
+        "REDIS_URL must be a valid redis:// or rediss:// URL without embedded credentials."
+      );
+    }
+  }
+
+  if (
+    redisUsername
+    && (
+      typeof redisUsername !== "string"
+      || redisUsername.length > 128
+      || /[\u0000-\u0020\u007f]/.test(redisUsername)
+    )
+  ) {
+    errors.push("REDIS_USERNAME must be a valid Redis ACL username.");
+  }
+
+  if (redisUsername && !hasRedisPassword) {
+    errors.push("REDIS_PASSWORD is required when REDIS_USERNAME is set.");
+  }
+
+  if (
+    nodeEnv === "production"
+    && normalizedStore === "redis"
+    && !hasRedisPassword
+  ) {
+    errors.push("REDIS_PASSWORD is required for production Redis.");
+  }
+
+  if (
+    nodeEnv === "production"
+    && normalizedStore === "redis"
+    && hasRedisPassword
+    && redisPassword.length < 32
+  ) {
+    errors.push(
+      "REDIS_PASSWORD must be at least 32 characters in production."
+    );
+  }
+
+  if (
+    hasRedisPassword
+    && redisPassword.length > 1024
+  ) {
+    errors.push("REDIS_PASSWORD is longer than supported.");
+  }
+
+  if (
+    hasRedisPassword
+    && /[\u0000-\u001f\u007f]/.test(redisPassword)
+  ) {
+    errors.push("REDIS_PASSWORD must not contain control characters.");
+  }
+
+  if (
+    !Number.isInteger(connectTimeoutMs)
+    || connectTimeoutMs < 500
+    || connectTimeoutMs > 30_000
+  ) {
+    errors.push(
+      "REDIS_CONNECT_TIMEOUT_MS must be an integer between 500 and 30000."
+    );
+  }
+
+  return errors;
+};
+
 const hasWeakJwtSecret = (secret) => {
   if (new Set(secret).size < 4) {
     return true;
@@ -136,6 +299,9 @@ const validateEnvironment = () => {
   const csrfCookieName =
     process.env.CSRF_COOKIE_NAME || "fitzone_csrf_token";
   const emailProvider = process.env.EMAIL_PROVIDER || "none";
+  const resendApiKey = process.env.RESEND_API_KEY?.trim() || null;
+  const emailFrom = process.env.EMAIL_FROM?.trim() || null;
+  const emailReplyTo = process.env.EMAIL_REPLY_TO?.trim() || null;
   const loginRateLimitMax = Number(process.env.LOGIN_RATE_LIMIT_MAX ?? 5);
   const loginRateLimitWindowMs = Number(
     process.env.LOGIN_RATE_LIMIT_WINDOW_MS ?? 15 * 60 * 1000
@@ -151,6 +317,15 @@ const validateEnvironment = () => {
   );
   const passwordResetRateLimitWindowMs = Number(
     process.env.PASSWORD_RESET_RATE_LIMIT_WINDOW_MS ?? 15 * 60 * 1000
+  );
+  const rateLimitStore =
+    process.env.RATE_LIMIT_STORE?.trim().toLowerCase()
+    || (nodeEnv === "production" ? "redis" : "memory");
+  const redisUrl = process.env.REDIS_URL?.trim() || null;
+  const redisUsername = process.env.REDIS_USERNAME?.trim() || null;
+  const redisPassword = process.env.REDIS_PASSWORD || null;
+  const redisConnectTimeoutMs = Number(
+    process.env.REDIS_CONNECT_TIMEOUT_MS ?? 5000
   );
   const accountLockoutThreshold = Number(
     process.env.ACCOUNT_LOCKOUT_THRESHOLD ?? 10
@@ -253,10 +428,29 @@ const validateEnvironment = () => {
   }
 
   errors.push(
+    ...validateEmailConfiguration({
+      apiKey: resendApiKey,
+      from: emailFrom,
+      replyTo: emailReplyTo,
+    })
+  );
+
+  errors.push(
     ...validateRazorpayConfiguration({
       keyId: razorpayKeyId,
       keySecret: razorpayKeySecret,
       webhookSecret: razorpayWebhookSecret,
+    })
+  );
+
+  errors.push(
+    ...validateRateLimitConfiguration({
+      nodeEnv,
+      store: rateLimitStore,
+      redisUrl,
+      redisUsername,
+      redisPassword,
+      connectTimeoutMs: redisConnectTimeoutMs,
     })
   );
 
@@ -311,10 +505,17 @@ const validateEnvironment = () => {
     JWT_ISSUER: jwtIssuer,
     JWT_AUDIENCE: jwtAudience,
     EMAIL_PROVIDER: emailProvider,
-    RESEND_API_KEY: process.env.RESEND_API_KEY,
+    RESEND_API_KEY: resendApiKey,
+    EMAIL_FROM: emailFrom,
+    EMAIL_REPLY_TO: emailReplyTo,
     RAZORPAY_KEY_ID: razorpayKeyId,
     RAZORPAY_KEY_SECRET: razorpayKeySecret,
     RAZORPAY_WEBHOOK_SECRET: razorpayWebhookSecret,
+    RATE_LIMIT_STORE: rateLimitStore,
+    REDIS_URL: redisUrl,
+    REDIS_USERNAME: redisUsername,
+    REDIS_PASSWORD: redisPassword,
+    REDIS_CONNECT_TIMEOUT_MS: redisConnectTimeoutMs,
     LOGIN_RATE_LIMIT_MAX: loginRateLimitMax,
     LOGIN_RATE_LIMIT_WINDOW_MS: loginRateLimitWindowMs,
     REGISTRATION_RATE_LIMIT_MAX: registrationRateLimitMax,

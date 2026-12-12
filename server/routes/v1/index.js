@@ -8,6 +8,15 @@ import checkoutRoutes from "./checkout.routes.js";
 import razorpayWebhookRoutes from "./razorpayWebhook.routes.js";
 import healthRoutes from "./health.routes.js";
 import membersRoutes from "./members.routes.js";
+import trainersRoutes from "./trainers.routes.js";
+import attendanceRoutes from "./attendance.routes.js";
+import reportsRoutes from "./reports.routes.js";
+import settingsRoutes from "./settings.routes.js";
+import cmsRoutes from "./cms.routes.js";
+import publicWebsiteRoutes from "./public-website.routes.js";
+import publicTrainersRoutes from "./public-trainers.routes.js";
+import dashboardRoutes from "./dashboard.routes.js";
+import memberRoutes from "./member.routes.js";
 
 const router = Router();
 
@@ -19,6 +28,15 @@ router.use("/public/membership-plans", publicMembershipPlansRoutes);
 router.use("/checkout", checkoutRoutes);
 router.use("/webhooks/razorpay", razorpayWebhookRoutes);
 router.use("/members", membersRoutes);
+router.use("/trainers", trainersRoutes);
+router.use("/attendance", attendanceRoutes);
+router.use("/reports", reportsRoutes);
+router.use("/settings", settingsRoutes);
+router.use("/cms", cmsRoutes);
+router.use("/public/website", publicWebsiteRoutes);
+router.use("/public/trainers", publicTrainersRoutes);
+router.use("/dashboard", dashboardRoutes);
+router.use("/member", memberRoutes);
 router.use("/health", healthRoutes);
 
 export default router;

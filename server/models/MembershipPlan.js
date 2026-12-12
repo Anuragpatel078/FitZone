@@ -35,6 +35,10 @@ const membershipPlanSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    isPublished: {
+      type: Boolean,
+      default: false,
+    },
     gym: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Gym",
@@ -47,6 +51,7 @@ const membershipPlanSchema = new mongoose.Schema(
 
 membershipPlanSchema.index({ gym: 1, name: 1 }, { unique: true });
 membershipPlanSchema.index({ gym: 1, isActive: 1 });
+membershipPlanSchema.index({ gym: 1, isPublished: 1, isActive: 1 });
 
 const MembershipPlan = mongoose.model(
   "MembershipPlan",

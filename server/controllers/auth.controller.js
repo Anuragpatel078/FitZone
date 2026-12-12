@@ -16,7 +16,9 @@ import toSafeUser from "../utils/user.js";
 import passwordValidator from "../utils/passwordValidator.js";
 import {
   getEmailDeliveryStatus,
+  sendPasswordResetEmail,
   sendVerificationEmail,
+  sendVerificationResendEmail,
 } from "../services/email.service.js";
 import { requireBody } from "../utils/authValidation.js";
 import env from "../config/env.js";
@@ -97,13 +99,6 @@ export const register = asyncHandler(async (req, res) => {
   const accessToken = generateAccessToken(user);
 
   res.cookie(env.COOKIE_NAME, accessToken, cookieOptions);
-  if (
-    env.NODE_ENV === "development" &&
-    delivery.status === "unavailable"
-  ) {
-    res.set("X-FITZONE-Verification-Token", verification.token);
-  }
-
   res.status(201).json(
     new ApiResponse(
       201,
@@ -318,17 +313,26 @@ export const forgotPassword = asyncHandler(async (req, res) => {
   const normalizedEmail = email.trim().toLowerCase();
   const user = await User.findOne({ email: normalizedEmail });
 
-  if (user) {
+  if (
+    user &&
+    getEmailDeliveryStatus() === "configured"
+  ) {
     const resetToken = crypto.randomBytes(32).toString("hex");
     const resetTokenHash = crypto
       .createHash("sha256")
       .update(resetToken)
       .digest("hex");
+    const resetExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
+    const delivery = await sendPasswordResetEmail({
+      email: normalizedEmail,
+      resetToken,
+    });
 
-    user.passwordResetTokenHash = resetTokenHash;
-    user.passwordResetExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
-    await user.save();
-
+    if (delivery.delivered) {
+      user.passwordResetTokenHash = resetTokenHash;
+      user.passwordResetExpiresAt = resetExpiresAt;
+      await user.save();
+    }
   }
 
   res.status(200).json(
@@ -545,23 +549,23 @@ export const resendVerification = asyncHandler(async (req, res) => {
 
   const normalizedEmail = email.trim().toLowerCase();
   const user = await User.findOne({ email: normalizedEmail });
-  let verificationToken;
 
   if (
     user &&
-    !(user.isEmailVerified ?? user.emailVerified ?? false)
+    !(user.isEmailVerified ?? user.emailVerified ?? false) &&
+    getEmailDeliveryStatus() === "configured"
   ) {
     const verification = createEmailVerificationToken();
-    verificationToken = verification.token;
-    user.emailVerificationTokenHash = verification.tokenHash;
-    user.emailVerificationExpires = verification.expires;
-    await user.save();
 
-    if (getEmailDeliveryStatus() === "configured") {
-      await sendVerificationEmail({
-        email: normalizedEmail,
-        verificationToken,
-      });
+    const delivery = await sendVerificationResendEmail({
+      email: normalizedEmail,
+      verificationToken: verification.token,
+    });
+
+    if (delivery.delivered) {
+      user.emailVerificationTokenHash = verification.tokenHash;
+      user.emailVerificationExpires = verification.expires;
+      await user.save();
     }
   }
 

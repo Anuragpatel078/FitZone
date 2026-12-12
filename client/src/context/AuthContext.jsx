@@ -121,8 +121,11 @@ export function AuthProvider({ children }) {
     }
   }, [])
 
-  const refreshUser = useCallback(async () => {
-    setIsLoading(true)
+  const refreshUser = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) {
+      setIsLoading(true)
+    }
+
     setError(null)
 
     try {
@@ -139,7 +142,9 @@ export function AuthProvider({ children }) {
       setIsInitialized(true)
       return session.user
     } finally {
-      setIsLoading(false)
+      if (!silent) {
+        setIsLoading(false)
+      }
     }
   }, [])
 

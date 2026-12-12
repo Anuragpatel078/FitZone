@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
   BarChart3,
-  Bell,
   Building2,
   CreditCard,
   Dumbbell,
@@ -19,7 +18,6 @@ import {
 } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import useAuth from '../context/useAuth'
-import { ownerDashboardDemoData } from '../data/ownerDashboardDemoData'
 import { ROUTES } from '../routes/routeConfig'
 import './OwnerDashboard.css'
 
@@ -45,26 +43,26 @@ const navigationItems = [
     icon: Tags,
     to: ROUTES.ownerMembershipPlans,
   },
-  { label: 'Trainers', icon: Dumbbell, href: '#quick-actions' },
+  { label: 'Trainers', icon: Dumbbell, to: ROUTES.ownerTrainers },
   { label: 'Facilities', icon: Building2 },
   {
     label: 'Attendance',
     icon: ClipboardCheck,
-    href: '#recent-attendance',
+    to: ROUTES.ownerAttendance,
   },
   {
     label: 'Payments & Revenue',
     icon: Wallet,
     href: '#revenue-analytics',
   },
-  { label: 'Website Content', icon: Globe },
+  { label: 'Website Content', icon: Globe, to: ROUTES.ownerCms },
   { label: 'Media & Gallery', icon: Images },
   {
     label: 'Reports & Analytics',
     icon: BarChart3,
-    href: '#revenue-analytics',
+    to: ROUTES.ownerReports,
   },
-  { label: 'Gym Settings', icon: Settings },
+  { label: 'Gym Settings', icon: Settings, to: ROUTES.ownerSettings },
 ]
 
 function getOwnerName(user) {
@@ -235,7 +233,6 @@ function SidebarContents({
 function OwnerDashboardLayout({
   children,
   activeItem = 'Dashboard',
-  showDashboardDemo = true,
 }) {
   const { pathname } = useLocation()
   const { user, logout } = useAuth()
@@ -318,33 +315,12 @@ function OwnerDashboardLayout({
             </button>
             <div className="owner-topbar__welcome">
               <h1>Welcome back, {ownerName}.</h1>
-              {showDashboardDemo ? (
-                <div className="owner-topbar__meta">
-                  <span>
-                    {getDashboardDate()} <span aria-hidden="true">·</span>{' '}
-                    {ownerDashboardDemoData.clubName}
-                  </span>
-                  <span
-                    className="owner-demo-badge"
-                    title="Sample figures only; not connected to live gym data."
-                  >
-                    {ownerDashboardDemoData.dataLabel.toUpperCase()}
-                  </span>
-                </div>
-              ) : null}
+              <div className="owner-topbar__meta">
+                <span>{getDashboardDate()}</span>
+              </div>
             </div>
           </div>
           <div className="owner-topbar__tools">
-            {showDashboardDemo ? (
-              <a
-                aria-label={`${ownerDashboardDemoData.notificationCount} demo membership expiry alerts`}
-                className="owner-icon-button owner-topbar__notifications"
-                href="#expiry-alerts"
-              >
-                <Bell size={20} aria-hidden="true" />
-                <span className="owner-topbar__notification-dot" aria-hidden="true" />
-              </a>
-            ) : null}
             <div className="owner-profile">
               <span aria-hidden="true" className="owner-profile__avatar">
                 {initials}

@@ -5,6 +5,11 @@
   color: var(--color-on-surface);
 }
 
+.owner-membership-summary__item strong {
+  display: block;
+  margin-top: 4px;
+}
+
 .owner-sidebar {
   display: none;
 }
@@ -72,19 +77,6 @@
   text-transform: uppercase;
 }
 
-.owner-demo-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 1px 5px;
-  border: 1px solid rgba(200, 243, 29, 0.4);
-  border-radius: var(--radius-sm);
-  color: var(--color-primary);
-  font-size: 9px;
-  line-height: 13px;
-  letter-spacing: 0.45px;
-  white-space: nowrap;
-}
-
 .owner-topbar__tools {
   flex: 0 0 auto;
   gap: var(--space-gutter-md);
@@ -114,20 +106,6 @@
 .owner-topbar__menu {
   display: inline-flex;
   flex: 0 0 auto;
-}
-
-.owner-topbar__notifications {
-  flex: 0 0 auto;
-}
-
-.owner-topbar__notification-dot {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 7px;
-  height: 7px;
-  border-radius: var(--radius-full);
-  background: var(--color-primary);
 }
 
 .owner-profile {
@@ -236,6 +214,67 @@
 
 .owner-quick-action:disabled {
   opacity: 0.48;
+}
+
+.owner-dashboard-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-gutter-md);
+  padding: var(--space-gutter-md);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-default);
+  background: var(--color-surface-container);
+}
+
+.owner-dashboard-filter {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-xs);
+  color: var(--color-on-surface-variant);
+  font-family: var(--font-metric);
+  font-size: var(--text-label-sm-size);
+}
+
+.owner-dashboard-filter select,
+.owner-dashboard-filter input {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-default);
+  background: var(--color-surface-container-low);
+  color: var(--color-on-surface);
+  font: inherit;
+}
+
+.owner-dashboard-state,
+.owner-dashboard-empty {
+  margin: 0;
+  padding: var(--space-gutter-md);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-default);
+  color: var(--color-on-surface-variant);
+}
+
+.owner-dashboard-state {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-gutter-md);
+  background: var(--color-surface-container);
+}
+
+.owner-dashboard-state--error {
+  border-color: rgba(255, 84, 73, 0.45);
+  color: var(--color-error);
+}
+
+.owner-dashboard-panel__note {
+  margin: calc(-1 * var(--space-gutter-sm)) 0 0;
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-body-md-size);
 }
 
 .owner-statistics-grid {
@@ -762,6 +801,12 @@
   border-bottom: 0;
 }
 
+.owner-data-table tbody tr:only-child td[colspan] {
+  padding-block: var(--space-gutter-xl);
+  color: var(--color-on-surface-variant);
+  text-align: center;
+}
+
 .owner-data-table--transactions td {
   padding-inline: 10px;
 }
@@ -1095,14 +1140,38 @@
     grid-template-columns: repeat(12, minmax(0, 1fr));
   }
 
-  .owner-revenue-panel,
-  .owner-membership-panel {
+  .owner-dashboard-grid--revenue .owner-revenue-panel,
+  .owner-dashboard-grid--revenue .owner-membership-panel {
+    grid-column: span 6;
+  }
+
+  .owner-dashboard-grid--activity {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .owner-dashboard-grid--activity > .owner-table-panel {
     grid-column: span 7;
   }
 
-  .owner-weekly-panel,
-  .owner-expiry-panel {
+  .owner-dashboard-grid--activity > .owner-activity-panel {
     grid-column: span 5;
+  }
+}
+
+@media (min-width: 640px) {
+  .owner-membership-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .owner-dashboard-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .owner-dashboard-state {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
 
@@ -1129,11 +1198,6 @@
 
   .owner-topbar__tools {
     gap: var(--space-gutter-xs);
-  }
-
-  .owner-topbar__notifications {
-    width: 36px;
-    height: 36px;
   }
 
   .owner-profile {

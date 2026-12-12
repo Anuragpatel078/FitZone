@@ -39,6 +39,7 @@ const createPlan = (overrides = {}) => ({
   price: 999,
   features: ["Gym floor access"],
   isActive: true,
+  isPublished: true,
   gym: publicGymId,
   owner: new mongoose.Types.ObjectId(),
   internalNote: "private",
@@ -90,8 +91,15 @@ test("public catalog selects the sole gym and only available plans", async () =>
   assert.deepEqual(gymQuery, {});
   assert.equal(gymProjection, "_id");
   assert.equal(gymLimit, 2);
-  assert.deepEqual(planQuery, { gym: publicGymId, isActive: true });
-  assert.equal(planProjection, "name description duration price features isActive");
+  assert.deepEqual(planQuery, {
+    gym: publicGymId,
+    isActive: true,
+    isPublished: true,
+  });
+  assert.equal(
+    planProjection,
+    "name description duration price features isActive isPublished"
+  );
   assert.deepEqual(planSort, { createdAt: -1, _id: -1 });
   assert.deepEqual(result, {
     plans: [{
@@ -126,6 +134,7 @@ test("public plan details require an available plan in the public gym", async ()
     _id: planId.toString(),
     gym: publicGymId,
     isActive: true,
+    isPublished: true,
   });
   assert.equal(result.plan.id, planId.toString());
   assert.equal("gym" in result.plan, false);
@@ -137,11 +146,16 @@ test("unavailable and cross-gym plans are not publicly addressable", async () =>
     ...createModels(),
     MembershipPlanModel: {
       find: (query) => {
-        assert.deepEqual(query, { gym: publicGymId, isActive: true });
+        assert.deepEqual(query, {
+          gym: publicGymId,
+          isActive: true,
+          isPublished: true,
+        });
         return createQuery([]);
       },
       findOne: (query) => {
         assert.equal(query.isActive, true);
+        assert.equal(query.isPublished, true);
         assert.equal(query.gym, publicGymId);
         return createQuery(null);
       },

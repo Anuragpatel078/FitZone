@@ -1,8 +1,9 @@
 import { rateLimit } from "express-rate-limit";
 import ApiResponse from "./ApiResponse.js";
-import { createAuthRateLimitStore } from "./rateLimitStore.js";
+import { createRateLimitStore } from "./rateLimitStore.js";
 
 const createAuthRateLimit = ({
+  prefix,
   windowMs,
   limit,
   message,
@@ -10,8 +11,8 @@ const createAuthRateLimit = ({
   rateLimit({
     windowMs,
     limit,
-    // undefined delegates to express-rate-limit's process-local MemoryStore.
-    store: createAuthRateLimitStore(),
+    store: createRateLimitStore(`auth:${prefix}:`),
+    passOnStoreError: false,
     standardHeaders: true,
     legacyHeaders: false,
     handler: (req, res) => {

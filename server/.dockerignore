@@ -1,0 +1,17 @@
+node_modules
+tests
+coverage
+.git
+.npmrc
+**/.npmrc
+.env
+.env.*
+**/.env
+**/.env.*
+*.log
+npm-debug.log*
+uploads
+scripts/*
+!scripts/ensurePaymentIndexes.js
+*.md
+.DS_Store

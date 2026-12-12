@@ -1,30 +1,49 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { Card, StatusBadge } from '../../../components/ui'
-import { getPublicTrainers } from '../../../services/publicTrainer.service'
+import { Button, Card, StatusBadge } from '../../../components/ui'
+import { getPublishedTrainers } from '../../../services/cms.service'
 import { ROUTES } from '../../../routes/routeConfig'
 import SafeImage from '../landing/SafeImage'
 import './TrainersPage.css'
 
 function TrainersPage() {
   const [trainers, setTrainers] = useState([])
-  const [isLoading, setIsLoading] = useState(true)
+  const [retryCount, setRetryCount] = useState(0)
+  const [loadState, setLoadState] = useState({
+    key: 0,
+    status: 'loading',
+    error: null,
+  })
 
   useEffect(() => {
+    const controller = new AbortController()
     let active = true
+    const key = retryCount
 
-    getPublicTrainers().then((fallbackTrainers) => {
-      if (active) {
-        setTrainers(fallbackTrainers)
-        setIsLoading(false)
-      }
-    })
+    getPublishedTrainers({ signal: controller.signal })
+      .then((publishedTrainers) => {
+        if (active) {
+          setTrainers(publishedTrainers)
+          setLoadState({ key, status: 'success', error: null })
+        }
+      })
+      .catch((error) => {
+        if (active && !controller.signal.aborted) {
+          setLoadState({ key, status: 'error', error })
+        }
+      })
 
     return () => {
       active = false
+      controller.abort()
     }
-  }, [])
+  }, [retryCount])
+  const currentLoadState = loadState.key === retryCount ? loadState : null
+  const isLoading = !currentLoadState || currentLoadState.status === 'loading'
+  const loadError = currentLoadState?.status === 'error'
+    ? currentLoadState.error
+    : null
 
   return (
     <main className="trainers-page">
@@ -44,16 +63,24 @@ function TrainersPage() {
 
         <header className="trainers-page__header">
           <span className="landing-eyebrow">Coaching staff</span>
-          <h1>Led by proven specialists.</h1>
-          <p>
-            Every FITZONE coach holds accredited strength, conditioning, or
-            Olympic lifting credentials.
-          </p>
+          <h1>Meet the coaching team.</h1>
+          <p>Explore trainer profiles currently published by the gym.</p>
         </header>
 
         {isLoading ? (
           <div className="trainers-page__loading">
             Loading coaching staff...
+          </div>
+        ) : loadError ? (
+          <div className="trainers-page__loading" role="alert">
+            <p>Published trainers could not be loaded.</p>
+            <Button onClick={() => setRetryCount((count) => count + 1)} variant="secondary">
+              Try again
+            </Button>
+          </div>
+        ) : trainers.length === 0 ? (
+          <div className="trainers-page__loading" role="status">
+            No trainers are currently published.
           </div>
         ) : (
           <div className="trainers-page__grid">
@@ -96,12 +123,6 @@ function TrainerProfileCard({ trainer }) {
                 : 'Not provided'}
             </dd>
           </div>
-          {trainer.certifications?.length > 0 ? (
-            <div>
-              <dt>Certifications</dt>
-              <dd>{trainer.certifications.join(', ')}</dd>
-            </div>
-          ) : null}
         </dl>
         <p className="trainer-profile-card__bio">
           {trainer.bio || 'Biography unavailable.'}

@@ -6,9 +6,9 @@ function RouteLoading() {
       <div className="fitzone-container route-fallback">
         <Card>
           <div className="route-fallback__copy">
-            <StatusBadge tone="primary">Session</StatusBadge>
+            <StatusBadge tone="primary">Loading</StatusBadge>
             <h1>Loading FITZONE</h1>
-            <p>Restoring your secure session.</p>
+            <p>Preparing your page.</p>
           </div>
         </Card>
       </div>

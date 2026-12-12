@@ -60,18 +60,16 @@ export const authorizeRoles =
     next();
   };
 
-export const createProtectedRoute = (...roles) =>
-  roles.length > 0
-    ? [protect, authorizeRoles(...roles)]
-    : [protect];
-
 export const requireVerifiedEmail = (req, res, next) => {
   if (!req.user) {
     next(new ApiError(401, "Authentication required."));
     return;
   }
 
-  if (!req.user.isEmailVerified) {
+  if (
+    req.user.role === "user"
+    && req.user.isEmailVerified !== true
+  ) {
     next(
       new ApiError(
         403,
@@ -82,4 +80,16 @@ export const requireVerifiedEmail = (req, res, next) => {
   }
 
   next();
+};
+
+export const createProtectedRoute = (...roles) => {
+  if (roles.length === 0) {
+    return [protect];
+  }
+
+  return [
+    protect,
+    authorizeRoles(...roles),
+    ...(roles.includes("user") ? [requireVerifiedEmail] : []),
+  ];
 };
