@@ -1,4 +1,5 @@
 import Gym from "../models/Gym.js";
+import mediaService from "./media.service.js";
 import User from "../models/User.js";
 import ApiError from "../utils/ApiError.js";
 
@@ -78,6 +79,7 @@ const translateGymDuplicateError = (error) => {
 export const createSettingsService = ({
   GymModel = Gym,
   UserModel = User,
+  MediaService = { cleanupReplacedImages: async () => {} },
 } = {}) => {
   const getOverview = async (ownerId) => {
     requireOwnerId(ownerId);
@@ -119,6 +121,23 @@ export const createSettingsService = ({
 
   const updateProfile = async (ownerId, profileFields) => {
     requireOwnerId(ownerId);
+    let previousProfileImage;
+
+    if (Object.hasOwn(profileFields, "profileImage")) {
+      const existingUser = await UserModel.findOne({
+        _id: ownerId,
+        role: "owner",
+      })
+        .select("profileImage")
+        .lean();
+
+      if (!existingUser) {
+        throw new ApiError(401, "Authentication required.");
+      }
+
+      previousProfileImage = existingUser.profileImage;
+    }
+
     const user = await UserModel.findOneAndUpdate(
       { _id: ownerId, role: "owner" },
       { $set: profileFields },
@@ -131,11 +150,28 @@ export const createSettingsService = ({
       throw new ApiError(401, "Authentication required.");
     }
 
+    await MediaService.cleanupReplacedImages([previousProfileImage]);
     return { profile: serializeProfile(user) };
   };
 
   const updateGymSettings = async (ownerId, gymId, fields) => {
     requireOwnerId(ownerId);
+    let previousImages = [];
+
+    if (Object.hasOwn(fields, "logo") || Object.hasOwn(fields, "coverImage")) {
+      const existingGym = await GymModel.findOne({
+        _id: gymId,
+        owner: ownerId,
+      })
+        .select("logo coverImage")
+        .lean();
+
+      if (!existingGym) {
+        throw new ApiError(404, "Gym settings were not found.");
+      }
+
+      previousImages = [existingGym.logo, existingGym.coverImage];
+    }
 
     try {
       const gym = await GymModel.findOneAndUpdate(
@@ -150,6 +186,7 @@ export const createSettingsService = ({
         throw new ApiError(404, "Gym settings were not found.");
       }
 
+      await MediaService.cleanupReplacedImages(previousImages);
       return { gym: serializeGym(gym) };
     } catch (error) {
       translateGymDuplicateError(error);
@@ -164,6 +201,6 @@ export const createSettingsService = ({
   };
 };
 
-const settingsService = createSettingsService();
+const settingsService = createSettingsService({ MediaService: mediaService });
 
 export default settingsService;

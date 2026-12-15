@@ -6,7 +6,7 @@ import { shouldSkipApiRateLimit } from "../utils/apiRateLimit.js";
 import { createGracefulShutdown } from "../utils/gracefulShutdown.js";
 import { getTrustedProxySetting } from "../utils/trustedProxy.js";
 
-test("production trusts exactly the documented proxy hops", async () => {
+test("production trusts only the nearest proxy hop and ignores spoofed X-Forwarded-For prefixes", async () => {
   const app = express();
   app.set("trust proxy", getTrustedProxySetting("production"));
   app.get("/ip", (req, res) => res.json({ ip: req.ip }));
@@ -17,12 +17,18 @@ test("production trusts exactly the documented proxy hops", async () => {
   try {
     const response = await fetch(
       `http://127.0.0.1:${server.address().port}/ip`,
-      { headers: { "X-Forwarded-For": "198.51.100.23, 10.1.0.5" } }
+      {
+        headers: {
+          "X-Forwarded-For": "203.0.113.99, 198.51.100.23",
+        },
+      }
     );
 
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), { ip: "198.51.100.23" });
     assert.equal(getTrustedProxySetting("test"), false);
+    assert.equal(getTrustedProxySetting("production"), 1);
+    assert.equal(getTrustedProxySetting("production", 2), 2);
   } finally {
     const closed = once(server, "close");
     server.close();

@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button, Card, StatusBadge } from '../../../components/ui'
+import ImageUploadField from '../../../components/ui/ImageUploadField'
 import {
   createTrainer,
   getTrainerDetails,
@@ -29,6 +30,7 @@ import {
   getTrainerErrorMessage,
   getTrainerFieldErrors,
 } from '../../../services/trainersApiContract'
+import { resolveMediaUrl } from '../../../services/mediaUrl'
 import { ROUTES } from '../../../routes/routeConfig'
 import './TrainerManagementPage.css'
 
@@ -167,7 +169,7 @@ function TrainerAvatar({ trainer, size = 'regular' }) {
         <img
           alt=""
           onError={() => setFailedImageUrl(trainer.profileImage)}
-          src={trainer.profileImage}
+          src={resolveMediaUrl(trainer.profileImage)}
         />
       ) : (
         getInitials(trainer.name)
@@ -1099,28 +1101,24 @@ function TrainerManagementPage() {
                       </small>
                     ) : null}
                   </label>
-                  <label className="owner-trainer-field">
-                    <span>Profile image URL</span>
-                    <input
-                      aria-invalid={Boolean(formErrors.profileImage)}
-                      autoComplete="url"
-                      disabled={isSaving}
-                      maxLength={2048}
-                      name="profileImage"
-                      onChange={handleFormChange}
-                      placeholder="https://… or /uploads/…"
-                      type="url"
-                      value={form.profileImage}
-                    />
-                    <small>
-                      Use an HTTPS URL or existing root-relative image path.
-                    </small>
-                    {formErrors.profileImage ? (
-                      <small className="owner-trainer-field__error">
-                        {formErrors.profileImage}
-                      </small>
-                    ) : null}
-                  </label>
+                  <ImageUploadField
+                    className="owner-trainer-field"
+                    context="trainer"
+                    disabled={isSaving}
+                    error={formErrors.profileImage}
+                    help="Use an HTTPS URL or existing /uploads path. Save the trainer to apply the uploaded image."
+                    id="trainer-profile-image"
+                    label="Profile image URL"
+                    onChange={(value) => {
+                      setForm((current) => ({ ...current, profileImage: value }))
+                      setFormErrors((current) => ({
+                        ...current,
+                        profileImage: undefined,
+                      }))
+                    }}
+                    resourceId={editingTrainerId || undefined}
+                    value={form.profileImage}
+                  />
                 </div>
               </div>
 

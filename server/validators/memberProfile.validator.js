@@ -87,9 +87,27 @@ const validateProfileImage = (value) => {
   if (
     typeof value !== "string"
     || value.trim().length > MAX_PROFILE_IMAGE_URL_LENGTH
+    || CONTROL_CHARACTER_PATTERN.test(value)
   ) {
     throw invalidBody(
-      "Profile image must be a valid HTTPS URL or null.",
+      "Profile image must be a valid HTTPS URL, a root-relative path, or null.",
+      "profileImage"
+    );
+  }
+
+  const imageUrl = value.trim();
+
+  if (
+    imageUrl.startsWith("/uploads/")
+    && !imageUrl.includes("\\")
+    && !imageUrl.split("/").some((segment) => segment === "." || segment === "..")
+  ) {
+    return imageUrl;
+  }
+
+  if (imageUrl.startsWith("/")) {
+    throw invalidBody(
+      "Profile image must be a valid HTTPS URL or a legacy /uploads path.",
       "profileImage"
     );
   }
@@ -97,10 +115,10 @@ const validateProfileImage = (value) => {
   let url;
 
   try {
-    url = new URL(value.trim());
+    url = new URL(imageUrl);
   } catch {
     throw invalidBody(
-      "Profile image must be a valid HTTPS URL or null.",
+      "Profile image must be a valid HTTPS URL, a root-relative path, or null.",
       "profileImage"
     );
   }
@@ -112,12 +130,12 @@ const validateProfileImage = (value) => {
     || url.password
   ) {
     throw invalidBody(
-      "Profile image must be a valid HTTPS URL or null.",
+      "Profile image must be a valid HTTPS URL, a root-relative path, or null.",
       "profileImage"
     );
   }
 
-  return url.toString();
+  return imageUrl;
 };
 
 export const parseMemberProfileBody = (rawBody) => {

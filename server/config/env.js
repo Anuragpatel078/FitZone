@@ -141,6 +141,43 @@ export const validateEmailConfiguration = ({ apiKey, from, replyTo }) => {
   return errors;
 };
 
+export const validateClientUrl = ({ nodeEnv, clientUrl }) => {
+  const errors = [];
+  let parsedClientUrl;
+
+  try {
+    parsedClientUrl = new URL(clientUrl);
+  } catch {
+    errors.push(
+      "CLIENT_URL must be a canonical HTTP or HTTPS origin without a path, credentials, query, or fragment."
+    );
+    return errors;
+  }
+
+  if (
+    !["http:", "https:"].includes(parsedClientUrl.protocol)
+    || !parsedClientUrl.hostname
+    || parsedClientUrl.origin !== clientUrl
+    || parsedClientUrl.username
+    || parsedClientUrl.password
+    || parsedClientUrl.search
+    || parsedClientUrl.hash
+  ) {
+    errors.push(
+      "CLIENT_URL must be a canonical HTTP or HTTPS origin without a path, credentials, query, or fragment."
+    );
+  }
+
+  if (
+    nodeEnv === "production"
+    && parsedClientUrl.protocol !== "https:"
+  ) {
+    errors.push("CLIENT_URL must use HTTPS in production.");
+  }
+
+  return errors;
+};
+
 export const validateRateLimitConfiguration = ({
   nodeEnv,
   store,
@@ -256,6 +293,94 @@ export const validateRateLimitConfiguration = ({
   return errors;
 };
 
+export const validateMediaStorageConfiguration = ({
+  nodeEnv,
+  storage,
+  cloudName,
+  apiKey,
+  apiSecret,
+}) => {
+  const errors = [];
+  const normalizedStorage =
+    typeof storage === "string" ? storage.trim().toLowerCase() : storage;
+  const credentials = [cloudName, apiKey, apiSecret];
+  const configuredCredentials = credentials.filter(
+    (value) => typeof value === "string" && value.length > 0
+  ).length;
+
+  if (!["local", "cloudinary"].includes(normalizedStorage)) {
+    errors.push("MEDIA_STORAGE must be either local or cloudinary.");
+  }
+
+  if (nodeEnv === "production" && normalizedStorage !== "cloudinary") {
+    errors.push("MEDIA_STORAGE must be cloudinary in production.");
+  }
+
+  if (
+    configuredCredentials > 0
+    && configuredCredentials !== credentials.length
+  ) {
+    errors.push(
+      "CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET must be configured together."
+    );
+  }
+
+  if (normalizedStorage === "cloudinary" && configuredCredentials !== 3) {
+    errors.push(
+      "Cloudinary credentials are required when MEDIA_STORAGE is cloudinary."
+    );
+  }
+
+  if (
+    typeof cloudName === "string"
+    && cloudName
+    && (
+      cloudName.length > 128
+      || !/^[A-Za-z0-9_-]+$/.test(cloudName)
+    )
+  ) {
+    errors.push("CLOUDINARY_CLOUD_NAME is invalid.");
+  }
+
+  for (const [name, value] of [
+    ["CLOUDINARY_API_KEY", apiKey],
+    ["CLOUDINARY_API_SECRET", apiSecret],
+  ]) {
+    if (
+      typeof value === "string"
+      && (
+        value.length > 512
+        || /[\u0000-\u001f\u007f]/.test(value)
+      )
+    ) {
+      errors.push(`${name} is invalid.`);
+    }
+  }
+
+  if (
+    typeof apiKey === "string"
+    && apiKey
+    && !/^[A-Za-z0-9_-]{1,128}$/.test(apiKey)
+  ) {
+    errors.push("CLOUDINARY_API_KEY is invalid.");
+  }
+
+  if (
+    typeof apiSecret === "string"
+    && apiSecret.length > 0
+    && (
+      apiSecret.length < 16
+      || /[\u0000-\u0020\u007f]/.test(apiSecret)
+    )
+  ) {
+    errors.push(
+      "CLOUDINARY_API_SECRET must be at least 16 characters and contain no whitespace."
+    );
+  }
+
+  return errors;
+};
+
 const hasWeakJwtSecret = (secret) => {
   if (new Set(secret).size < 4) {
     return true;
@@ -327,6 +452,15 @@ const validateEnvironment = () => {
   const redisConnectTimeoutMs = Number(
     process.env.REDIS_CONNECT_TIMEOUT_MS ?? 5000
   );
+  const trustProxyHops = Number(process.env.TRUST_PROXY_HOPS ?? 1);
+  const mediaStorage =
+    process.env.MEDIA_STORAGE?.trim().toLowerCase()
+    || (nodeEnv === "production" ? "cloudinary" : "local");
+  const cloudinaryCloudName =
+    process.env.CLOUDINARY_CLOUD_NAME?.trim() || null;
+  const cloudinaryApiKey = process.env.CLOUDINARY_API_KEY?.trim() || null;
+  const cloudinaryApiSecret =
+    process.env.CLOUDINARY_API_SECRET?.trim() || null;
   const accountLockoutThreshold = Number(
     process.env.ACCOUNT_LOCKOUT_THRESHOLD ?? 10
   );
@@ -342,14 +476,8 @@ const validateEnvironment = () => {
     errors.push("PORT must be an integer between 1 and 65535.");
   }
 
-  try {
-    const parsedClientUrl = new URL(clientUrl);
-
-    if (!["http:", "https:"].includes(parsedClientUrl.protocol)) {
-      throw new Error("Unsupported protocol");
-    }
-  } catch {
-    errors.push("CLIENT_URL must be a valid HTTP or HTTPS URL.");
+  if (![1, 2].includes(trustProxyHops)) {
+    errors.push("TRUST_PROXY_HOPS must be either 1 or 2.");
   }
 
   if (!["development", "production", "test"].includes(nodeEnv)) {
@@ -357,6 +485,8 @@ const validateEnvironment = () => {
       "NODE_ENV must be one of: development, production, or test."
     );
   }
+
+  errors.push(...validateClientUrl({ nodeEnv, clientUrl }));
 
   if (
     typeof mongoUri !== "string" ||
@@ -454,6 +584,16 @@ const validateEnvironment = () => {
     })
   );
 
+  errors.push(
+    ...validateMediaStorageConfiguration({
+      nodeEnv,
+      storage: mediaStorage,
+      cloudName: cloudinaryCloudName,
+      apiKey: cloudinaryApiKey,
+      apiSecret: cloudinaryApiSecret,
+    })
+  );
+
   const positiveIntegerConfigs = [
     ["LOGIN_RATE_LIMIT_MAX", loginRateLimitMax],
     ["LOGIN_RATE_LIMIT_WINDOW_MS", loginRateLimitWindowMs],
@@ -516,6 +656,11 @@ const validateEnvironment = () => {
     REDIS_USERNAME: redisUsername,
     REDIS_PASSWORD: redisPassword,
     REDIS_CONNECT_TIMEOUT_MS: redisConnectTimeoutMs,
+    TRUST_PROXY_HOPS: trustProxyHops,
+    MEDIA_STORAGE: mediaStorage,
+    CLOUDINARY_CLOUD_NAME: cloudinaryCloudName,
+    CLOUDINARY_API_KEY: cloudinaryApiKey,
+    CLOUDINARY_API_SECRET: cloudinaryApiSecret,
     LOGIN_RATE_LIMIT_MAX: loginRateLimitMax,
     LOGIN_RATE_LIMIT_WINDOW_MS: loginRateLimitWindowMs,
     REGISTRATION_RATE_LIMIT_MAX: registrationRateLimitMax,

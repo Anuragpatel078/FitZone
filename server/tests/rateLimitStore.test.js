@@ -18,6 +18,7 @@ class MockRedisClient extends EventEmitter {
     this.isReady = false;
     this.destroyed = false;
     this.quitCalled = false;
+    this.closeCalled = false;
   }
 
   async connect() {
@@ -84,6 +85,12 @@ class MockRedisClient extends EventEmitter {
     this.isOpen = false;
     this.isReady = false;
   }
+
+  async close() {
+    this.closeCalled = true;
+    this.isOpen = false;
+    this.isReady = false;
+  }
 }
 
 const createMockManager = ({
@@ -92,6 +99,7 @@ const createMockManager = ({
   configOverrides = {},
 } = {}) => {
   let client;
+  let connectionOptions;
   const config = {
     RATE_LIMIT_STORE: "redis",
     REDIS_URL: "redis://redis.test:6379/0",
@@ -102,13 +110,19 @@ const createMockManager = ({
   };
   const manager = createRateLimitStoreManager({
     config,
-    clientFactory: () => {
+    clientFactory: (options) => {
+      connectionOptions = options;
       client = new MockRedisClient(state, clientOptions);
       return client;
     },
   });
 
-  return { manager, getClient: () => client, state };
+  return {
+    manager,
+    getClient: () => client,
+    getConnectionOptions: () => connectionOptions,
+    state,
+  };
 };
 
 const initialize = (store, windowMs = 1000) => store.init({ windowMs });
@@ -149,6 +163,33 @@ test("limiter policy prefixes keep counters independent", async () => {
   } finally {
     await manager.disconnect();
     state.clear();
+  }
+});
+
+test("Render-compatible Redis credentials, TLS URL, timeout, and reconnect strategy are configured", async () => {
+  const { manager, getConnectionOptions } = createMockManager({
+    configOverrides: {
+      REDIS_URL: "rediss://cache.test:6380/0",
+      REDIS_USERNAME: "default",
+      REDIS_PASSWORD: "test-only-password",
+    },
+  });
+
+  await manager.connect();
+
+  try {
+    const options = getConnectionOptions();
+    assert.equal(options.url, "rediss://cache.test:6380/0");
+    assert.equal(options.username, "default");
+    assert.equal(options.password, "test-only-password");
+    assert.equal(options.disableOfflineQueue, true);
+    assert.equal(options.socket.connectTimeout, 1000);
+    assert.equal(options.socket.reconnectStrategy(0), 250);
+    assert.equal(options.socket.reconnectStrategy(1), 500);
+    assert.equal(options.socket.reconnectStrategy(8), 5000);
+    assert.equal(options.socket.rejectUnauthorized, undefined);
+  } finally {
+    await manager.disconnect();
   }
 });
 
@@ -236,7 +277,21 @@ test("connect and graceful shutdown manage one Redis client", async () => {
 
   await manager.disconnect();
 
-  assert.equal(client.quitCalled, true);
+  assert.equal(client.closeCalled, true);
+  assert.equal(client.quitCalled, false);
+  assert.equal(manager.isReady(), false);
+});
+
+test("shutdown destroys an open Redis client that is reconnecting", async () => {
+  const { manager, getClient } = createMockManager();
+  await manager.connect();
+  const client = getClient();
+  client.isReady = false;
+
+  await manager.disconnect();
+
+  assert.equal(client.destroyed, true);
+  assert.equal(client.closeCalled, false);
   assert.equal(manager.isReady(), false);
 });
 
@@ -258,7 +313,7 @@ test("authentication limiter preserves 429 response and trusted proxy IP keys", 
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
 
   try {
-    const forwardedIp = "198.51.100.23, 10.1.0.5";
+    const forwardedIp = "198.51.100.23";
     const first = await fetch(`${baseUrl}/limited`, {
       headers: { "X-Forwarded-For": forwardedIp },
     });
@@ -266,7 +321,7 @@ test("authentication limiter preserves 429 response and trusted proxy IP keys", 
       headers: { "X-Forwarded-For": forwardedIp },
     });
     const otherIp = await fetch(`${baseUrl}/limited`, {
-      headers: { "X-Forwarded-For": "198.51.100.24, 10.1.0.5" },
+      headers: { "X-Forwarded-For": "198.51.100.24" },
     });
 
     assert.equal(first.status, 200);

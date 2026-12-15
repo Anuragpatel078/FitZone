@@ -52,6 +52,16 @@ test('builds profile payloads from editable fields only', () => {
     buildMemberProfileUpdatePayload({ phone: '', profileImage: null }),
     { phone: null, profileImage: null },
   )
+  assert.deepEqual(
+    buildMemberProfileUpdatePayload({ profileImage: '/uploads/member.webp' }),
+    { profileImage: '/uploads/member.webp' },
+  )
+  assert.throws(
+    () => buildMemberProfileUpdatePayload({
+      profileImage: '/uploads/../private.webp',
+    }),
+    /HTTPS URL or a legacy \/uploads path/,
+  )
   assert.throws(
     () => buildMemberProfileUpdatePayload({ email: 'new@example.test' }),
     /Only name, phone, and profile image/,

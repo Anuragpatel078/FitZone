@@ -17,6 +17,7 @@ import publicWebsiteRoutes from "./public-website.routes.js";
 import publicTrainersRoutes from "./public-trainers.routes.js";
 import dashboardRoutes from "./dashboard.routes.js";
 import memberRoutes from "./member.routes.js";
+import mediaRoutes from "./media.routes.js";
 
 const router = Router();
 
@@ -37,6 +38,7 @@ router.use("/public/website", publicWebsiteRoutes);
 router.use("/public/trainers", publicTrainersRoutes);
 router.use("/dashboard", dashboardRoutes);
 router.use("/member", memberRoutes);
+router.use("/media", mediaRoutes);
 router.use("/health", healthRoutes);
 
 export default router;

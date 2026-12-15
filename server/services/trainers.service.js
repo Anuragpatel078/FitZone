@@ -1,5 +1,6 @@
 import Gym from "../models/Gym.js";
 import Trainer from "../models/Trainer.js";
+import mediaService from "./media.service.js";
 import ApiError from "../utils/ApiError.js";
 
 const SAFE_TRAINER_PROJECTION =
@@ -39,6 +40,7 @@ const translateDuplicateEmailError = (error) => {
 export const createTrainersService = ({
   GymModel = Gym,
   TrainerModel = Trainer,
+  MediaService = { cleanupReplacedImages: async () => {} },
 } = {}) => {
   const getOwnedGymIds = async (ownerId) => {
     if (!ownerId) {
@@ -168,6 +170,7 @@ export const createTrainersService = ({
         throw new ApiError(404, "Trainer not found.");
       }
 
+      await MediaService.cleanupReplacedImages([trainer.profileImage]);
       return { trainer: serializeTrainer(updatedTrainer) };
     } catch (error) {
       translateDuplicateEmailError(error);
@@ -200,6 +203,6 @@ export const createTrainersService = ({
   };
 };
 
-const trainersService = createTrainersService();
+const trainersService = createTrainersService({ MediaService: mediaService });
 
 export default trainersService;

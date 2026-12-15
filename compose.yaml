@@ -22,6 +22,10 @@ services:
     environment:
       NODE_ENV: production
       PORT: "5000"
+      MEDIA_STORAGE: "${MEDIA_STORAGE:-cloudinary}"
+      CLOUDINARY_CLOUD_NAME: "${CLOUDINARY_CLOUD_NAME:?Set CLOUDINARY_CLOUD_NAME in the deployment secret manager}"
+      CLOUDINARY_API_KEY: "${CLOUDINARY_API_KEY:?Set CLOUDINARY_API_KEY in the deployment secret manager}"
+      CLOUDINARY_API_SECRET: "${CLOUDINARY_API_SECRET:?Set CLOUDINARY_API_SECRET in the deployment secret manager}"
       CLIENT_URL: "${CLIENT_URL:?Set CLIENT_URL to the public HTTPS origin}"
       MONGODB_URI: "${MONGODB_URI:?Set MONGODB_URI to the production MongoDB Atlas URI}"
       JWT_ACCESS_SECRET: "${JWT_ACCESS_SECRET:?Set JWT_ACCESS_SECRET through the deployment secret manager}"
@@ -38,6 +42,7 @@ services:
       RAZORPAY_KEY_SECRET: "${RAZORPAY_KEY_SECRET:-}"
       RAZORPAY_WEBHOOK_SECRET: "${RAZORPAY_WEBHOOK_SECRET:-}"
       RATE_LIMIT_STORE: redis
+      TRUST_PROXY_HOPS: "2"
       REDIS_URL: redis://redis:6379/0
       REDIS_PASSWORD: "${REDIS_PASSWORD:?Set a strong REDIS_PASSWORD through the deployment secret manager}"
     expose:

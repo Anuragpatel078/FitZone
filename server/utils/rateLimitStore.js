@@ -151,11 +151,14 @@ export const createRateLimitStoreManager = ({
     config.RATE_LIMIT_STORE === "memory" || Boolean(redisClient?.isReady);
 
   const disconnect = async () => {
-    if (redisClient?.isOpen) {
-      await redisClient.quit();
-    }
-
+    const client = redisClient;
     redisClient = undefined;
+
+    if (client?.isReady) {
+      await client.close();
+    } else if (client?.isOpen) {
+      client.destroy();
+    }
   };
 
   return Object.freeze({

@@ -1,4 +1,5 @@
 import User from "../models/User.js";
+import mediaService from "./media.service.js";
 import ApiError from "../utils/ApiError.js";
 
 const PROFILE_PROJECTION = "_id name email phone profileImage";
@@ -13,6 +14,7 @@ const serializeProfile = (user) => ({
 
 export const createMemberProfileService = ({
   UserModel = User,
+  MediaService = { cleanupReplacedImages: async () => {} },
 } = {}) => {
   const requireMemberId = (memberId) => {
     if (!memberId) {
@@ -40,6 +42,23 @@ export const createMemberProfileService = ({
 
   const updateProfile = async (memberId, profileInput) => {
     const authenticatedMemberId = requireMemberId(memberId);
+    let previousProfileImage;
+
+    if (Object.hasOwn(profileInput, "profileImage")) {
+      const existingMember = await UserModel.findOne({
+        _id: authenticatedMemberId,
+        role: "user",
+      })
+        .select("profileImage")
+        .lean();
+
+      if (!existingMember) {
+        throw new ApiError(401, "Authentication required.");
+      }
+
+      previousProfileImage = existingMember.profileImage;
+    }
+
     const setFields = {};
     const unsetFields = {};
 
@@ -81,6 +100,7 @@ export const createMemberProfileService = ({
       throw new ApiError(401, "Authentication required.");
     }
 
+    await MediaService.cleanupReplacedImages([previousProfileImage]);
     return serializeProfile(member);
   };
 
@@ -90,6 +110,8 @@ export const createMemberProfileService = ({
   };
 };
 
-const memberProfileService = createMemberProfileService();
+const memberProfileService = createMemberProfileService({
+  MediaService: mediaService,
+});
 
 export default memberProfileService;

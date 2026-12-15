@@ -45,6 +45,18 @@ test('profile validation submits only changed allowlisted fields', () => {
     { name: 'Jordan Updated' },
   )
 
+  assert.deepEqual(
+    validateMemberProfileForm(
+      {
+        name: 'Jordan Member',
+        phone: '',
+        profileImage: '/uploads/member.webp',
+      },
+      originalProfile,
+    ),
+    { profileImage: '/uploads/member.webp' },
+  )
+
   assert.throws(
     () => validateMemberProfileForm(
       {

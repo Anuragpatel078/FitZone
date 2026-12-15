@@ -36,6 +36,10 @@ try {
   Remove-Item Env:REDIS_USERNAME -ErrorAction SilentlyContinue
   Remove-Item Env:REDIS_PASSWORD -ErrorAction SilentlyContinue
   Remove-Item Env:REDIS_CONNECT_TIMEOUT_MS -ErrorAction SilentlyContinue
+  Remove-Item Env:MEDIA_STORAGE -ErrorAction SilentlyContinue
+  Remove-Item Env:CLOUDINARY_CLOUD_NAME -ErrorAction SilentlyContinue
+  Remove-Item Env:CLOUDINARY_API_KEY -ErrorAction SilentlyContinue
+  Remove-Item Env:CLOUDINARY_API_SECRET -ErrorAction SilentlyContinue
 
   $testDirectory = Join-Path $PSScriptRoot "..\tests"
   $testFiles = @(

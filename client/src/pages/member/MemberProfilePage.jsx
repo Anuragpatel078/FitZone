@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { ArrowLeft, KeyRound, UserRound } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import Button from '../../components/ui/Button'
+import ImageUploadField from '../../components/ui/ImageUploadField'
 import useAuth from '../../context/useAuth'
 import { ROUTES } from '../../routes/routeConfig'
 import {
@@ -13,6 +14,7 @@ import {
 import {
   getMemberProfileErrorMessage,
 } from '../../services/memberProfileApiContract'
+import { resolveMediaUrl } from '../../services/mediaUrl'
 import {
   validateMemberPasswordForm,
   validateMemberProfileForm,
@@ -254,7 +256,7 @@ const MemberProfilePage = () => {
                     <span className="member-account-avatar">
                       {profile.profileImage ? (
                         <img
-                          src={profile.profileImage}
+                          src={resolveMediaUrl(profile.profileImage)}
                           alt=""
                           referrerPolicy="no-referrer"
                           loading="lazy"
@@ -311,21 +313,18 @@ const MemberProfilePage = () => {
                         onChange={handleProfileChange}
                       />
                     </label>
-                    <label className="member-account-field" htmlFor="member-profile-image">
-                      <span>Profile image URL</span>
-                      <input
-                        id="member-profile-image"
-                        name="profileImage"
-                        type="url"
-                        inputMode="url"
-                        autoComplete="url"
-                        maxLength={2048}
-                        placeholder="https://…"
-                        value={fields.profileImage}
-                        onChange={handleProfileChange}
-                      />
-                      <small>Use an HTTPS image URL. File uploads are not available.</small>
-                    </label>
+                    <ImageUploadField
+                      className="member-account-field"
+                      context="profile"
+                      id="member-profile-image"
+                      label="Profile image URL"
+                      onChange={(value) => {
+                        handleProfileChange({
+                          target: { name: 'profileImage', value },
+                        })
+                      }}
+                      value={fields.profileImage}
+                    />
                   </div>
 
                   {profileError && (
@@ -346,7 +345,7 @@ const MemberProfilePage = () => {
                   <div className="member-account-image-preview">
                     <span className="member-eyebrow">IMAGE PREVIEW</span>
                     <img
-                      src={profileImage}
+                      src={resolveMediaUrl(profileImage)}
                       alt="Profile image preview"
                       referrerPolicy="no-referrer"
                       loading="lazy"

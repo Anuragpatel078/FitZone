@@ -1,6 +1,7 @@
 import Gym from "../models/Gym.js";
 import MembershipPlan from "../models/MembershipPlan.js";
 import Trainer from "../models/Trainer.js";
+import mediaService from "./media.service.js";
 import ApiError from "../utils/ApiError.js";
 
 const SAFE_GYM_PROJECTION = [
@@ -161,6 +162,7 @@ export const createCmsService = ({
   MembershipPlanModel = MembershipPlan,
   TrainerModel = Trainer,
   now = () => new Date(),
+  MediaService = { cleanupReplacedImages: async () => {} },
 } = {}) => {
   const getOwnedGym = async (ownerId, gymId) => {
     requireOwnerId(ownerId);
@@ -195,7 +197,7 @@ export const createCmsService = ({
   );
 
   const updateAbout = async (ownerId, gymId, { action, content }) => {
-    await getOwnedGym(ownerId, gymId);
+    const existingGym = await getOwnedGym(ownerId, gymId);
     const update = action === "unpublish"
       ? {
         $unset: {
@@ -226,11 +228,15 @@ export const createCmsService = ({
       throw new ApiError(404, "Website content was not found.");
     }
 
+    await MediaService.cleanupReplacedImages([
+      existingGym.websiteContent?.aboutDraft?.imageUrl,
+      existingGym.websiteContent?.aboutPublished?.imageUrl,
+    ]);
     return serializeCmsGym(gym);
   };
 
   const updateFacilities = async (ownerId, gymId, { action, facilities }) => {
-    await getOwnedGym(ownerId, gymId);
+    const existingGym = await getOwnedGym(ownerId, gymId);
     const update = action === "unpublish"
       ? {
         $unset: {
@@ -261,6 +267,11 @@ export const createCmsService = ({
       throw new ApiError(404, "Website content was not found.");
     }
 
+    const previousFacilityImages = [
+      ...(existingGym.websiteContent?.facilitiesDraft ?? []),
+      ...(existingGym.websiteContent?.facilitiesPublished ?? []),
+    ].map((facility) => facility.imageUrl);
+    await MediaService.cleanupReplacedImages(previousFacilityImages);
     return serializeCmsGym(gym);
   };
 
@@ -414,6 +425,6 @@ export const createCmsService = ({
   };
 };
 
-const cmsService = createCmsService();
+const cmsService = createCmsService({ MediaService: mediaService });
 
 export default cmsService;

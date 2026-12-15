@@ -128,6 +128,22 @@ test("profile input is normalized and allows only editable fields", () => {
     parseMemberProfileBody({ phone: "", profileImage: null }),
     { phone: null, profileImage: null }
   );
+  assert.deepEqual(
+    parseMemberProfileBody({ profileImage: "/uploads/member.webp" }),
+    { profileImage: "/uploads/member.webp" }
+  );
+  assert.throws(
+    () => parseMemberProfileBody({ profileImage: "/other/member.webp" }),
+    (error) => error.statusCode === 400
+      && error.errors[0].field === "profileImage"
+  );
+  assert.throws(
+    () => parseMemberProfileBody({
+      profileImage: "/uploads/../private.webp",
+    }),
+    (error) => error.statusCode === 400
+      && error.errors[0].field === "profileImage"
+  );
   assert.throws(
     () => parseMemberProfileBody({ email: "attacker@example.test" }),
     (error) => error.statusCode === 400
@@ -253,7 +269,22 @@ test("profile service scopes queries to the authenticated member and returns saf
 
 test("profile update writes only allowed fields and clears optional fields safely", async () => {
   const calls = [];
+  const lookups = [];
+  const cleanupCalls = [];
   const UserModel = {
+    findOne(filter) {
+      lookups.push(filter);
+      return {
+        select(projection) {
+          lookups.push(projection);
+          return {
+            lean: async () => ({
+              profileImage: "https://cdn.example.test/old-profile.webp",
+            }),
+          };
+        },
+      };
+    },
     findOneAndUpdate(filter, update, options) {
       calls.push({ filter, update, options });
       return {
@@ -275,7 +306,14 @@ test("profile update writes only allowed fields and clears optional fields safel
       };
     },
   };
-  const service = createMemberProfileService({ UserModel });
+  const service = createMemberProfileService({
+    UserModel,
+    MediaService: {
+      async cleanupReplacedImages(urls) {
+        cleanupCalls.push(urls);
+      },
+    },
+  });
 
   const result = await service.updateProfile(memberId, {
     name: "New Member Name",
@@ -283,6 +321,10 @@ test("profile update writes only allowed fields and clears optional fields safel
     profileImage: null,
   });
 
+  assert.deepEqual(lookups, [
+    { _id: memberId, role: "user" },
+    "profileImage",
+  ]);
   assert.deepEqual(calls[0], {
     filter: { _id: memberId, role: "user" },
     update: {
@@ -292,6 +334,9 @@ test("profile update writes only allowed fields and clears optional fields safel
     options: { returnDocument: "after", runValidators: true },
   });
   assert.equal(calls[1].projection, "_id name email phone profileImage");
+  assert.deepEqual(cleanupCalls, [[
+    "https://cdn.example.test/old-profile.webp",
+  ]]);
   assert.deepEqual(result, {
     id: memberId,
     name: "New Member Name",

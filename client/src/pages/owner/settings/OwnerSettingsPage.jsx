@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button, Card } from '../../../components/ui'
+import ImageUploadField from '../../../components/ui/ImageUploadField'
 import useAuth from '../../../context/useAuth'
 import {
   getSettingsErrorMessage,
@@ -542,22 +543,26 @@ function OwnerSettingsPage() {
                     type="tel"
                     value={valueOrEmpty(gymDraft.contactInfo.phone)}
                   />
-                  <SettingsInput
+                  <ImageUploadField
+                    className="owner-settings-field"
                     error={gymErrors.logo}
-                    help="HTTPS URL or existing root-relative image path. Uploads are not configured."
+                    context="gym"
+                    help="HTTPS URL or existing /uploads path. Upload a JPEG, PNG, or WebP image and save settings to apply it."
                     id="gym-logo"
                     label="Logo image URL"
-                    maxLength={2048}
-                    onChange={(event) => handleGymFieldChange('logo', event.target.value)}
+                    onChange={(value) => handleGymFieldChange('logo', value)}
+                    resourceId={selectedGymId}
                     value={valueOrEmpty(gymDraft.logo)}
                   />
-                  <SettingsInput
+                  <ImageUploadField
+                    className="owner-settings-field"
                     error={gymErrors.coverImage}
-                    help="HTTPS URL or existing root-relative image path. Uploads are not configured."
+                    context="gym"
+                    help="HTTPS URL or existing /uploads path. Upload a JPEG, PNG, or WebP image and save settings to apply it."
                     id="gym-cover"
                     label="Cover image URL"
-                    maxLength={2048}
-                    onChange={(event) => handleGymFieldChange('coverImage', event.target.value)}
+                    onChange={(value) => handleGymFieldChange('coverImage', value)}
+                    resourceId={selectedGymId}
                     value={valueOrEmpty(gymDraft.coverImage)}
                   />
                   <SettingsInput
@@ -815,13 +820,14 @@ function OwnerSettingsPage() {
                     type="tel"
                     value={valueOrEmpty(profileDraft.phone)}
                   />
-                  <SettingsInput
+                  <ImageUploadField
+                    className="owner-settings-field"
                     error={profileErrors.profileImage}
-                    help="HTTPS URL or existing root-relative image path. No upload service is configured."
+                    context="profile"
+                    help="HTTPS URL or existing /uploads path. Upload a JPEG, PNG, or WebP image and save your profile to apply it."
                     id="owner-profile-image"
                     label="Profile image URL"
-                    maxLength={2048}
-                    onChange={(event) => handleProfileChange('profileImage', event.target.value)}
+                    onChange={(value) => handleProfileChange('profileImage', value)}
                     value={valueOrEmpty(profileDraft.profileImage)}
                   />
                 </div>

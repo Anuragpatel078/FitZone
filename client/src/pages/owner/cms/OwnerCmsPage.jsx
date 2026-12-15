@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AlertCircle, Plus, RefreshCw, Save, Send, Trash2 } from 'lucide-react'
 import { Button, Card } from '../../../components/ui'
+import ImageUploadField from '../../../components/ui/ImageUploadField'
 import {
   getCms,
   getCmsGyms,
@@ -12,6 +13,7 @@ import {
   updateCmsTrainerPublication,
 } from '../../../services/cms.service'
 import { getCmsErrorMessage } from '../../../services/cmsApiContract'
+import { resolveMediaUrl } from '../../../services/mediaUrl'
 import './OwnerCmsPage.css'
 
 const emptyAbout = {
@@ -339,8 +341,15 @@ function OwnerCmsPage() {
             <div className="owner-cms__form-grid">
               <TextField label="Headline" value={aboutDraft.headline} maxLength={150}
                 onChange={(value) => setAboutDraft({ ...aboutDraft, headline: value })} />
-              <TextField label="Image URL (HTTPS or root-relative)" value={aboutDraft.imageUrl || ''} maxLength={2048}
-                onChange={(value) => setAboutDraft({ ...aboutDraft, imageUrl: value || null })} />
+              <ImageUploadField
+                className="owner-cms__field"
+                context="cms"
+                id="cms-about-image"
+                label="Image URL (HTTPS or root-relative)"
+                onChange={(value) => setAboutDraft({ ...aboutDraft, imageUrl: value || null })}
+                resourceId={selectedGymId}
+                value={aboutDraft.imageUrl || ''}
+              />
               <CmsImagePreview src={aboutDraft.imageUrl} alt={aboutDraft.headline || 'About section'} />
               <TextArea label="Introduction" value={aboutDraft.introduction} maxLength={1000}
                 onChange={(value) => setAboutDraft({ ...aboutDraft, introduction: value })} />
@@ -377,8 +386,15 @@ function OwnerCmsPage() {
                     onChange={(value) => updateFacility(index, 'title', value)} />
                   <TextArea label="Description" value={facility.description} maxLength={1000}
                     onChange={(value) => updateFacility(index, 'description', value)} />
-                  <TextField label="Image URL" value={facility.imageUrl || ''} maxLength={2048}
-                    onChange={(value) => updateFacility(index, 'imageUrl', value)} />
+                  <ImageUploadField
+                    className="owner-cms__field"
+                    context="cms"
+                    id={`cms-facility-image-${index}`}
+                    label="Image URL"
+                    onChange={(value) => updateFacility(index, 'imageUrl', value)}
+                    resourceId={selectedGymId}
+                    value={facility.imageUrl || ''}
+                  />
                   <CmsImagePreview src={facility.imageUrl} alt={facility.title || 'Facility'} />
                   <TextField label="Display order" type="number" value={facility.displayOrder} min={0} max={10000}
                     onChange={(value) => updateFacility(index, 'displayOrder', Number(value))} />
@@ -573,7 +589,12 @@ function CmsImagePreview({ src, alt, compact = false }) {
 
   return (
     <figure className={`owner-cms__image-preview${compact ? ' owner-cms__image-preview--compact' : ''}`}>
-      <img alt={alt} loading="lazy" onError={() => setFailedSrc(src)} src={src} />
+      <img
+        alt={alt}
+        loading="lazy"
+        onError={() => setFailedSrc(src)}
+        src={resolveMediaUrl(src)}
+      />
       <figcaption>{alt} preview</figcaption>
     </figure>
   )

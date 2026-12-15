@@ -20,6 +20,7 @@ import {
   updateMemberProfile,
 } from '../../../services/members.service'
 import { getMemberProfileErrorMessage } from '../../../services/membersApiContract'
+import { resolveMediaUrl } from '../../../services/mediaUrl'
 import './MembersManagementPage.css'
 
 const PAGE_SIZE = 20
@@ -123,7 +124,7 @@ function MemberAvatar({ member, size = 'regular' }) {
         <img
           alt=""
           onError={() => setFailedImageUrl(member.profileImage)}
-          src={member.profileImage}
+          src={resolveMediaUrl(member.profileImage)}
         />
       ) : (
         getInitials(member.name)

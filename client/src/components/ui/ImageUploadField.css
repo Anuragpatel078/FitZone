@@ -1,0 +1,45 @@
+.image-upload-field {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.image-upload-field__url {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.image-upload-field__url > span {
+  color: var(--color-on-surface-variant, currentColor);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.image-upload-field__url input {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.image-upload-field__file {
+  align-items: center;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.75rem;
+  width: fit-content;
+}
+
+.image-upload-field__file input {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  width: 1px;
+}
+
+.image-upload-field__error {
+  color: #b42318;
+}

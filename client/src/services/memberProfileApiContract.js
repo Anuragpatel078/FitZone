@@ -109,15 +109,30 @@ const normalizeProfileImage = (value) => {
   if (
     typeof value !== 'string'
     || value.trim().length > MAX_PROFILE_IMAGE_URL_LENGTH
+    || hasControlCharacters(value)
   ) {
-    throw new Error('Profile image must be a valid HTTPS URL or empty.')
+    throw new Error('Profile image must be a valid HTTPS URL, a root-relative path, or empty.')
+  }
+
+  const imageUrl = value.trim()
+
+  if (
+    imageUrl.startsWith('/uploads/')
+    && !imageUrl.includes('\\')
+    && !imageUrl.split('/').some((segment) => segment === '.' || segment === '..')
+  ) {
+    return imageUrl
+  }
+
+  if (imageUrl.startsWith('/')) {
+    throw new Error('Profile image must be a valid HTTPS URL or a legacy /uploads path.')
   }
 
   let url
   try {
-    url = new URL(value.trim())
+    url = new URL(imageUrl)
   } catch {
-    throw new Error('Profile image must be a valid HTTPS URL or empty.')
+    throw new Error('Profile image must be a valid HTTPS URL, a root-relative path, or empty.')
   }
 
   if (
@@ -126,10 +141,10 @@ const normalizeProfileImage = (value) => {
     || url.username
     || url.password
   ) {
-    throw new Error('Profile image must be a valid HTTPS URL or empty.')
+    throw new Error('Profile image must be a valid HTTPS URL, a root-relative path, or empty.')
   }
 
-  return url.toString()
+  return imageUrl
 }
 
 export const MEMBER_PROFILE_API_PATH = '/member/profile'

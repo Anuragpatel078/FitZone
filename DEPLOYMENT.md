@@ -1,4 +1,12 @@
-# FITZONE container deployment
+# FITZONE deployment
+
+The current production target is a Vercel-hosted Vite frontend and a Render
+Node.js web service, backed by MongoDB Atlas and authenticated Render Key Value
+or another compatible managed Redis service. Follow
+[docs/VERCEL_RENDER_DEPLOYMENT.md](./docs/VERCEL_RENDER_DEPLOYMENT.md) for that
+deployment. The Docker Compose, Dockerfile, and Nginx instructions below remain
+available for local development or a separately managed self-hosted
+deployment; they are not the current production architecture.
 
 ## Architecture
 
@@ -6,8 +14,9 @@
 - Nginx serves SPA routes, proxies `/api/` unchanged to `api:5000`, and serves
   public files from the shared uploads volume.
 - `api` runs the Express application as the non-root `node` user. It has no
-  published host port, uses a read-only root filesystem, and writes uploads
-  only to the persistent Docker volume.
+  published host port and uses a read-only root filesystem. New production
+  image uploads go to Cloudinary; the shared uploads volume is retained only
+  to serve legacy `/uploads/...` files during migration.
 - `frontend` runs Nginx as an unprivileged user on container port `8080`, with
   a read-only root filesystem, dropped Linux capabilities, and writable
   runtime-only tmpfs mounts.
@@ -32,6 +41,11 @@ Optional application settings include `EMAIL_PROVIDER`, `RESEND_API_KEY`,
 `JWT_AUDIENCE`. Verify the sender domain in Resend before enabling delivery.
 Configure Razorpay credentials as a complete key pair. Keep all provider
 credentials, MongoDB credentials, and JWT secrets on the API side.
+Production also requires `MEDIA_STORAGE=cloudinary`,
+`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and
+`CLOUDINARY_API_SECRET`. Set the Cloudinary values only in the backend's
+deployment secret manager. Local Node development defaults to local image
+storage and does not require Cloudinary credentials.
 `VITE_API_BASE_URL` is public build-time configuration; this image uses only
 the relative `/api/v1` path. Never place secrets in `VITE_*` variables or build
 arguments.
@@ -94,9 +108,12 @@ written there. The application also redacts token query parameters in API
 request logs.
 
 The Nginx request limit is 12 MiB and the Express JSON limit is 10 MiB.
-Public files in `/uploads/` are served read-only from the shared persistent
-volume; store only intentionally public assets there, not private documents.
-Back up this volume independently of container images and deployments.
+New uploaded images are decoded, normalized to WebP, and stored in
+Cloudinary. Public files already referenced by `/uploads/` continue to be
+served read-only from the shared volume for self-hosted development and
+migration; do not place private documents there. See the Cloudinary media
+migration steps in [docs/VERCEL_RENDER_DEPLOYMENT.md](./docs/VERCEL_RENDER_DEPLOYMENT.md).
+Back up this legacy volume until all references have been migrated.
 
 Before launch, enable and verify MongoDB Atlas backups/PITR for the production
 cluster. Perform a restore drill into an isolated staging cluster and validate

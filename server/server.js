@@ -1,4 +1,6 @@
 import connectDB from "./config/db.js";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -26,7 +28,14 @@ import v1Routes from "./routes/v1/index.js";
 import healthRoutes from "./routes/v1/health.routes.js";
 
 const app = express();
-app.set("trust proxy", getTrustedProxySetting(env.NODE_ENV));
+const uploadsDirectory = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "uploads"
+);
+app.set(
+  "trust proxy",
+  getTrustedProxySetting(env.NODE_ENV, env.TRUST_PROXY_HOPS)
+);
 
 const redactSensitiveQuery = (url) => {
   const parsedUrl = new URL(url, "http://localhost");
@@ -82,6 +91,15 @@ app.use(
   )
 );
 
+app.use(
+  "/uploads",
+  express.static(uploadsDirectory, {
+    dotfiles: "deny",
+    index: false,
+    maxAge: "1d",
+  })
+);
+
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: env.NODE_ENV === "production" ? 100 : 1000,
@@ -127,7 +145,7 @@ const startServer = async () => {
   await connectRateLimitStore();
   await connectDB();
 
-  const server = app.listen(env.PORT, () => {
+  const server = app.listen(env.PORT, "0.0.0.0", () => {
     console.log(`FITZONE server running on port ${env.PORT}`);
   });
 

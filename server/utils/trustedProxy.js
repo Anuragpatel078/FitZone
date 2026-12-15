@@ -1,2 +1,2 @@
-export const getTrustedProxySetting = (nodeEnv) =>
-  nodeEnv === "production" ? 2 : false;
+export const getTrustedProxySetting = (nodeEnv, productionProxyHops = 1) =>
+  nodeEnv === "production" ? productionProxyHops : false;

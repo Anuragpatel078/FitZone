@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { resolveMediaUrl } from '../../../services/mediaUrl'
 
 function SafeImage({
   src,
@@ -20,7 +21,7 @@ function SafeImage({
 
   return (
     <img
-      src={src}
+      src={resolveMediaUrl(src)}
       alt={alt}
       className={className}
       loading="lazy"
