@@ -62,6 +62,34 @@ const mapAbout = (rawAbout) => {
   }
 }
 
+const mapPublicContact = (rawContact) => {
+  const contact = requireObject(rawContact, 'Invalid public contact details.')
+  const address = requireObject(
+    contact.address,
+    'Invalid public contact details.',
+  )
+
+  return {
+    email: contact.email === null
+      ? null
+      : requireString(contact.email, 'Invalid public contact details.'),
+    phone: contact.phone === null
+      ? null
+      : requireString(contact.phone, 'Invalid public contact details.'),
+    address: {
+      line1: requireString(address.line1, 'Invalid public contact details.'),
+      line2: requireString(address.line2, 'Invalid public contact details.'),
+      city: requireString(address.city, 'Invalid public contact details.'),
+      state: requireString(address.state, 'Invalid public contact details.'),
+      postalCode: requireString(
+        address.postalCode,
+        'Invalid public contact details.',
+      ),
+      country: requireString(address.country, 'Invalid public contact details.'),
+    },
+  }
+}
+
 const mapFacilities = (rawFacilities) => {
   if (!Array.isArray(rawFacilities)) {
     throw new Error('Invalid CMS facilities content.')
@@ -271,6 +299,9 @@ export const mapPublicWebsiteResponse = (response) => {
     gymName: data.gymName === null
       ? null
       : requireString(data.gymName, 'Invalid public website response.'),
+    contact: data.contact === null || data.contact === undefined
+      ? null
+      : mapPublicContact(data.contact),
     about,
     facilities: mapFacilities(data.facilities),
   }

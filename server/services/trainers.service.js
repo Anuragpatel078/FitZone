@@ -42,6 +42,12 @@ export const createTrainersService = ({
   TrainerModel = Trainer,
   MediaService = { cleanupReplacedImages: async () => {} },
 } = {}) => {
+  const withMediaReferences = (urls, write) => (
+    typeof MediaService.withMediaReferences === "function"
+      ? MediaService.withMediaReferences(urls, write)
+      : write()
+  );
+
   const getOwnedGymIds = async (ownerId) => {
     if (!ownerId) {
       throw new ApiError(401, "Authentication required.");
@@ -143,10 +149,13 @@ export const createTrainersService = ({
     }
 
     try {
-      const trainer = await TrainerModel.create({
-        ...trainerFields,
-        gym: gymIds[0],
-      });
+      const trainer = await withMediaReferences(
+        [trainerFields.profileImage],
+        () => TrainerModel.create({
+          ...trainerFields,
+          gym: gymIds[0],
+        })
+      );
 
       return { trainer: serializeTrainer(trainer) };
     } catch (error) {
@@ -158,13 +167,19 @@ export const createTrainersService = ({
     const trainer = await getOwnedTrainer(ownerId, trainerId);
 
     try {
-      const updatedTrainer = await TrainerModel.findOneAndUpdate(
+      const writeUpdate = () => TrainerModel.findOneAndUpdate(
         { _id: trainer._id, gym: trainer.gym },
         { $set: trainerFields },
         { new: true, runValidators: true }
       )
         .select(SAFE_TRAINER_PROJECTION)
         .lean();
+      const updatedTrainer = Object.hasOwn(trainerFields, "profileImage")
+        ? await withMediaReferences(
+          [trainerFields.profileImage],
+          writeUpdate
+        )
+        : await writeUpdate();
 
       if (!updatedTrainer) {
         throw new ApiError(404, "Trainer not found.");

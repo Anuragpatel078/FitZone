@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  isAllowedClientOrigin,
+  parseClientAllowedOrigins,
+  validateClientAllowedOrigins,
   validateClientUrl,
   validateMediaStorageConfiguration,
 } from "../config/env.js";
@@ -39,6 +42,45 @@ test("client URL validation requires HTTPS in production", () => {
       clientUrl: "http://app.fitzone.example",
     }).some((error) => error.includes("must use HTTPS"))
   );
+});
+
+test("additional client origins are exact, canonical production HTTPS origins", () => {
+  const origins = parseClientAllowedOrigins(
+    "https://fitzone-preview.vercel.app,https://fitzone.vercel.app"
+  );
+
+  assert.deepEqual(origins, [
+    "https://fitzone-preview.vercel.app",
+    "https://fitzone.vercel.app",
+  ]);
+  assert.deepEqual(
+    validateClientAllowedOrigins({ nodeEnv: "production", origins }),
+    []
+  );
+  assert.ok(
+    validateClientAllowedOrigins({
+      nodeEnv: "production",
+      origins: ["https://*.vercel.app"],
+    }).length > 0
+  );
+  assert.ok(
+    validateClientAllowedOrigins({
+      nodeEnv: "production",
+      origins: ["http://fitzone-preview.vercel.app"],
+    }).length > 0
+  );
+  assert.equal(
+    isAllowedClientOrigin(
+      "https://fitzone-preview.vercel.app",
+      origins
+    ),
+    true
+  );
+  assert.equal(
+    isAllowedClientOrigin("https://other.vercel.app", origins),
+    false
+  );
+  assert.equal(isAllowedClientOrigin(undefined, origins), true);
 });
 
 test("production media storage requires complete Cloudinary configuration", () => {

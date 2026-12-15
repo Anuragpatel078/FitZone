@@ -124,12 +124,26 @@ test('maps gym choices, paginated plans/trainers, and validates public content s
     success: true,
     data: {
       gymName: 'FitZone',
+      contact: {
+        email: 'hello@fitzone.example',
+        phone: '+91 80 0000 0000',
+        address: {
+          line1: '12 Fitness Road',
+          line2: '',
+          city: 'Bengaluru',
+          state: 'Karnataka',
+          postalCode: '560001',
+          country: 'India',
+        },
+      },
       about,
       facilities: [],
       owner: 'not mapped',
     },
   })
   assert.equal(website.about.headline, about.headline)
+  assert.equal(website.contact.email, 'hello@fitzone.example')
+  assert.equal(website.contact.address.city, 'Bengaluru')
   assert.equal(JSON.stringify(website).includes('not mapped'), false)
 })
 

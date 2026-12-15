@@ -164,6 +164,12 @@ export const createCmsService = ({
   now = () => new Date(),
   MediaService = { cleanupReplacedImages: async () => {} },
 } = {}) => {
+  const withMediaReferences = (urls, write) => (
+    typeof MediaService.withMediaReferences === "function"
+      ? MediaService.withMediaReferences(urls, write)
+      : write()
+  );
+
   const getOwnedGym = async (ownerId, gymId) => {
     requireOwnerId(ownerId);
     const gym = await GymModel.findOne({ _id: gymId, owner: ownerId })
@@ -216,13 +222,16 @@ export const createCmsService = ({
       update.$set["websiteContent.aboutPublishedAt"] = new Date(now());
     }
 
-    const gym = await GymModel.findOneAndUpdate(
-      { _id: gymId, owner: ownerId },
-      update,
-      { new: true, runValidators: true }
-    )
-      .select(SAFE_GYM_PROJECTION)
-      .lean();
+    const gym = await withMediaReferences(
+      [content?.imageUrl],
+      () => GymModel.findOneAndUpdate(
+        { _id: gymId, owner: ownerId },
+        update,
+        { new: true, runValidators: true }
+      )
+        .select(SAFE_GYM_PROJECTION)
+        .lean()
+    );
 
     if (!gym) {
       throw new ApiError(404, "Website content was not found.");
@@ -255,13 +264,18 @@ export const createCmsService = ({
       update.$set["websiteContent.facilitiesPublishedAt"] = new Date(now());
     }
 
-    const gym = await GymModel.findOneAndUpdate(
-      { _id: gymId, owner: ownerId },
-      update,
-      { new: true, runValidators: true }
-    )
-      .select(SAFE_GYM_PROJECTION)
-      .lean();
+    const gym = await withMediaReferences(
+      Array.isArray(facilities)
+        ? facilities.map((facility) => facility.imageUrl)
+        : [],
+      () => GymModel.findOneAndUpdate(
+        { _id: gymId, owner: ownerId },
+        update,
+        { new: true, runValidators: true }
+      )
+        .select(SAFE_GYM_PROJECTION)
+        .lean()
+    );
 
     if (!gym) {
       throw new ApiError(404, "Website content was not found.");

@@ -40,6 +40,21 @@ const createEmailVerificationToken = () => {
   };
 };
 
+export const buildPasswordSecurityUpdate = (hashedPassword) => ({
+  $set: {
+    password: hashedPassword,
+    failedLoginAttempts: 0,
+  },
+  $unset: {
+    passwordResetTokenHash: 1,
+    passwordResetExpiresAt: 1,
+    lockUntil: 1,
+  },
+  $inc: {
+    tokenVersion: 1,
+  },
+});
+
 export const register = asyncHandler(async (req, res) => {
   const { name, email, password, phone } = requireBody(req);
 
@@ -371,18 +386,7 @@ export const resetPassword = asyncHandler(async (req, res) => {
       passwordResetTokenHash: resetTokenHash,
       passwordResetExpiresAt: { $gt: new Date() },
     },
-    {
-      $set: {
-        password: hashedPassword,
-      },
-      $unset: {
-        passwordResetTokenHash: 1,
-        passwordResetExpiresAt: 1,
-      },
-      $inc: {
-        tokenVersion: 1,
-      },
-    },
+    buildPasswordSecurityUpdate(hashedPassword),
     {
       returnDocument: "after",
     }
@@ -459,18 +463,7 @@ export const changePassword = asyncHandler(async (req, res) => {
       _id: user._id,
       tokenVersion: user.tokenVersion,
     },
-    {
-      $set: {
-        password: hashedPassword,
-      },
-      $unset: {
-        passwordResetTokenHash: 1,
-        passwordResetExpiresAt: 1,
-      },
-      $inc: {
-        tokenVersion: 1,
-      },
-    },
+    buildPasswordSecurityUpdate(hashedPassword),
     {
       returnDocument: "after",
     }

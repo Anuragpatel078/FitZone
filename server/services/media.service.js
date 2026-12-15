@@ -18,12 +18,33 @@ const uploadsDirectory = path.resolve(
   "../uploads"
 );
 const objectIdPattern = /^[a-f\d]{24}$/i;
+const DELETION_LEASE_MS = 60_000;
+
+const activeAssetFilter = () => ({
+  $or: [
+    { lifecycle: "active" },
+    { lifecycle: { $exists: false } },
+  ],
+});
+
+const noPendingWritesFilter = () => ({
+  $or: [
+    { pendingWrites: 0 },
+    { pendingWrites: { $exists: false } },
+  ],
+});
 
 export const hasMediaReference = async (url, {
   GymModel,
   TrainerModel,
   UserModel,
+  session,
 }) => {
+  const withSession = (query) => (
+    session && typeof query.session === "function"
+      ? query.session(session)
+      : query
+  );
   const gymImagePaths = [
     "logo",
     "coverImage",
@@ -33,11 +54,11 @@ export const hasMediaReference = async (url, {
     "websiteContent.facilitiesPublished.imageUrl",
   ];
   const [user, trainer, gym] = await Promise.all([
-    UserModel.exists({ profileImage: url }),
-    TrainerModel.exists({ profileImage: url }),
-    GymModel.exists({
+    withSession(UserModel.exists({ profileImage: url })),
+    withSession(TrainerModel.exists({ profileImage: url })),
+    withSession(GymModel.exists({
       $or: gymImagePaths.map((imagePath) => ({ [imagePath]: url })),
-    }),
+    })),
   ]);
 
   return Boolean(user || trainer || gym);
@@ -98,13 +119,82 @@ export const createMediaService = ({
   cloudinaryDelete = deleteCloudinaryImage,
   localCreate = createLocalImage,
   localDelete = deleteLocalImage,
-  isReferenced = (url) => hasMediaReference(url, {
+  isReferenced = (url, session) => hasMediaReference(url, {
     GymModel,
     TrainerModel,
     UserModel,
+    session,
   }),
   logger = console,
+  now = () => Date.now(),
 } = {}) => {
+  const withMediaReferences = async (urls, write) => {
+    const candidates = [...new Set(urls.filter(
+      (url) => typeof url === "string" && url
+    ))];
+
+    if (candidates.length === 0) {
+      return write();
+    }
+
+    const assets = await MediaAssetModel.find({
+      url: { $in: candidates },
+    })
+      .select("_id lifecycle")
+      .lean();
+
+    if (assets.length === 0) {
+      return write();
+    }
+
+    if (assets.some((asset) => asset.lifecycle !== undefined
+      && asset.lifecycle !== "active")) {
+      throw new ApiError(
+        409,
+        "This image is being deleted and cannot be assigned."
+      );
+    }
+
+    const reservedAssetIds = [];
+
+    try {
+      for (const asset of assets) {
+        const reservation = await MediaAssetModel.updateOne(
+          {
+            _id: asset._id,
+            ...activeAssetFilter(),
+          },
+          { $inc: { pendingWrites: 1 } }
+        );
+
+        if (reservation.matchedCount !== 1) {
+          throw new ApiError(
+            409,
+            "This image is being deleted and cannot be assigned."
+          );
+        }
+
+        reservedAssetIds.push(asset._id);
+      }
+
+      return await write();
+    } finally {
+      if (reservedAssetIds.length > 0) {
+        try {
+          await MediaAssetModel.updateMany(
+            {
+              _id: { $in: reservedAssetIds },
+              pendingWrites: { $gt: 0 },
+            },
+            { $inc: { pendingWrites: -1 } }
+          );
+        } catch {
+          logger.error("Media reference reservation cleanup failed.");
+        }
+      }
+    }
+  };
+
   const authorizeContext = async ({
     context,
     resourceId,
@@ -245,6 +335,173 @@ export const createMediaService = ({
     }
   };
 
+  const claimDeletion = async (asset, ownerId) => {
+    const currentTime = now();
+    const token = crypto.randomUUID();
+    const ownerFilter = ownerId ? { owner: ownerId } : {};
+    const lifecycleFilter = asset.lifecycle === "deleting"
+      ? {
+        lifecycle: "deleting",
+        deletionLeaseUntil: { $lte: new Date(currentTime) },
+      }
+      : activeAssetFilter();
+    const filter = {
+      _id: asset._id,
+      ...ownerFilter,
+      $and: [
+        lifecycleFilter,
+        noPendingWritesFilter(),
+      ],
+    };
+    const claimed = await MediaAssetModel.findOneAndUpdate(
+      filter,
+      {
+        $set: {
+          lifecycle: "deleting",
+          deletionToken: token,
+          deletionLeaseUntil: new Date(currentTime + DELETION_LEASE_MS),
+        },
+      },
+      { new: true }
+    );
+
+    if (claimed) {
+      return { asset: claimed, token };
+    }
+
+    const current = await MediaAssetModel.findOne({
+      _id: asset._id,
+      ...ownerFilter,
+    });
+
+    if (!current) {
+      throw new ApiError(404, "Image was not found.");
+    }
+
+    if (current.lifecycle === "deleted") {
+      return { asset: current, alreadyDeleted: true };
+    }
+
+    return null;
+  };
+
+  const restoreActiveAsset = async (assetId, token) => {
+    await MediaAssetModel.updateOne(
+      {
+        _id: assetId,
+        lifecycle: "deleting",
+        deletionToken: token,
+      },
+      {
+        $set: { lifecycle: "active" },
+        $unset: {
+          deletionToken: 1,
+          deletionLeaseUntil: 1,
+        },
+      }
+    );
+  };
+
+  const markAssetDeleted = async (assetId, token) => {
+    const result = await MediaAssetModel.updateOne(
+      {
+        _id: assetId,
+        lifecycle: "deleting",
+        deletionToken: token,
+      },
+      {
+        $set: {
+          lifecycle: "deleted",
+          deletedAt: new Date(now()),
+        },
+        $unset: {
+          deletionToken: 1,
+          deletionLeaseUntil: 1,
+        },
+      }
+    );
+
+    if (result.matchedCount !== 1) {
+      throw new Error("Media deletion state could not be recorded.");
+    }
+  };
+
+  const deleteAsset = async (asset, { ownerId, isCleanup = false } = {}) => {
+    if (asset.lifecycle === "deleted") {
+      return true;
+    }
+
+    const claim = await claimDeletion(asset, ownerId);
+
+    if (!claim) {
+      if (isCleanup) {
+        return false;
+      }
+
+      throw new ApiError(
+        409,
+        "This image is being updated or deleted. Please try again."
+      );
+    }
+
+    if (claim.alreadyDeleted) {
+      return true;
+    }
+
+    const { asset: claimedAsset, token } = claim;
+    let referenced;
+
+    try {
+      referenced = await isReferenced(claimedAsset.url);
+    } catch (error) {
+      try {
+        await restoreActiveAsset(claimedAsset._id, token);
+      } catch {
+        logger.error("Media deletion state recovery failed.");
+      }
+      throw error;
+    }
+
+    if (referenced) {
+      await restoreActiveAsset(claimedAsset._id, token);
+      if (isCleanup) {
+        return false;
+      }
+      throw new ApiError(
+        409,
+        "This image is still in use and cannot be deleted."
+      );
+    }
+
+    try {
+      await deleteStoredImage(claimedAsset);
+      await markAssetDeleted(claimedAsset._id, token);
+      return true;
+    } catch {
+      try {
+        await MediaAssetModel.updateOne(
+          {
+            _id: claimedAsset._id,
+            lifecycle: "deleting",
+            deletionToken: token,
+          },
+          { $set: { deletionLeaseUntil: new Date(now()) } }
+        );
+      } catch {
+        logger.error("Media deletion retry state could not be recorded.");
+      }
+
+      logger.error("Stored image deletion failed.");
+      if (isCleanup) {
+        return false;
+      }
+      throw new ApiError(
+        502,
+        "The image could not be deleted. Please try again."
+      );
+    }
+  };
+
   const uploadImage = async ({
     userId,
     role,
@@ -309,24 +566,7 @@ export const createMediaService = ({
       throw new ApiError(404, "Image was not found.");
     }
 
-    if (await isReferenced(asset.url)) {
-      throw new ApiError(
-        409,
-        "This image is still in use and cannot be deleted."
-      );
-    }
-
-    try {
-      await deleteStoredImage(asset);
-    } catch {
-      logger.error("Stored image deletion failed.");
-      throw new ApiError(
-        502,
-        "The image could not be deleted. Please try again."
-      );
-    }
-
-    await MediaAssetModel.deleteOne({ _id: asset._id });
+    await deleteAsset(asset, { ownerId: userId });
     return { deleted: true };
   };
 
@@ -337,18 +577,13 @@ export const createMediaService = ({
 
     for (const url of candidates) {
       try {
-        if (await isReferenced(url)) {
-          continue;
-        }
-
         const asset = await MediaAssetModel.findOne({ url });
 
-        if (!asset) {
+        if (!asset || asset.lifecycle === "deleted") {
           continue;
         }
 
-        await deleteStoredImage(asset);
-        await MediaAssetModel.deleteOne({ _id: asset._id });
+        await deleteAsset(asset, { isCleanup: true });
       } catch {
         logger.error("Orphaned image cleanup failed.");
       }
@@ -359,6 +594,7 @@ export const createMediaService = ({
     uploadImage,
     deleteImage,
     cleanupReplacedImages,
+    withMediaReferences,
   };
 };
 

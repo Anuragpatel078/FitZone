@@ -157,6 +157,7 @@ export const validateClientUrl = ({ nodeEnv, clientUrl }) => {
   if (
     !["http:", "https:"].includes(parsedClientUrl.protocol)
     || !parsedClientUrl.hostname
+    || parsedClientUrl.hostname.includes("*")
     || parsedClientUrl.origin !== clientUrl
     || parsedClientUrl.username
     || parsedClientUrl.password
@@ -177,6 +178,39 @@ export const validateClientUrl = ({ nodeEnv, clientUrl }) => {
 
   return errors;
 };
+
+export const parseClientAllowedOrigins = (value) => {
+  if (typeof value !== "string" || !value.trim()) {
+    return [];
+  }
+
+  return value.split(",").map((origin) => origin.trim());
+};
+
+export const validateClientAllowedOrigins = ({ nodeEnv, origins }) => {
+  if (!Array.isArray(origins)) {
+    return [
+      "CLIENT_ALLOWED_ORIGINS must be a comma-separated list of exact origins.",
+    ];
+  }
+
+  if (origins.length > 10 || origins.some((origin) => !origin)) {
+    return [
+      "CLIENT_ALLOWED_ORIGINS must contain at most 10 non-empty exact origins.",
+    ];
+  }
+
+  return origins.flatMap((origin) =>
+    validateClientUrl({ nodeEnv, clientUrl: origin }).length > 0
+      ? [
+          "CLIENT_ALLOWED_ORIGINS entries must be canonical origins without wildcards; production entries must use HTTPS.",
+        ]
+      : []
+  );
+};
+
+export const isAllowedClientOrigin = (origin, allowedOrigins) =>
+  !origin || allowedOrigins.includes(origin);
 
 export const validateRateLimitConfiguration = ({
   nodeEnv,
@@ -410,6 +444,9 @@ const validateEnvironment = () => {
   const port = Number(process.env.PORT);
   const nodeEnv = process.env.NODE_ENV;
   const clientUrl = process.env.CLIENT_URL;
+  const clientAllowedOrigins = parseClientAllowedOrigins(
+    process.env.CLIENT_ALLOWED_ORIGINS
+  );
   const mongoUri = process.env.MONGODB_URI;
   const jwtAccessSecret = process.env.JWT_ACCESS_SECRET;
   const jwtAccessExpiresIn = process.env.JWT_ACCESS_EXPIRES_IN;
@@ -487,6 +524,12 @@ const validateEnvironment = () => {
   }
 
   errors.push(...validateClientUrl({ nodeEnv, clientUrl }));
+  errors.push(
+    ...validateClientAllowedOrigins({
+      nodeEnv,
+      origins: clientAllowedOrigins,
+    })
+  );
 
   if (
     typeof mongoUri !== "string" ||
@@ -636,6 +679,7 @@ const validateEnvironment = () => {
   return {
     PORT: port,
     CLIENT_URL: clientUrl,
+    CLIENT_ALLOWED_ORIGINS: clientAllowedOrigins,
     NODE_ENV: nodeEnv,
     MONGODB_URI: mongoUri,
     JWT_ACCESS_SECRET: jwtAccessSecret,

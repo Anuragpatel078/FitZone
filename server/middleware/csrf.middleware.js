@@ -31,11 +31,13 @@ export const requireCsrfToken = (req, res, next) => {
 
   const cookieToken = req.cookies?.[env.CSRF_COOKIE_NAME];
   const headerToken = req.get("X-CSRF-Token");
+  const tokenPattern = /^[a-f0-9]{64}$/;
 
   if (
     typeof cookieToken !== "string" ||
     typeof headerToken !== "string" ||
-    cookieToken.length !== headerToken.length
+    !tokenPattern.test(cookieToken) ||
+    !tokenPattern.test(headerToken)
   ) {
     next(new ApiError(403, "Invalid CSRF token."));
     return;

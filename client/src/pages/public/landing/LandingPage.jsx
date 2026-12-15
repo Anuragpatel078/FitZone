@@ -4,6 +4,7 @@ import LandingMembership from './LandingMembership'
 import LandingContact from './LandingContact'
 import LandingFooter from './LandingFooter'
 import { landingData } from './landingData'
+import { resolvePublicGymDetails } from './contactDetails.js'
 import usePublicWebsiteContent from '../../../hooks/usePublicWebsiteContent'
 import usePublishedTrainers from '../../../hooks/usePublishedTrainers'
 import {
@@ -16,6 +17,10 @@ import './LandingPage.css'
 function LandingPage() {
   const website = usePublicWebsiteContent()
   const trainerState = usePublishedTrainers()
+  const gym = resolvePublicGymDetails(
+    website.content?.contact,
+    landingData.gym,
+  )
 
   return (
     <div className="landing-page">
@@ -29,9 +34,9 @@ function LandingPage() {
           status={trainerState.status}
           trainers={trainerState.trainers}
         />
-        <LandingContact gym={landingData.gym} />
+        <LandingContact gym={gym} />
       </main>
-      <LandingFooter gym={landingData.gym} />
+      <LandingFooter gym={gym} />
     </div>
   )
 }

@@ -4,11 +4,16 @@ import { ROUTES } from '../../../routes/routeConfig'
 import LandingContact from '../landing/LandingContact'
 import LandingFooter from '../landing/LandingFooter'
 import LandingHeader from '../landing/LandingHeader'
+import usePublicWebsiteContent from '../../../hooks/usePublicWebsiteContent'
 import { landingData } from '../landing/landingData'
+import { resolvePublicGymDetails } from '../landing/contactDetails.js'
 import '../landing/LandingPage.css'
 import '../landing/PublicInfoPage.css'
 
 function ContactPage() {
+  const { content } = usePublicWebsiteContent()
+  const gym = resolvePublicGymDetails(content?.contact, landingData.gym)
+
   return (
     <div className="landing-page">
       <LandingHeader />
@@ -20,11 +25,11 @@ function ContactPage() {
           </Link>
         </div>
         <LandingContact
-          gym={landingData.gym}
+          gym={gym}
           showPageLink={false}
         />
       </main>
-      <LandingFooter gym={landingData.gym} />
+      <LandingFooter gym={gym} />
     </div>
   )
 }

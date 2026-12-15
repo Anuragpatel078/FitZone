@@ -17,11 +17,15 @@ empty Razorpay values; do not copy live credentials into source control.
 ## Webhook configuration
 
 Configure the Razorpay webhook URL as
-`https://<backend-host>/api/v1/webhooks/razorpay` and subscribe to
+`https://<render-service>.onrender.com/api/v1/webhooks/razorpay` and subscribe to
 `payment.captured` and `payment.failed`. The endpoint verifies the signature
 against the unmodified request body, then checks payment details with Razorpay.
 `order.paid` is recorded as ignored because this checkout flow requires a
 payment ID to reconcile an order.
+
+The webhook is server-to-server and may call Render directly; browser API
+requests use the Vercel same-origin proxy. Replace `<render-service>` with the
+exact hostname assigned by Render.
 
 Run `npm run ensure:payment-indexes` from `server/` before deploying or enabling
 webhooks. It verifies a replica-set or sharded MongoDB topology, checks for

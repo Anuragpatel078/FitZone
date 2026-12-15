@@ -496,7 +496,9 @@ test("password change verifies, hashes, and increments token version", async () 
     assert.deepEqual(updates[0].update.$unset, {
       passwordResetTokenHash: 1,
       passwordResetExpiresAt: 1,
+      lockUntil: 1,
     });
+    assert.equal(updates[0].update.$set.failedLoginAttempts, 0);
     assert.deepEqual(updates[0].update.$inc, { tokenVersion: 1 });
     assert.notEqual(updates[0].update.$set.password, newPassword);
     assert.equal(

@@ -81,6 +81,12 @@ export const createSettingsService = ({
   UserModel = User,
   MediaService = { cleanupReplacedImages: async () => {} },
 } = {}) => {
+  const withMediaReferences = (urls, write) => (
+    typeof MediaService.withMediaReferences === "function"
+      ? MediaService.withMediaReferences(urls, write)
+      : write()
+  );
+
   const getOverview = async (ownerId) => {
     requireOwnerId(ownerId);
     const [user, gyms] = await Promise.all([
@@ -138,13 +144,16 @@ export const createSettingsService = ({
       previousProfileImage = existingUser.profileImage;
     }
 
-    const user = await UserModel.findOneAndUpdate(
+    const writeUpdate = () => UserModel.findOneAndUpdate(
       { _id: ownerId, role: "owner" },
       { $set: profileFields },
       { new: true, runValidators: true }
     )
       .select(SAFE_USER_PROJECTION)
       .lean();
+    const user = Object.hasOwn(profileFields, "profileImage")
+      ? await withMediaReferences([profileFields.profileImage], writeUpdate)
+      : await writeUpdate();
 
     if (!user) {
       throw new ApiError(401, "Authentication required.");
@@ -174,13 +183,20 @@ export const createSettingsService = ({
     }
 
     try {
-      const gym = await GymModel.findOneAndUpdate(
+      const writeUpdate = () => GymModel.findOneAndUpdate(
         { _id: gymId, owner: ownerId },
         { $set: fields },
         { new: true, runValidators: true }
       )
         .select(SAFE_GYM_PROJECTION)
         .lean();
+      const gym = Object.hasOwn(fields, "logo")
+        || Object.hasOwn(fields, "coverImage")
+        ? await withMediaReferences(
+          [fields.logo, fields.coverImage],
+          writeUpdate
+        )
+        : await writeUpdate();
 
       if (!gym) {
         throw new ApiError(404, "Gym settings were not found.");

@@ -6,12 +6,14 @@ import { ROUTES } from '../../../routes/routeConfig'
 import LandingFooter from '../landing/LandingFooter'
 import LandingHeader from '../landing/LandingHeader'
 import { landingData } from '../landing/landingData'
+import { resolvePublicGymDetails } from '../landing/contactDetails.js'
 import SafeImage from '../landing/SafeImage'
 import '../landing/LandingPage.css'
 import '../landing/PublicInfoPage.css'
 
 function FacilitiesPage() {
   const { status, content, retry } = usePublicWebsiteContent()
+  const gym = resolvePublicGymDetails(content?.contact, landingData.gym)
 
   return (
     <div className="landing-page">
@@ -53,7 +55,7 @@ function FacilitiesPage() {
           </div>
         </section>
       </main>
-      <LandingFooter gym={landingData.gym} />
+      <LandingFooter gym={gym} />
     </div>
   )
 }

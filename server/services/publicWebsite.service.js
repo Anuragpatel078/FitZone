@@ -3,7 +3,20 @@ import ApiError from "../utils/ApiError.js";
 import { createPublicGymScopeResolver } from "./publicGymScope.service.js";
 
 const SAFE_WEBSITE_PROJECTION =
-  "_id name websiteContent.aboutPublished websiteContent.aboutPublishedAt websiteContent.facilitiesPublished websiteContent.facilitiesPublishedAt";
+  "_id name contactInfo.email contactInfo.phone address websiteContent.aboutPublished websiteContent.aboutPublishedAt websiteContent.facilitiesPublished websiteContent.facilitiesPublishedAt";
+
+const serializeContact = (gym) => ({
+  email: gym.contactInfo?.email ?? null,
+  phone: gym.contactInfo?.phone ?? null,
+  address: {
+    line1: gym.address?.line1 ?? "",
+    line2: gym.address?.line2 ?? "",
+    city: gym.address?.city ?? "",
+    state: gym.address?.state ?? "",
+    postalCode: gym.address?.postalCode ?? "",
+    country: gym.address?.country ?? "",
+  },
+});
 
 const serializeAbout = (about) => ({
   headline: about.headline ?? "",
@@ -34,6 +47,7 @@ export const createPublicWebsiteService = ({
     if (!gymId) {
       return {
         gymName: null,
+        contact: null,
         about: null,
         facilities: [],
       };
@@ -65,6 +79,7 @@ export const createPublicWebsiteService = ({
 
     return {
       gymName: gym.name,
+      contact: serializeContact(gym),
       about,
       facilities,
     };

@@ -24,6 +24,30 @@ const mediaAssetSchema = new mongoose.Schema(
       required: true,
       maxlength: 512,
     },
+    lifecycle: {
+      type: String,
+      enum: ["active", "deleting", "deleted"],
+      default: "active",
+      required: true,
+    },
+    pendingWrites: {
+      type: Number,
+      min: 0,
+      default: 0,
+      required: true,
+    },
+    deletionToken: {
+      type: String,
+      default: null,
+    },
+    deletionLeaseUntil: {
+      type: Date,
+      default: null,
+    },
+    deletedAt: {
+      type: Date,
+      default: null,
+    },
     context: {
       type: String,
       enum: ["profile", "gym", "trainer", "cms"],

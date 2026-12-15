@@ -16,6 +16,12 @@ export const createMemberProfileService = ({
   UserModel = User,
   MediaService = { cleanupReplacedImages: async () => {} },
 } = {}) => {
+  const withMediaReferences = (urls, write) => (
+    typeof MediaService.withMediaReferences === "function"
+      ? MediaService.withMediaReferences(urls, write)
+      : write()
+  );
+
   const requireMemberId = (memberId) => {
     if (!memberId) {
       throw new ApiError(401, "Authentication required.");
@@ -82,7 +88,7 @@ export const createMemberProfileService = ({
       update.$unset = unsetFields;
     }
 
-    const member = await UserModel.findOneAndUpdate(
+    const writeUpdate = () => UserModel.findOneAndUpdate(
       {
         _id: authenticatedMemberId,
         role: "user",
@@ -95,6 +101,9 @@ export const createMemberProfileService = ({
     )
       .select(PROFILE_PROJECTION)
       .lean();
+    const member = Object.hasOwn(profileInput, "profileImage")
+      ? await withMediaReferences([profileInput.profileImage], writeUpdate)
+      : await writeUpdate();
 
     if (!member) {
       throw new ApiError(401, "Authentication required.");

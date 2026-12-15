@@ -407,6 +407,18 @@ test("public website returns only explicitly published content and safe fields",
     GymModel: {
       find: () => createQuery([{ _id: gymId }]),
       findOne: () => createQuery(makeGym({
+        contactInfo: {
+          phone: "+91 80 0000 0000",
+          email: "hello@fitzone.example",
+        },
+        address: {
+          line1: "12 Fitness Road",
+          line2: "",
+          city: "Bengaluru",
+          state: "Karnataka",
+          postalCode: "560001",
+          country: "India",
+        },
         websiteContent: {
           aboutPublishedAt: null,
           aboutPublished: {
@@ -425,7 +437,20 @@ test("public website returns only explicitly published content and safe fields",
   const result = await service.getPublicWebsite();
 
   assert.equal(projection.includes("owner"), false);
+  assert.equal(projection.includes("contactInfo.email"), true);
   assert.equal(result.gymName, "FitZone Central");
+  assert.deepEqual(result.contact, {
+    email: "hello@fitzone.example",
+    phone: "+91 80 0000 0000",
+    address: {
+      line1: "12 Fitness Road",
+      line2: "",
+      city: "Bengaluru",
+      state: "Karnataka",
+      postalCode: "560001",
+      country: "India",
+    },
+  });
   assert.equal(result.about, null);
   assert.deepEqual(result.facilities, []);
   assert.equal(JSON.stringify(result).includes("Draft should not be public"), false);

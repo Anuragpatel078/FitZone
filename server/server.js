@@ -20,6 +20,7 @@ import {
   rateLimitStoreMode,
 } from "./utils/rateLimitStore.js";
 import { getTrustedProxySetting } from "./utils/trustedProxy.js";
+import { isAllowedClientOrigin } from "./config/env.js";
 import notFoundMiddleware from "./middleware/notFound.middleware.js";
 import errorMiddleware from "./middleware/error.middleware.js";
 import captureRazorpayWebhookRawBody from
@@ -28,6 +29,10 @@ import v1Routes from "./routes/v1/index.js";
 import healthRoutes from "./routes/v1/health.routes.js";
 
 const app = express();
+const allowedClientOrigins = [
+  env.CLIENT_URL,
+  ...env.CLIENT_ALLOWED_ORIGINS,
+];
 const uploadsDirectory = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "uploads"
@@ -65,7 +70,7 @@ app.use(helmet());
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || origin === env.CLIENT_URL) {
+      if (isAllowedClientOrigin(origin, allowedClientOrigins)) {
         callback(null, true);
         return;
       }

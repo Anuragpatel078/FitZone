@@ -23,6 +23,116 @@ const createPng = () => sharp({
   },
 }).png().toBuffer();
 
+const createMediaAssetStore = (overrides = {}) => {
+  const asset = {
+    _id: assetId,
+    owner: userId,
+    provider: "cloudinary",
+    publicId: "fitzone/test/images/shared",
+    url: "https://cdn.test/shared.webp",
+    lifecycle: "active",
+    pendingWrites: 0,
+    ...overrides,
+  };
+  const matches = (filter) => {
+    if (filter.$and && !filter.$and.every(matches)) {
+      return false;
+    }
+    if (filter.$or && !filter.$or.some(matches)) {
+      return false;
+    }
+    if (filter._id !== undefined) {
+      const ids = filter._id.$in;
+      if (ids ? !ids.includes(asset._id) : filter._id !== asset._id) {
+        return false;
+      }
+    }
+    if (filter.owner !== undefined && filter.owner !== asset.owner) {
+      return false;
+    }
+    if (filter.url !== undefined) {
+      const urls = filter.url.$in;
+      if (urls ? !urls.includes(asset.url) : filter.url !== asset.url) {
+        return false;
+      }
+    }
+    if (typeof filter.lifecycle === "string"
+      && filter.lifecycle !== asset.lifecycle) {
+      return false;
+    }
+    if (filter.lifecycle?.$exists === false
+      && asset.lifecycle !== undefined) {
+      return false;
+    }
+    if (filter.pendingWrites?.$exists === false
+      && asset.pendingWrites !== undefined) {
+      return false;
+    }
+    if (filter.pendingWrites?.$gt !== undefined
+      && !(asset.pendingWrites > filter.pendingWrites.$gt)) {
+      return false;
+    }
+    if (filter.pendingWrites === 0 && asset.pendingWrites !== 0) {
+      return false;
+    }
+    if (filter.deletionToken !== undefined
+      && filter.deletionToken !== asset.deletionToken) {
+      return false;
+    }
+    if (filter.deletionLeaseUntil?.$lte
+      && !(asset.deletionLeaseUntil <= filter.deletionLeaseUntil.$lte)) {
+      return false;
+    }
+    return true;
+  };
+  const applyUpdate = (update) => {
+    if (update.$inc) {
+      for (const [field, amount] of Object.entries(update.$inc)) {
+        asset[field] = (asset[field] ?? 0) + amount;
+      }
+    }
+    Object.assign(asset, update.$set ?? {});
+    for (const field of Object.keys(update.$unset ?? {})) {
+      delete asset[field];
+    }
+  };
+  const model = {
+    find: (filter) => ({
+      select() {
+        return this;
+      },
+      lean: async () => matches(filter) ? [{ ...asset }] : [],
+    }),
+    findOne: async (filter) => matches(filter) ? { ...asset } : null,
+    findOneAndUpdate: async (filter, update) => {
+      if (!matches(filter)) {
+        return null;
+      }
+      applyUpdate(update);
+      return { ...asset };
+    },
+    updateOne: async (filter, update) => {
+      if (!matches(filter)) {
+        return { matchedCount: 0 };
+      }
+      if (update.$set?.lifecycle === "deleted" && asset.failMarkDeleted) {
+        throw new Error("simulated registry failure");
+      }
+      applyUpdate(update);
+      return { matchedCount: 1 };
+    },
+    updateMany: async (filter, update) => {
+      if (!matches(filter)) {
+        return { matchedCount: 0 };
+      }
+      applyUpdate(update);
+      return { matchedCount: 1 };
+    },
+  };
+
+  return { asset, model };
+};
+
 test("image validation decodes supported files and re-encodes them as WebP", async () => {
   const png = await createPng();
   const processed = await processImageFile({
@@ -213,21 +323,13 @@ test("failed Cloudinary uploads return generic errors without logging provider d
   assert.deepEqual(logMessages, ["Cloudinary image upload failed."]);
 });
 
-test("replacement cleanup preserves still-referenced images and deletes only orphans", async () => {
+test("replacement cleanup preserves referenced images and retains deleted-media tombstones", async () => {
   let referenced = true;
   let deleteCalls = 0;
-  let registryDeletes = 0;
-  const asset = {
-    _id: assetId,
-    provider: "cloudinary",
-    publicId: "fitzone/test/images/shared",
-  };
+  const store = createMediaAssetStore();
   const service = createMediaService({
     storage: "cloudinary",
-    MediaAssetModel: {
-      findOne: async () => asset,
-      deleteOne: async () => { registryDeletes += 1; },
-    },
+    MediaAssetModel: store.model,
     isReferenced: async () => referenced,
     cloudinaryDelete: async () => {
       deleteCalls += 1;
@@ -238,29 +340,24 @@ test("replacement cleanup preserves still-referenced images and deletes only orp
 
   await service.cleanupReplacedImages(["https://cdn.test/shared.webp"]);
   assert.equal(deleteCalls, 0);
-  assert.equal(registryDeletes, 0);
+  assert.equal(store.asset.lifecycle, "active");
 
   referenced = false;
   await service.cleanupReplacedImages(["https://cdn.test/shared.webp"]);
   assert.equal(deleteCalls, 1);
-  assert.equal(registryDeletes, 1);
+  assert.equal(store.asset.lifecycle, "deleted");
 });
 
 test("explicit deletion requires ownership and refuses referenced images", async () => {
   let cloudinaryDeleteCalls = 0;
   let referenced = true;
-  const asset = {
-    _id: assetId,
-    provider: "cloudinary",
+  const store = createMediaAssetStore({
     publicId: "fitzone/test/images/member",
     url: "https://cdn.test/member.webp",
-  };
+  });
   const service = createMediaService({
     storage: "cloudinary",
-    MediaAssetModel: {
-      findOne: async ({ owner }) => owner === userId ? asset : null,
-      deleteOne: async () => {},
-    },
+    MediaAssetModel: store.model,
     isReferenced: async () => referenced,
     cloudinaryDelete: async () => {
       cloudinaryDeleteCalls += 1;
@@ -284,6 +381,117 @@ test("explicit deletion requires ownership and refuses referenced images", async
     { deleted: true }
   );
   assert.equal(cloudinaryDeleteCalls, 1);
+  assert.equal(store.asset.lifecycle, "deleted");
+});
+
+test("reference reservations prevent deletion while a profile write is in flight", async () => {
+  const store = createMediaAssetStore();
+  let releaseWrite;
+  let writeStarted;
+  const started = new Promise((resolve) => {
+  writeStarted = resolve;
+  });
+  const writeGate = new Promise((resolve) => {
+  releaseWrite = resolve;
+  });
+  let cloudinaryDeleteCalls = 0;
+  const service = createMediaService({
+  storage: "cloudinary",
+  MediaAssetModel: store.model,
+  isReferenced: async () => false,
+  cloudinaryDelete: async () => {
+    cloudinaryDeleteCalls += 1;
+    return { result: "ok" };
+  },
+  });
+
+  const write = service.withMediaReferences([store.asset.url], async () => {
+  writeStarted();
+  await writeGate;
+  });
+  await started;
+  assert.equal(store.asset.pendingWrites, 1);
+
+  await assert.rejects(
+  service.deleteImage({ userId, mediaId: assetId }),
+  { statusCode: 409 }
+  );
+  assert.equal(cloudinaryDeleteCalls, 0);
+
+  releaseWrite();
+  await write;
+  assert.equal(store.asset.pendingWrites, 0);
+  assert.deepEqual(
+  await service.deleteImage({ userId, mediaId: assetId }),
+  { deleted: true }
+  );
+  assert.equal(store.asset.lifecycle, "deleted");
+});
+
+test("deletion claims prevent a concurrent CMS assignment", async () => {
+  const store = createMediaAssetStore();
+  let releaseReferenceCheck;
+  let referenceCheckStarted;
+  const started = new Promise((resolve) => {
+    referenceCheckStarted = resolve;
+  });
+  const referenceGate = new Promise((resolve) => {
+    releaseReferenceCheck = resolve;
+  });
+  const service = createMediaService({
+    storage: "cloudinary",
+    MediaAssetModel: store.model,
+    isReferenced: async () => {
+      referenceCheckStarted();
+      await referenceGate;
+      return false;
+    },
+    cloudinaryDelete: async () => ({ result: "ok" }),
+  });
+
+  const deletion = service.deleteImage({ userId, mediaId: assetId });
+  await started;
+  assert.equal(store.asset.lifecycle, "deleting");
+
+  await assert.rejects(
+    service.withMediaReferences([store.asset.url], async () => {
+      assert.fail("a deleting image must not be assigned");
+    }),
+    { statusCode: 409 }
+  );
+
+  releaseReferenceCheck();
+  assert.deepEqual(await deletion, { deleted: true });
+  assert.equal(store.asset.lifecycle, "deleted");
+});
+
+test("provider deletion is retryable when the registry update fails", async () => {
+  const store = createMediaAssetStore({ failMarkDeleted: true });
+  let cloudinaryDeleteCalls = 0;
+  const service = createMediaService({
+  storage: "cloudinary",
+  MediaAssetModel: store.model,
+  isReferenced: async () => false,
+  cloudinaryDelete: async () => {
+    cloudinaryDeleteCalls += 1;
+    return { result: cloudinaryDeleteCalls === 1 ? "ok" : "not found" };
+  },
+  logger: { error: () => {} },
+  });
+
+  await assert.rejects(
+  service.deleteImage({ userId, mediaId: assetId }),
+  { statusCode: 502 }
+  );
+  assert.equal(store.asset.lifecycle, "deleting");
+
+  store.asset.failMarkDeleted = false;
+  assert.deepEqual(
+  await service.deleteImage({ userId, mediaId: assetId }),
+  { deleted: true }
+  );
+  assert.equal(cloudinaryDeleteCalls, 2);
+  assert.equal(store.asset.lifecycle, "deleted");
 });
 
 test("media upload and deletion routes are authenticated and CSRF protected", () => {
