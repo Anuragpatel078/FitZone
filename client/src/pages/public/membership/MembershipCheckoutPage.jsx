@@ -190,6 +190,7 @@ function MembershipCheckoutPage() {
         error: null,
         message: null,
         membership: result.membership,
+        invoiceNumber: result.invoice.invoiceNumber,
       })
     } catch (error) {
       if (paymentDetailsRef.current !== paymentDetails) {
@@ -665,6 +666,17 @@ function MembershipCheckoutPage() {
                     >
                       Go to member dashboard
                     </Link>
+                    {currentPaymentState.invoiceNumber ? (
+                      <Link
+                        to={ROUTES.invoiceDetail.replace(
+                          ':invoiceNumber',
+                          encodeURIComponent(currentPaymentState.invoiceNumber),
+                        )}
+                        className="button button--secondary"
+                      >
+                        View or print invoice
+                      </Link>
+                    ) : null}
                   </div>
                 ) : (
                   <>

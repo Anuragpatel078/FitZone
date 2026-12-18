@@ -402,11 +402,40 @@ const createFixture = async (runId) => {
   const invoice = await createTracked(Invoice, "invoices", {
     user: memberA._id,
     membership: currentMembership._id,
+    gym: gym._id,
     payment: memberAPayment._id,
-    invoiceNumber: `IT-${runId}-1`,
+    paymentReference: `pay-${runId}`,
+    invoiceNumber: `FZ-2026-${runId.replace(/[^A-F\d]/gi, "").slice(0, 12).toUpperCase()}`,
+    currency: "INR",
     amount: 2500,
+    discount: 0,
     tax: 0,
     total: 2500,
+    lines: [{
+      description: "Monthly membership",
+      quantity: 1,
+      amount: 2500,
+      discount: 0,
+      tax: 0,
+      total: 2500,
+    }],
+    status: "paid",
+    billingSnapshot: {
+      billedTo: {
+        name: memberA.name,
+        email: memberA.email,
+      },
+      billedBy: {
+        gymName: gym.name,
+        address: gym.address,
+      },
+      membership: {
+        planName: "Monthly",
+        startDate: currentMembership.startDate,
+        endDate: currentMembership.endDate,
+      },
+      taxTreatment: "not_configured",
+    },
     issuedAt: now,
   });
 

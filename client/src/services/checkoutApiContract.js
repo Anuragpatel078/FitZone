@@ -118,7 +118,6 @@ export const mapPaymentVerificationResponse = (response) => {
     data.payment,
     'Payment verification response was invalid.',
   )
-
   if (
     typeof membership.id !== 'string'
     || !/^[a-f\d]{24}$/i.test(membership.id)
@@ -129,6 +128,17 @@ export const mapPaymentVerificationResponse = (response) => {
     throw new Error('Payment verification was not confirmed.')
   }
 
+  const invoice = requireObject(
+    data.invoice,
+    'Payment verification response was invalid.',
+  )
+  if (
+    typeof invoice.invoiceNumber !== 'string'
+    || !/^[A-Z0-9][A-Z0-9-]{0,31}$/.test(invoice.invoiceNumber)
+  ) {
+    throw new Error('Payment verification response was invalid.')
+  }
+
   return {
     membership: {
       id: membership.id,
@@ -136,6 +146,9 @@ export const mapPaymentVerificationResponse = (response) => {
     },
     payment: {
       status: 'completed',
+    },
+    invoice: {
+      invoiceNumber: invoice.invoiceNumber,
     },
     replayed: data.replayed,
   }

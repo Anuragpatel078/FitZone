@@ -67,6 +67,9 @@ const MemberDashboardPage = lazy(() =>
 const MemberProfilePage = lazy(() =>
   import('../pages/member/MemberProfilePage'),
 )
+const InvoicePage = lazy(() =>
+  import('../pages/shared/InvoicePage'),
+)
 
 function AppRoutes() {
   return (
@@ -233,6 +236,14 @@ function AppRoutes() {
         element={
           <RoleRoute allowedRoles={['user']}>
             <MemberProfilePage />
+          </RoleRoute>
+        }
+      />
+      <Route
+        path={ROUTES.invoiceDetail}
+        element={
+          <RoleRoute allowedRoles={['user', 'owner']}>
+            <InvoicePage />
           </RoleRoute>
         }
       />

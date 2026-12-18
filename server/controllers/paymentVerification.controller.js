@@ -19,6 +19,9 @@ export const verifyCheckoutPayment = asyncHandler(async (req, res) => {
         payment: {
           status: "completed",
         },
+        invoice: {
+          invoiceNumber: result.invoiceNumber,
+        },
         replayed: result.replayed,
       },
       result.replayed

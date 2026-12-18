@@ -4,6 +4,7 @@ import Membership from "../models/Membership.js";
 import Payment from "../models/Payment.js";
 import ApiError from "../utils/ApiError.js";
 import env from "../config/env.js";
+import invoiceService from "./invoice.service.js";
 import razorpayOrderProvider from "./razorpayOrder.service.js";
 
 const PAYMENT_VERIFICATION_PROJECTION =
@@ -59,6 +60,7 @@ export const createPaymentVerificationService = ({
   MembershipModel = Membership,
   mongooseInstance = mongoose,
   paymentProvider = razorpayOrderProvider,
+  invoiceService: InvoiceService = invoiceService,
   keySecret = env.RAZORPAY_KEY_SECRET,
 } = {}) => {
   const findOwnedOrder = (userId, orderId, session) => {
@@ -129,9 +131,15 @@ export const createPaymentVerificationService = ({
       );
     }
 
+    const invoice = await InvoiceService.ensureInvoiceForPayment({
+      paymentId: payment._id,
+      session,
+    });
+
     return {
       membershipId: String(membership._id),
       paymentId: payment.razorpayPaymentId,
+      invoiceNumber: invoice.invoiceNumber,
       replayed: true,
     };
   };
@@ -327,9 +335,15 @@ export const createPaymentVerificationService = ({
           );
         }
 
+        const invoice = await InvoiceService.ensureInvoiceForPayment({
+          paymentId: currentPayment._id,
+          session,
+        });
+
         result = {
           membershipId: String(currentPayment.membership),
           paymentId,
+          invoiceNumber: invoice.invoiceNumber,
           replayed: false,
         };
       });
@@ -466,6 +480,17 @@ export const createPaymentVerificationService = ({
     }
 
     if (payment.status === "completed") {
+      if (payment.razorpayPaymentId !== eventPayment.paymentId) {
+        throw new ApiError(
+          409,
+          "This checkout order was completed with a different payment."
+        );
+      }
+
+      await InvoiceService.ensureInvoiceForPayment({
+        paymentId: payment._id,
+      });
+
       return { outcome: "payment_already_completed" };
     }
 

@@ -22,6 +22,7 @@ export const ROUTES = Object.freeze({
   ownerCms: '/owner/website-content',
   memberDashboard: '/dashboard',
   memberProfile: '/dashboard/profile',
+  invoiceDetail: '/invoices/:invoiceNumber',
   accessDenied: '/403',
   notFound: '/404',
   unknown: '*',
@@ -62,8 +63,13 @@ export const ROUTE_GROUPS = Object.freeze({
     ROUTES.ownerReports,
     ROUTES.ownerSettings,
     ROUTES.ownerCms,
+    ROUTES.invoiceDetail,
   ],
-  member: [ROUTES.memberDashboard, ROUTES.memberProfile],
+  member: [
+    ROUTES.memberDashboard,
+    ROUTES.memberProfile,
+    ROUTES.invoiceDetail,
+  ],
   errors: [
     ROUTES.accessDenied,
     ROUTES.notFound,

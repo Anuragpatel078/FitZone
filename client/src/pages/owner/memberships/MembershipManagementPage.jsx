@@ -564,7 +564,16 @@ function MembershipDetails({ details, onClose }) {
                 <tbody>
                   {invoiceHistory.map((invoice, index) => (
                     <tr key={`${invoice.invoiceNumber}-${index}`}>
-                      <td>{invoice.invoiceNumber}</td>
+                      <td>
+                        <Link
+                          to={ROUTES.invoiceDetail.replace(
+                            ':invoiceNumber',
+                            encodeURIComponent(invoice.invoiceNumber),
+                          )}
+                        >
+                          {invoice.invoiceNumber}
+                        </Link>
+                      </td>
                       <td>{formatDate(invoice.issuedAt)}</td>
                       <td>{formatNumber(invoice.amount)}</td>
                       <td>{formatNumber(invoice.tax)}</td>

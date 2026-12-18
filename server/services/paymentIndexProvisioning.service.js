@@ -1,4 +1,5 @@
 import Payment from "../models/Payment.js";
+import Invoice from "../models/Invoice.js";
 import Membership from "../models/Membership.js";
 import RazorpayWebhookEvent from "../models/RazorpayWebhookEvent.js";
 
@@ -45,9 +46,26 @@ const duplicateChecks = (collections) => [
     match: { eventId: { $type: "string" } },
     group: { value: "$eventId" },
   },
+  {
+    collection: collections.invoices,
+    label: "invoice payment references",
+    match: { payment: { $exists: true } },
+    group: { value: "$payment" },
+  },
+  {
+    collection: collections.invoices,
+    label: "invoice numbers",
+    match: { invoiceNumber: { $type: "string" } },
+    group: { value: "$invoiceNumber" },
+  },
 ];
 
-const indexDefinitions = ({ payments, memberships, webhookEvents }) => [
+const indexDefinitions = ({
+  payments,
+  memberships,
+  webhookEvents,
+  invoices,
+}) => [
   {
     collection: payments,
     keys: { razorpayOrderId: 1 },
@@ -103,6 +121,22 @@ const indexDefinitions = ({ payments, memberships, webhookEvents }) => [
       name: "eventId_1",
     },
   },
+  {
+    collection: invoices,
+    keys: { payment: 1 },
+    options: {
+      unique: true,
+      name: "payment_1",
+    },
+  },
+  {
+    collection: invoices,
+    keys: { invoiceNumber: 1 },
+    options: {
+      unique: true,
+      name: "invoiceNumber_1",
+    },
+  },
 ];
 
 const assertUniqueDataIsClean = async (database, check) => {
@@ -128,6 +162,7 @@ export const ensurePaymentIndexes = async (
   database,
   {
     PaymentModel = Payment,
+    InvoiceModel = Invoice,
     MembershipModel = Membership,
     WebhookEventModel = RazorpayWebhookEvent,
   } = {}
@@ -142,6 +177,7 @@ export const ensurePaymentIndexes = async (
 
   const collections = {
     payments: database.collection(PaymentModel.collection.name),
+    invoices: database.collection(InvoiceModel.collection.name),
     memberships: database.collection(MembershipModel.collection.name),
     webhookEvents: database.collection(WebhookEventModel.collection.name),
   };

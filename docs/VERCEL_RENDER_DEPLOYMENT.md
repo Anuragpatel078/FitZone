@@ -292,10 +292,13 @@ as working until implemented and tested:
 
 - The public contact inquiry form validates fields locally but does not submit
   or deliver a message. The UI explicitly warns that nothing is sent.
-- An `Invoice` model and member invoice display exist, but successful payment
-  does not issue an invoice. Invoice numbering, tax treatment, and required
-  business fields need an explicit product/accounting decision before adding
-  issuance.
+- Payment verification and webhook reconciliation issue one invoice
+  transactionally with membership activation. Members and gym owners can view
+  invoices within their authorization scope and use the print view to save a
+  PDF. Server-generated PDFs are not implemented. Invoice numbering is unique
+  but random/non-sequential, and tax/discount calculation is not configured;
+  owners must confirm jurisdictional invoice requirements, legal billing
+  details, and tax treatment with an accountant before live billing.
 - Member notifications can be listed, but the reviewed application has no
   operational notification producer or mark-as-read endpoint.
 - An uploaded media asset can remain registered if a user abandons a form
@@ -319,10 +322,10 @@ liveness endpoint `/api/v1/health` as the deployment readiness check.
 2. **Payment indexes:** before enabling payments, back up the database, check
    for duplicate/conflicting records, then run `npm run ensure:payment-indexes`
    from `server` against the intended database with an authorized operator.
-   The command verifies transaction topology and provisions required unique
-   indexes. Do not run it against production until backups, duplicates,
-   permissions, and a maintenance window are confirmed. It is not run
-   automatically by startup.
+   The command verifies transaction topology and provisions unique checkout,
+   webhook, and invoice indexes. Do not run it against production until
+   backups, duplicate review, permissions, and a maintenance window are
+   confirmed. It is not run automatically by startup.
 3. **Render Key Value:** create it in the same region as the Web Service,
    enable Internal Authentication, and configure `noeviction`. Set
    credential-free `REDIS_URL`, `REDIS_USERNAME`, and `REDIS_PASSWORD`

@@ -29,9 +29,11 @@ exact hostname assigned by Render.
 
 Run `npm run ensure:payment-indexes` from `server/` before deploying or enabling
 webhooks. It verifies a replica-set or sharded MongoDB topology, checks for
-duplicate data, and provisions the unique checkout and webhook indexes. The
-script fails without deleting duplicate records; resolve reported conflicts
-before retrying. Do not start the production deployment with this step skipped.
+duplicate data, and provisions the unique checkout, webhook, and invoice
+indexes (one invoice per payment and unique invoice numbers). The script fails
+without deleting duplicate records; resolve reported conflicts before retrying.
+Do not run it against production without the documented backup, duplicate
+review, permissions, and maintenance-window checks.
 
 Payment finalization requires MongoDB transactions. Use a replica set or
 sharded cluster; a standalone MongoDB instance cannot safely activate a
@@ -49,3 +51,41 @@ membership. The service fails closed when transactions are unavailable.
 - `completed` is terminal. A failed or duplicate webhook cannot downgrade it.
 - Unknown payment orders and transient database/provider failures are not
   marked processed; Razorpay receives a retryable error.
+
+## Invoice issuance and recovery
+
+The server issues exactly one invoice in the same MongoDB transaction that
+marks a verified Razorpay payment completed and activates its membership.
+Client callback fields never supply the billed amount, member, gym, plan,
+discount, or tax. The invoice uses the persisted payment amount, currency, and
+provider payment reference. A unique index on `Invoice.payment`, together with
+the unique invoice-number index, prevents duplicate invoices under concurrent
+verification and webhook delivery.
+
+Repeated verification retrieves the existing invoice. If an already-completed
+payment is missing an invoice (for example, from a historical partial state),
+verification retry and a repeated successfully processed payment webhook run
+an idempotent transactional recovery. If invoice creation fails in the initial
+transaction, payment completion and membership activation roll back too; a
+safe client verification retry or Razorpay webhook retry can try again.
+Failed, cancelled, signature-invalid, uncaptured, and otherwise unverified
+payments do not receive invoices.
+
+`GET /api/v1/invoices/:invoiceNumber` requires an authenticated, verified
+member or owner session. Members are scoped to their own user ID; owners are
+scoped to gyms they currently own. The response omits internal MongoDB IDs.
+Members can open invoice numbers from payment history or the successful
+checkout screen; owners can open them from membership details. The print view
+supports browser **Print / save as PDF**. There is no server-generated PDF.
+
+Invoices store an immutable member/gym/membership billing snapshot, including
+gym postal address, invoice issue date, amount, discount, tax, total, currency,
+and payment reference. Current checkout has no tax or discount configuration:
+the invoice records a zero discount and zero tax and explicitly marks tax
+treatment `not_configured`. It does not calculate GST or claim statutory tax
+compliance. The `FZ-<UTC year>-<random 96-bit uppercase hex>` number is unique
+but not sequential. The gym owner must confirm invoice-number rules, seller
+legal name/address, tax registration and tax treatment, any buyer billing
+address requirements, and discounts with an accountant for the applicable
+jurisdiction before treating these receipts as statutory tax invoices. Do not
+enable live billing until required business configuration is implemented.

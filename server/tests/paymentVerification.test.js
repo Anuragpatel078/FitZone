@@ -90,6 +90,8 @@ const createHarness = ({
     },
     membershipUpdates: [],
     providerCalls: [],
+    invoiceCalls: [],
+    invoices: new Map(),
     sessionStarts: 0,
     transactionRuns: 0,
     providerPayment: { ...providerPaymentOverrides },
@@ -281,12 +283,25 @@ const createHarness = ({
       };
     },
   };
+  const invoiceService = {
+    async ensureInvoiceForPayment({ paymentId: requestedPaymentId }) {
+      state.invoiceCalls.push(requestedPaymentId);
+      if (!state.invoices.has(requestedPaymentId)) {
+        state.invoices.set(requestedPaymentId, {
+          invoiceNumber: "FZ-2026-ABCDEF123456",
+        });
+      }
+
+      return state.invoices.get(requestedPaymentId);
+    },
+  };
 
   const service = createPaymentVerificationService({
     PaymentModel,
     MembershipModel,
     mongooseInstance,
     paymentProvider,
+    invoiceService,
     keySecret: verificationSecret,
   });
 
@@ -388,6 +403,7 @@ test("valid HMAC and captured provider payment complete payment and activate mem
   assert.deepEqual(result, {
     membershipId,
     paymentId,
+    invoiceNumber: "FZ-2026-ABCDEF123456",
     replayed: false,
   });
   assert.equal(state.payment.status, "completed");
@@ -395,6 +411,7 @@ test("valid HMAC and captured provider payment complete payment and activate mem
   assert.equal(state.membership.status, "active");
   assert.equal(state.membershipUpdates.length, 1);
   assert.equal(state.providerCalls.length, 1);
+  assert.equal(state.invoiceCalls.length, 1);
 });
 
 test("captured webhook reconciliation uses the same atomic payment finalizer", async () => {
@@ -440,6 +457,7 @@ test("webhook amount and currency mismatches cannot reach provider finalization"
     );
 
     assert.equal(state.providerCalls.length, 0);
+    assert.equal(state.invoiceCalls.length, 0);
     assert.equal(state.payment.status, "pending");
     assert.equal(state.membership.status, "pending");
   }
@@ -463,6 +481,7 @@ test("failed then captured webhook events remain retryable and complete only on 
   assert.deepEqual(failedResult, { outcome: "payment_failed" });
   assert.equal(state.payment.status, "pending");
   assert.equal(state.membership.status, "pending");
+  assert.equal(state.invoiceCalls.length, 0);
 
   state.providerPayment = {};
   const capturedResult = await service.reconcileWebhookPayment({
@@ -479,6 +498,7 @@ test("failed then captured webhook events remain retryable and complete only on 
   assert.equal(state.payment.status, "completed");
   assert.equal(state.membership.status, "active");
   assert.equal(state.membershipUpdates.length, 1);
+  assert.equal(state.invoiceCalls.length, 1);
 });
 
 test("late failed event never overwrites a completed payment or active membership", async () => {
@@ -576,6 +596,7 @@ test("invalid signatures do not call the provider or mutate payment and membersh
   );
 
   assert.equal(state.providerCalls.length, 0);
+  assert.equal(state.invoiceCalls.length, 0);
   assert.equal(state.sessionStarts, 0);
   assert.equal(state.payment.status, "pending");
   assert.equal(state.membership.status, "pending");
@@ -631,6 +652,7 @@ test("provider amount or currency mismatch never activates membership", async ()
     );
     assert.equal(state.payment.status, "pending");
     assert.equal(state.membership.status, "pending");
+    assert.equal(state.invoiceCalls.length, 0);
     assert.equal(state.sessionStarts, 0);
   }
 });
@@ -648,6 +670,7 @@ test("uncaptured and failed provider payments remain pending", async () => {
     );
     assert.equal(state.payment.status, "pending");
     assert.equal(state.membership.status, "pending");
+    assert.equal(state.invoiceCalls.length, 0);
     assert.equal(state.sessionStarts, 0);
   }
 });
@@ -679,9 +702,29 @@ test("duplicate verification is idempotent and only activates once", async () =>
   assert.equal(replayResult.replayed, true);
   assert.equal(replayResult.membershipId, membershipId);
   assert.equal(state.providerCalls.length, 1);
+  assert.equal(state.invoiceCalls.length, 2);
+  assert.equal(state.invoices.size, 1);
   assert.equal(state.membershipUpdates.length, 1);
   assert.equal(state.payment.status, "completed");
   assert.equal(state.membership.status, "active");
+});
+
+test("retrying a verified payment recovers its missing invoice without another provider call", async () => {
+  const { service, state } = createHarness({
+    payment: {
+      status: "completed",
+      razorpayPaymentId: paymentId,
+    },
+    membership: { status: "active" },
+  });
+
+  const result = await service.verifyPayment(request());
+
+  assert.equal(result.invoiceNumber, "FZ-2026-ABCDEF123456");
+  assert.equal(result.replayed, true);
+  assert.equal(state.providerCalls.length, 0);
+  assert.equal(state.invoiceCalls.length, 1);
+  assert.equal(state.membershipUpdates.length, 0);
 });
 
 test("concurrent duplicate verification cannot double-activate membership", async () => {
@@ -778,6 +821,7 @@ test("a provider payment ID already assigned elsewhere is rejected", async () =>
   );
 
   assert.equal(state.providerCalls.length, 0);
+  assert.equal(state.invoiceCalls.length, 0);
   assert.equal(state.payment.status, "pending");
   assert.equal(state.membership.status, "pending");
 });

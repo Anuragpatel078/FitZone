@@ -148,23 +148,39 @@ export const createRazorpayWebhookService = ({
       throw new ApiError(400, "Invalid Razorpay webhook payload.");
     }
 
+    let eventPayment = null;
+    if (
+      body.event === "payment.captured"
+      || body.event === "payment.failed"
+    ) {
+      eventPayment = parsePaymentEvent(body.event, body.payload);
+    }
+
     const alreadyProcessed = await findProcessedEvent(eventId);
 
     if (alreadyProcessed) {
+      if (
+        eventPayment
+        && [
+          "payment_completed",
+          "payment_already_completed",
+        ].includes(alreadyProcessed.outcome)
+      ) {
+        await paymentReconciliation.reconcileWebhookPayment({
+          event: body.event,
+          eventPayment,
+        });
+      }
+
       return {
         replayed: true,
         outcome: alreadyProcessed.outcome,
       };
     }
 
-    let eventPayment = null;
     let outcome = "ignored";
 
-    if (
-      body.event === "payment.captured"
-      || body.event === "payment.failed"
-    ) {
-      eventPayment = parsePaymentEvent(body.event, body.payload);
+    if (eventPayment) {
       const reconciliation = await paymentReconciliation
         .reconcileWebhookPayment({
           event: body.event,

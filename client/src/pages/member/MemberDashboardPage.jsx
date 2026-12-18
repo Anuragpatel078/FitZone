@@ -574,8 +574,19 @@ const MemberDashboardPage = () => {
                                     </StatusLabel>
                                   </td>
                                   <td>
-                                    {payment.invoice
-                                      ? payment.invoice.invoiceNumber
+                                    {payment.status === 'completed' && payment.invoice
+                                      ? (
+                                        <Link
+                                          to={ROUTES.invoiceDetail.replace(
+                                            ':invoiceNumber',
+                                            encodeURIComponent(
+                                              payment.invoice.invoiceNumber,
+                                            ),
+                                          )}
+                                        >
+                                          {payment.invoice.invoiceNumber}
+                                        </Link>
+                                      )
                                       : 'Not available'}
                                   </td>
                                 </tr>

@@ -225,8 +225,17 @@ test("unknown orders remain retryable and are recorded after they become availab
   assert.equal(events.get(eventId).outcome, "payment_completed");
 });
 
-test("duplicate event deliveries are acknowledged without repeating reconciliation", async () => {
-  const { service, events, reconciliationCalls } = createHarness();
+test("duplicate completed event deliveries rerun idempotent invoice reconciliation", async () => {
+  let invoiceCreations = 0;
+  const { service, events, reconciliationCalls } = createHarness({
+    reconcile: async () => {
+      if (invoiceCreations === 0) {
+        invoiceCreations += 1;
+      }
+
+      return { outcome: "payment_completed" };
+    },
+  });
   const request = webhookRequest();
 
   await service.processWebhook(request);
@@ -234,7 +243,8 @@ test("duplicate event deliveries are acknowledged without repeating reconciliati
 
   assert.equal(duplicate.replayed, true);
   assert.equal(duplicate.outcome, "payment_completed");
-  assert.equal(reconciliationCalls.length, 1);
+  assert.equal(reconciliationCalls.length, 2);
+  assert.equal(invoiceCreations, 1);
   assert.equal(events.size, 1);
 });
 

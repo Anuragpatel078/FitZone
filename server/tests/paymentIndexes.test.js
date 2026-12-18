@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import Invoice from "../models/Invoice.js";
 import Membership from "../models/Membership.js";
 import Payment from "../models/Payment.js";
 import RazorpayWebhookEvent from "../models/RazorpayWebhookEvent.js";
@@ -60,6 +61,12 @@ const createDatabase = ({
       Membership.collection.name,
       makeCollection({
         duplicate: duplicateCollection === Membership.collection.name,
+      }),
+    ],
+    [
+      Invoice.collection.name,
+      makeCollection({
+        duplicate: duplicateCollection === Invoice.collection.name,
       }),
     ],
     [
@@ -143,6 +150,22 @@ test("payment, membership, and webhook schemas declare required unique indexes",
     ),
     true
   );
+  assert.equal(
+    hasIndex(
+      Invoice.schema,
+      { payment: 1 },
+      (options) => options.unique
+    ),
+    true
+  );
+  assert.equal(
+    hasIndex(
+      Invoice.schema,
+      { invoiceNumber: 1 },
+      (options) => options.unique
+    ),
+    true
+  );
 });
 
 test("index provisioning verifies topology, preflights duplicates, and replaces the legacy index", async () => {
@@ -170,6 +193,10 @@ test("index provisioning verifies topology, preflights duplicates, and replaces 
   assert.equal(
     collections.get(RazorpayWebhookEvent.collection.name).createdIndexes.length,
     1
+  );
+  assert.equal(
+    collections.get(Invoice.collection.name).createdIndexes.length,
+    2
   );
 });
 

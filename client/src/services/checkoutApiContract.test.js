@@ -221,6 +221,7 @@ test('verification sends only Razorpay callback fields through CSRF and maps con
               status: 'active',
             },
             payment: { status: 'completed' },
+            invoice: { invoiceNumber: 'FZ-2026-ABCDEF123456' },
             replayed: false,
             secret: 'must-not-be-mapped',
           },
@@ -248,6 +249,7 @@ test('verification sends only Razorpay callback fields through CSRF and maps con
       status: 'active',
     },
     payment: { status: 'completed' },
+    invoice: { invoiceNumber: 'FZ-2026-ABCDEF123456' },
     replayed: false,
   })
   assert.equal(JSON.stringify(result).includes('must-not-be-mapped'), false)
