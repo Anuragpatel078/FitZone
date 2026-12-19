@@ -22,6 +22,7 @@ import {
 } from "../services/email.service.js";
 import { requireBody } from "../utils/authValidation.js";
 import env from "../config/env.js";
+import notificationService from "../services/notification.service.js";
 
 const cookieOptions = {
   httpOnly: true,
@@ -111,6 +112,13 @@ export const register = asyncHandler(async (req, res) => {
           verificationToken: verification.token,
         })
       : { status: "unavailable", delivered: false };
+  await notificationService.createPostCommit({
+    user: user._id,
+    sourceKey: `registration:${user._id}`,
+    title: "Welcome to FITZONE",
+    message: "Your account has been created. Verify your email to unlock all features.",
+    type: "account",
+  });
   const accessToken = generateAccessToken(user);
 
   res.cookie(env.COOKIE_NAME, accessToken, cookieOptions);

@@ -647,6 +647,21 @@
   margin: 5px 0 8px;
   color: var(--color-on-surface-variant);
   font-size: var(--text-body-md-size);
+}
+
+.member-notification-actions,
+.member-notification__footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-gutter-sm);
+}
+
+.member-notification-actions {
+  justify-content: flex-end;
+}
+
+.member-notification__footer {
+  justify-content: space-between;
   line-height: 1.55;
   overflow-wrap: anywhere;
 }

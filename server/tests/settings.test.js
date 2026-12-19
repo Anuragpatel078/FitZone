@@ -293,7 +293,7 @@ test("gym settings detail and updates require the explicitly selected owned gym"
   assert.deepEqual(updateDocument, {
     $set: { name: "FitZone North", "address.city": "North City" },
   });
-  assert.deepEqual(updateOptions, { new: true, runValidators: true });
+  assert.deepEqual(updateOptions, { returnDocument: "after", runValidators: true });
   assert.equal(updated.gym.name, "FitZone Central");
 
   await assert.rejects(
@@ -333,7 +333,7 @@ test("profile updates change only permitted owner fields and never update email"
   assert.deepEqual(update, {
     $set: { name: "Updated Owner", phone: "+1 555 111 2222" },
   });
-  assert.deepEqual(options, { new: true, runValidators: true });
+  assert.deepEqual(options, { returnDocument: "after", runValidators: true });
   assert.equal(projection, "name email phone profileImage");
   assert.equal(result.profile.email, "owner@example.com");
   assert.equal("password" in result.profile, false);
@@ -406,4 +406,11 @@ test("settings routes are owner-only, no-store, CSRF protected for writes, and r
     v1Routes.stack.some((layer) => layer.handle === settingsRoutes),
     true
   );
+});
+
+test("nullable gym text and independent facilities patches keep required fields strict", () => {
+  const text = { description: null, about: null };
+  assert.deepEqual(parseSettingsGymUpdate(text), text);
+  assert.deepEqual(parseSettingsGymUpdate({ facilities: [" Studio "] }), { facilities: ["Studio"] });
+  assert.throws(() => parseSettingsGymUpdate({ name: null }), { statusCode: 400 });
 });

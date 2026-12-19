@@ -38,6 +38,7 @@ const paymentSchema = new mongoose.Schema(
       unique: true,
       sparse: true,
     },
+    reconciliationRequired: { type: Boolean, default: false },
     idempotencyKey: {
       type: String,
       trim: true,

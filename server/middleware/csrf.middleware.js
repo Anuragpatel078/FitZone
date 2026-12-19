@@ -29,6 +29,13 @@ export const requireCsrfToken = (req, res, next) => {
     return;
   }
 
+  return validateCsrfToken(req, next);
+};
+
+export const requireCsrfTokenAlways = (req, res, next) =>
+  validateCsrfToken(req, next);
+
+const validateCsrfToken = (req, next) => {
   const cookieToken = req.cookies?.[env.CSRF_COOKIE_NAME];
   const headerToken = req.get("X-CSRF-Token");
   const tokenPattern = /^[a-f0-9]{64}$/;

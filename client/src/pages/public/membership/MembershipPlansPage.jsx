@@ -1,3 +1,4 @@
+import { formatPrice } from '../../../utils/price'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { generatePath, Link } from 'react-router-dom'
@@ -6,13 +7,6 @@ import { getPublicMembershipPlans } from '../../../services/publicMembership.ser
 import { getPublicMembershipErrorMessage } from '../../../services/publicMembershipApiContract'
 import { ROUTES } from '../../../routes/routeConfig'
 import './MembershipPlansPage.css'
-
-const formatPrice = (price) =>
-  new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 0,
-  }).format(price)
 
 function MembershipPlansPage() {
   const [plans, setPlans] = useState([])

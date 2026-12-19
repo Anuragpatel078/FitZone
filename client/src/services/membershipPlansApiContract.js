@@ -1,3 +1,4 @@
+import { isPayablePrice } from '../utils/price.js'
 const PLAN_FIELDS = [
   'name',
   'description',
@@ -94,6 +95,9 @@ export const buildMembershipPlanListParams = ({
 }
 
 export const buildMembershipPlanWritePayload = (fields) => {
+  if (Object.hasOwn(fields, 'price') && !isPayablePrice(fields.price)) {
+    throw new Error('Enter a positive price with at most two decimal places.')
+  }
   const payload = {}
 
   PLAN_FIELDS.forEach((field) => {

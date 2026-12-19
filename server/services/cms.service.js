@@ -227,7 +227,7 @@ export const createCmsService = ({
       () => GymModel.findOneAndUpdate(
         { _id: gymId, owner: ownerId },
         update,
-        { new: true, runValidators: true }
+        { returnDocument: "after", runValidators: true }
       )
         .select(SAFE_GYM_PROJECTION)
         .lean()
@@ -271,7 +271,7 @@ export const createCmsService = ({
       () => GymModel.findOneAndUpdate(
         { _id: gymId, owner: ownerId },
         update,
-        { new: true, runValidators: true }
+        { returnDocument: "after", runValidators: true }
       )
         .select(SAFE_GYM_PROJECTION)
         .lean()
@@ -351,7 +351,7 @@ export const createCmsService = ({
     const trainer = await TrainerModel.findOneAndUpdate(
       filter,
       { $set: { isPublished } },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     )
       .select(SAFE_TRAINER_PROJECTION)
       .lean();
@@ -392,12 +392,14 @@ export const createCmsService = ({
 
     if (isPublished) {
       filter.isActive = true;
+      filter.price = { $gt: 0, $lte: Number.MAX_SAFE_INTEGER / 100 };
+      filter.$expr = { $eq: ["$price", { $round: ["$price", 2] }] };
     }
 
     const plan = await MembershipPlanModel.findOneAndUpdate(
       filter,
       { $set: { isPublished } },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     )
       .select(SAFE_PLAN_PROJECTION)
       .lean();
@@ -421,7 +423,7 @@ export const createCmsService = ({
         );
       }
 
-      throw new ApiError(409, "Membership plan publication could not be updated.");
+      throw new ApiError(409, "Check the plan price and availability before publishing.");
     }
 
     return { plan: serializePlan(plan) };

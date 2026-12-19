@@ -4,6 +4,8 @@ import {
   listMemberAttendance,
   listMemberNotifications,
   listMemberPayments,
+  markMemberNotificationRead,
+  markAllMemberNotificationsRead,
 } from "../../controllers/memberDashboard.controller.js";
 import {
   getMemberProfile,
@@ -23,6 +25,7 @@ import {
   validateMemberPasswordChangeBody,
   validateMemberProfileBody,
 } from "../../validators/memberProfile.validator.js";
+import { validateNotificationIdParam } from "../../validators/notification.validator.js";
 
 const router = Router();
 const memberOnly = createProtectedRoute("user");
@@ -71,6 +74,19 @@ router.get(
   ...memberOnly,
   validateMemberNotificationsQuery,
   listMemberNotifications
+);
+router.patch(
+  "/notifications/read-all",
+  ...memberOnly,
+  requireCsrfToken,
+  markAllMemberNotificationsRead
+);
+router.patch(
+  "/notifications/:notificationId/read",
+  ...memberOnly,
+  requireCsrfToken,
+  validateNotificationIdParam,
+  markMemberNotificationRead
 );
 
 export default router;

@@ -170,7 +170,7 @@ export const createTrainersService = ({
       const writeUpdate = () => TrainerModel.findOneAndUpdate(
         { _id: trainer._id, gym: trainer.gym },
         { $set: trainerFields },
-        { new: true, runValidators: true }
+        { returnDocument: "after", runValidators: true }
       )
         .select(SAFE_TRAINER_PROJECTION)
         .lean();
@@ -197,7 +197,7 @@ export const createTrainersService = ({
     const updatedTrainer = await TrainerModel.findOneAndUpdate(
       { _id: trainer._id, gym: trainer.gym },
       { $set: status },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     )
       .select(SAFE_TRAINER_PROJECTION)
       .lean();

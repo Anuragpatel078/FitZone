@@ -1,3 +1,4 @@
+import { formatPrice } from '../utils/price.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
@@ -122,10 +123,10 @@ test('update and availability payloads preserve partial fields and false values'
   assert.deepEqual(
     buildMembershipPlanWritePayload({
       name: 'Strength Plus',
-      price: 0,
+      price: 0.01,
       gymId: 'must-not-be-sent',
     }),
-    { name: 'Strength Plus', price: 0 },
+    { name: 'Strength Plus', price: 0.01 },
   )
   assert.deepEqual(
     buildMembershipPlanWritePayload({ isActive: false }),
@@ -203,4 +204,12 @@ test('maps API authorization, conflict, unavailable, and field errors', () => {
 test('membership plan page is registered as an owner-only route', () => {
   assert.equal(ROUTES.ownerMembershipPlans, '/owner/membership-plans')
   assert.equal(ROUTE_GROUPS.owner.includes(ROUTES.ownerMembershipPlans), true)
+})
+
+test('plan writes reject invalid paise and prices retain both decimal digits', () => {
+  for (const price of [0, 1.001, -5, NaN, '2']) {
+    assert.throws(() => buildMembershipPlanWritePayload({ price }), /positive price/)
+  }
+  assert.equal(formatPrice(999.49), '₹999.49')
+  assert.equal(formatPrice(9.1), '₹9.10')
 })

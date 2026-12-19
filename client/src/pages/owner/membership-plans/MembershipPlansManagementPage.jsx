@@ -1,3 +1,4 @@
+import { isPayablePrice } from '../../../utils/price'
 import { useEffect, useState } from 'react'
 import {
   AlertCircle,
@@ -74,8 +75,8 @@ const validatePlanForm = (form) => {
     errors.duration = 'Enter a positive whole number of days.'
   }
 
-  if (!form.price.trim() || !Number.isFinite(price) || price < 0) {
-    errors.price = 'Enter a non-negative price.'
+  if (!form.price.trim() || !isPayablePrice(price)) {
+    errors.price = 'Enter a positive price with at most two decimal places.'
   }
 
   if (features.length > 50) {
@@ -100,6 +101,7 @@ const getPlanPayload = (form) => ({
 })
 
 const formatPrice = (price) => price.toLocaleString('en-IN', {
+  minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 })
 
@@ -376,8 +378,7 @@ function MembershipPlansManagementPage() {
       <div className="owner-plan-public-notice" role="note">
         <AlertCircle size={18} aria-hidden="true" />
         <p>
-          Available plans appear on the public plans page. Checkout is an
-          enrollment preview only; payment is not available yet.
+          Publish an available plan in Website Content to offer it for checkout.
         </p>
       </div>
 
@@ -752,7 +753,7 @@ function MembershipPlansManagementPage() {
                     <input
                       aria-invalid={Boolean(formErrors.price)}
                       disabled={isSaving || isHistoricalConflict}
-                      min="0"
+                      min="0.01"
                       name="price"
                       onChange={handleFormChange}
                       step="0.01"

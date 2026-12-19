@@ -110,7 +110,7 @@ const createIsolatedChildEnvironment = (
   environment.JWT_ISSUER = "fitzone-owner-integration-test";
   environment.JWT_AUDIENCE = "fitzone-owner-integration-client";
   environment.EMAIL_PROVIDER = "none";
-  environment.LOGIN_RATE_LIMIT_MAX = "100";
+  environment.LOGIN_RATE_LIMIT_MAX = "1000";
   environment.LOGIN_RATE_LIMIT_WINDOW_MS = String(15 * 60 * 1000);
 
   return environment;
@@ -342,7 +342,11 @@ const login = async (email) => {
     body: { email, password: TEST_PASSWORD },
   });
 
-  assert.equal(result.response.status, 200, "Test account login failed.");
+  assert.equal(
+    result.response.status,
+    200,
+    `Test account login failed. ${result.payload?.message || ""}`
+  );
   assert.equal(result.payload.success, true);
   return {
     cookie: setCookieFromResponse(result.response, ACCESS_COOKIE_NAME),

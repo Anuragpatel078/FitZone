@@ -1,3 +1,4 @@
+import { getEffectiveMembershipStatus, activeMembershipAt } from "../utils/membershipStatus.js";
 import Attendance from "../models/Attendance.js";
 import Gym from "../models/Gym.js";
 import Invoice from "../models/Invoice.js";
@@ -33,22 +34,6 @@ const serializePlan = (plan) => plan
     durationDays: plan.duration,
   }
   : null;
-
-const getEffectiveMembershipStatus = (membership, now) => {
-  if (membership.status !== "active") {
-    return membership.status;
-  }
-
-  if (membership.startDate > now) {
-    return "upcoming";
-  }
-
-  if (membership.endDate <= now) {
-    return "expired";
-  }
-
-  return "active";
-};
 
 const serializeMembership = (membership, plan, now) => {
   const status = getEffectiveMembershipStatus(membership, now);
@@ -158,9 +143,7 @@ export const createMemberDashboardService = ({
         .lean(),
       MembershipModel.findOne({
         user: authenticatedMemberId,
-        status: "active",
-        startDate: { $lte: currentTime },
-        endDate: { $gt: currentTime },
+        ...activeMembershipAt(currentTime),
       })
         .select(MEMBERSHIP_PROJECTION)
         .sort({ startDate: -1, createdAt: -1, _id: -1 })
@@ -353,8 +336,12 @@ export const createMemberDashboardService = ({
   const listNotifications = async (memberId, { page, limit }) => {
     const authenticatedMemberId = requireMemberId(memberId);
     const notificationFilter = { user: authenticatedMemberId };
-    const [total, notifications] = await Promise.all([
+    const [total, unreadCount, notifications] = await Promise.all([
       NotificationModel.countDocuments(notificationFilter),
+      NotificationModel.countDocuments({
+        ...notificationFilter,
+        isRead: false,
+      }),
       NotificationModel.find(notificationFilter)
         .select(NOTIFICATION_PROJECTION)
         .sort({ createdAt: -1, _id: -1 })
@@ -365,6 +352,7 @@ export const createMemberDashboardService = ({
 
     return {
       notifications: notifications.map(serializeNotification),
+      unreadCount,
       pagination: createPagination(page, limit, total),
     };
   };

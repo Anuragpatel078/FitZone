@@ -1,3 +1,4 @@
+import useNotificationMutation from '../../hooks/useNotificationMutation'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Button from '../../components/ui/Button'
@@ -7,6 +8,8 @@ import {
   getMemberNotifications,
   getMemberOverview,
   getMemberPayments,
+  markAllMemberNotificationsRead,
+  markMemberNotificationRead,
 } from '../../services/memberDashboard.service'
 import {
   buildMemberAttendanceParams,
@@ -230,6 +233,15 @@ const MemberDashboardPage = () => {
     `notifications-${notificationPage}`,
   )
 
+  const mutation = useNotificationMutation(
+    markMemberNotificationRead,
+    markAllMemberNotificationsRead,
+    () => {
+      overview.retry()
+      notifications.retry()
+    },
+  )
+
   const closeMobileNavigation = () => setMobileNavigationOpen(false)
 
   const handleLogout = async () => {
@@ -238,7 +250,7 @@ const MemberDashboardPage = () => {
     try {
       await logout()
     } catch {
-      setLogoutError('Your session was cleared, but sign-out could not be confirmed with the server.')
+      setLogoutError('Sign out failed. You may still be signed in. Please try signing out again.')
     }
   }
 
@@ -612,13 +624,34 @@ const MemberDashboardPage = () => {
                     eyebrow="ACCOUNT UPDATES"
                     title="Notifications"
                     action={(
-                      <span className="member-unread-count">
-                        {typeof unreadCount === 'number'
-                          ? `${unreadCount} unread`
-                          : 'Unread count unavailable'}
-                      </span>
+                      <div className="member-notification-actions">
+                        <span className="member-unread-count">
+                          {typeof notifications.data?.unreadCount === 'number'
+                            ? `${notifications.data.unreadCount} unread`
+                            : typeof unreadCount === 'number'
+                              ? `${unreadCount} unread`
+                              : 'Unread count unavailable'}
+                        </span>
+                        {typeof notifications.data?.unreadCount === 'number'
+                          && notifications.data.unreadCount > 0 ? (
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              disabled={mutation.busy}
+                              onClick={mutation.markAll}
+                            >
+                              Mark all read
+                            </Button>
+                          ) : null}
+                      </div>
                     )}
                   />
+                  {mutation.retry && (
+                    <div role="alert">
+                      Could not mark notifications as read.{' '}
+                      <Button size="sm" variant="secondary" onClick={mutation.retry}>Retry</Button>
+                    </div>
+                  )}
                   <RequestState
                     resource={notifications}
                     scope="notifications"
@@ -641,7 +674,21 @@ const MemberDashboardPage = () => {
                                   </time>
                                 </div>
                                 <p>{notification.message}</p>
-                                <span className="member-eyebrow">{notification.type}</span>
+                                <div className="member-notification__footer">
+                                  <span className="member-eyebrow">{notification.type}</span>
+                                  {!notification.isRead ? (
+                                    <Button
+                                      size="sm"
+                                      variant="ghost"
+                                      disabled={mutation.busy}
+                                      onClick={() => mutation.markOne(notification.id)}
+                                    >
+                                      Mark read
+                                    </Button>
+                                  ) : (
+                                    <span className="member-eyebrow">Read</span>
+                                  )}
+                                </div>
                               </div>
                             </article>
                           ))}

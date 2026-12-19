@@ -328,6 +328,7 @@ export const parseSettingsGymUpdate = (requestBody) => {
     const value = parseText(requestBody[field], field, errors, {
       maxLength,
       required,
+      nullable: !required,
     });
 
     if (value !== undefined) {

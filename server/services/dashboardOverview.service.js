@@ -1,3 +1,4 @@
+import { activeMembershipAt, effectiveStatusExpression } from "../utils/membershipStatus.js";
 import Attendance from "../models/Attendance.js";
 import Gym from "../models/Gym.js";
 import Membership from "../models/Membership.js";
@@ -81,9 +82,7 @@ const buildMembershipPipeline = ({
       activeMemberships: [
         {
           $match: {
-            status: "active",
-            startDate: { $lte: asOf },
-            endDate: { $gt: asOf },
+            ...activeMembershipAt(asOf),
           },
         },
         { $count: "total" },
@@ -173,7 +172,7 @@ const buildMembershipPipeline = ({
             _id: 1,
             name: "$member.name",
             email: "$member.email",
-            membershipStatus: "$membership.status",
+            membershipStatus: effectiveStatusExpression(asOf, "$membership."),
             startDate: "$membership.startDate",
             endDate: "$membership.endDate",
             planName: { $ifNull: ["$plan.name", null] },

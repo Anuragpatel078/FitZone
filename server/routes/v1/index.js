@@ -19,6 +19,7 @@ import dashboardRoutes from "./dashboard.routes.js";
 import memberRoutes from "./member.routes.js";
 import mediaRoutes from "./media.routes.js";
 import invoiceRoutes from "./invoice.routes.js";
+import contactRoutes from "./contact.routes.js";
 
 const router = Router();
 
@@ -41,6 +42,7 @@ router.use("/dashboard", dashboardRoutes);
 router.use("/member", memberRoutes);
 router.use("/media", mediaRoutes);
 router.use("/invoices", invoiceRoutes);
+router.use("/contact", contactRoutes);
 router.use("/health", healthRoutes);
 
 export default router;

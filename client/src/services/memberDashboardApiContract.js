@@ -533,6 +533,10 @@ export const mapMemberNotificationsResponse = (response) => {
       data.notifications,
       'Invalid member notifications response.',
     ).map(mapNotification),
+    unreadCount: requireCount(
+      data.unreadCount,
+      'Invalid member notification unread count.',
+    ),
     pagination: mapPagination(
       data.pagination,
       'Invalid member notifications pagination response.',

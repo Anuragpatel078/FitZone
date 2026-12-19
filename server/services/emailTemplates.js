@@ -124,3 +124,55 @@ export const createPasswordResetEmail = ({ resetUrl }) =>
     ignoreMessage:
       "If you did not request a password reset, you can safely ignore this email. Your password will not change.",
   });
+
+export const createContactEmail = ({
+  name,
+  email,
+  phone,
+  subject,
+  message,
+}) => {
+  const safeName = escapeHtml(name);
+  const safeEmail = escapeHtml(email);
+  const safePhone = escapeHtml(phone || "Not provided");
+  const safeSubject = escapeHtml(subject);
+  const safeMessage = escapeHtml(message).replace(/\r?\n/g, "<br>");
+
+  return {
+    subject: `[FITZONE Contact] ${subject}`,
+    text: [
+      "A new FITZONE contact form message was submitted.",
+      "",
+      `Name: ${name}`,
+      `Email: ${email}`,
+      `Phone: ${phone || "Not provided"}`,
+      `Subject: ${subject}`,
+      "",
+      message,
+    ].join("\n"),
+    html: `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FITZONE contact inquiry</title>
+  </head>
+  <body style="margin:0;background:#f3f4f1;font-family:Arial,Helvetica,sans-serif;color:#171914;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f3f4f1;padding:32px 12px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border:1px solid #e1e3dc;border-radius:12px;padding:32px;">
+            <tr><td><h1 style="margin:0 0 20px;font-size:24px;">New contact inquiry</h1></td></tr>
+            <tr><td style="padding:6px 0;"><strong>Name:</strong> ${safeName}</td></tr>
+            <tr><td style="padding:6px 0;"><strong>Email:</strong> ${safeEmail}</td></tr>
+            <tr><td style="padding:6px 0;"><strong>Phone:</strong> ${safePhone}</td></tr>
+            <tr><td style="padding:6px 0;"><strong>Subject:</strong> ${safeSubject}</td></tr>
+            <tr><td style="padding:16px 0 0;border-top:1px solid #e1e3dc;line-height:1.6;">${safeMessage}</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`,
+  };
+};

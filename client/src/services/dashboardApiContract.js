@@ -2,7 +2,7 @@ const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 const OBJECT_ID_PATTERN = /^[a-f\d]{24}$/i
 const MAX_RANGE_DAYS = 366
 const DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1000
-const membershipStatuses = new Set(["active", "expired", "pending", "cancelled"])
+const membershipStatuses = new Set(["active", "upcoming", "expired", "pending", "cancelled"])
 const paymentStatuses = new Set(["pending", "completed", "failed", "refunded"])
 
 const requireObject = (value, message) => {

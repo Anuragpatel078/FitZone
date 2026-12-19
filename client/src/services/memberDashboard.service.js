@@ -11,6 +11,7 @@ import {
   MEMBER_OVERVIEW_API_PATH,
   MEMBER_PAYMENTS_API_PATH,
 } from './memberDashboardApiContract.js'
+import { withCsrf } from './csrf.service.js'
 
 export const createMemberDashboardService = ({ client = apiClient } = {}) => ({
   async getOverview({ signal } = {}) {
@@ -44,6 +45,26 @@ export const createMemberDashboardService = ({ client = apiClient } = {}) => ({
 
     return mapMemberNotificationsResponse(response)
   },
+
+  async markNotificationRead(notificationId) {
+    return withCsrf((csrfToken) =>
+      client.patch(
+        `${MEMBER_NOTIFICATIONS_API_PATH}/${encodeURIComponent(notificationId)}/read`,
+        undefined,
+        { headers: { 'X-CSRF-Token': csrfToken } },
+      ),
+    )
+  },
+
+  async markAllNotificationsRead() {
+    return withCsrf((csrfToken) =>
+      client.patch(
+        `${MEMBER_NOTIFICATIONS_API_PATH}/read-all`,
+        undefined,
+        { headers: { 'X-CSRF-Token': csrfToken } },
+      ),
+    )
+  },
 })
 
 const memberDashboardService = createMemberDashboardService()
@@ -59,3 +80,9 @@ export const getMemberAttendance = (filters, options) =>
 
 export const getMemberNotifications = (pagination, options) =>
   memberDashboardService.getNotifications(pagination, options)
+
+export const markMemberNotificationRead = (notificationId) =>
+  memberDashboardService.markNotificationRead(notificationId)
+
+export const markAllMemberNotificationsRead = () =>
+  memberDashboardService.markAllNotificationsRead()

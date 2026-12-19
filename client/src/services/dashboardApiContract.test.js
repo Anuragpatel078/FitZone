@@ -262,3 +262,66 @@ test('dashboard service propagates API errors and maps owner-facing guidance', a
     /Invalid date/,
   )
 })
+
+test('owner notifications unwrap once and validate rows, counts and pagination', async () => {
+  const data = {
+    notifications: [{
+      id: memberId, title: 'Payment received', message: 'Confirmed',
+      isRead: false, type: 'payment', createdAt: '2026-04-02T00:00:00.000Z',
+    }],
+    unreadCount: 1,
+    pagination: { total: 1, page: 1, limit: 5, totalPages: 1 },
+  }
+  const fetch = (payload) => createDashboardService({
+    client: { get: async () => ({ success: true, data: payload }) },
+  }).getNotifications({ page: 1, limit: 5 })
+  assert.deepEqual(await fetch(data), data)
+  for (const invalid of [{ data }, { ...data, unreadCount: -1 },
+    { ...data, notifications: [{}] }, { ...data, pagination: null }]) {
+    await assert.rejects(fetch(invalid), /Invalid/)
+  }
+})
+
+test('rendered owner dashboard handles a real mapped notification page and empty or failed loads', async () => {
+  const { createServer } = await import('vite')
+  const { fileURLToPath } = await import('node:url')
+  const { createElement: h } = await import('react')
+  const { renderToStaticMarkup } = await import('react-dom/server')
+  const { MemoryRouter } = await import('react-router-dom')
+  const server = await createServer({
+    root: fileURLToPath(new URL('../../', import.meta.url)),
+    envDir: false,
+    configFile: false,
+    appType: 'custom',
+    server: { middlewareMode: true, hmr: false, watch: null },
+    optimizeDeps: { noDiscovery: true },
+  })
+  try {
+    const { OwnerDashboardView } = await server.ssrLoadModule('/src/pages/owner/OwnerDashboardPage.jsx')
+    const render = (notificationResult) => renderToStaticMarkup(h(MemoryRouter, {}, h(
+      OwnerDashboardView, {
+        overview: mapDashboardOverviewResponse(dashboardResponse),
+        loadStatus: 'success', filters: dashboardResponse.data.period,
+        gyms: [], notificationResult, mutation: {}, updateFilter() {},
+      },
+    )))
+    const rows = [{
+      id: paymentId, isRead: false, type: 'payment', title: 'Payment received',
+      message: 'Verified payment', createdAt: '2026-04-02T01:00:00Z',
+    }]
+    const service = createDashboardService({ client: { get: async () => ({
+      success: true, data: {
+        notifications: rows, unreadCount: rows.length,
+        pagination: { page: 1, total: rows.length, limit: 5, totalPages: rows.length },
+      },
+    }) } })
+    const load = async () => render({ status: 'success', data: await service.getNotifications() })
+    assert.match(await load(), /Payment received/)
+    rows.pop()
+    assert.match(await load(), /You have no notifications/)
+    assert.match(render({ status: 'loading' }), /Loading notifications/)
+    assert.match(render({ status: 'error' }), /Notifications could not be loaded/)
+  } finally {
+    await server.close()
+  }
+})

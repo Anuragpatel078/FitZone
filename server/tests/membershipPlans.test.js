@@ -148,8 +148,8 @@ test("plan create and update validators enforce schema fields and reject ownersh
     }
   );
   assert.deepEqual(
-    parseMembershipPlanUpdate({ isActive: false, price: 0 }),
-    { isActive: false, price: 0 }
+    parseMembershipPlanUpdate({ isActive: false, price: 0.01 }),
+    { isActive: false, price: 0.01 }
   );
   assert.equal(parseMembershipPlanId(planId.toString()), planId.toString());
 
@@ -477,4 +477,12 @@ test("membership plan routes are owner-scoped, protected for writes, and non-des
     v1Routes.stack.some((layer) => layer.handle === membershipPlansRoutes),
     true
   );
+});
+
+test("payable prices require a positive whole number of paise", () => {
+  for (const price of [0, -1, 0.001, 29.999, Infinity, Number.MAX_SAFE_INTEGER]) {
+    assert.throws(() => parseMembershipPlanUpdate({ price }), { statusCode: 400 });
+    assert.throws(() => parseMembershipPlanCreate({ name: "Gym", duration: 30, price }), { statusCode: 400 });
+  }
+  assert.deepEqual(parseMembershipPlanUpdate({ price: 19.99 }), { price: 19.99 });
 });

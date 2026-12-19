@@ -339,6 +339,8 @@ test("inactive trainer and plans cannot be published; item updates remain gym-sc
     _id: planId,
     gym: gymId,
     isActive: true,
+    price: { $gt: 0, $lte: Number.MAX_SAFE_INTEGER / 100 },
+    $expr: { $eq: ["$price", { $round: ["$price", 2] }] },
   });
 });
 

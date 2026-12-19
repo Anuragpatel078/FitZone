@@ -474,3 +474,16 @@ test("membership service and routes expose no payment or membership status mutat
   assert.equal(responseBody.success, false);
   assert.match(responseBody.message, /verified payment workflow/i);
 });
+
+test("effective membership uses a half-open interval and filters after deriving status", async () => {
+  const { getEffectiveMembershipStatus } = await import("../utils/membershipStatus.js");
+  const term = { status: "active", startDate: new Date(1), endDate: new Date(2) };
+  assert.equal(getEffectiveMembershipStatus(term, new Date(0)), "upcoming");
+  assert.equal(getEffectiveMembershipStatus(term, new Date(1)), "active");
+  assert.equal(getEffectiveMembershipStatus(term, new Date(2)), "expired");
+  assert.equal(getEffectiveMembershipStatus({ ...term, status: "pending" }, new Date(3)), "pending");
+  const pipeline = buildMembershipListPipeline({ gymIds: [], filters: { membershipStatus: "expired" } });
+  assert.equal(pipeline[0].$match.status, undefined);
+  assert.ok(pipeline[1].$set.status.$switch);
+  assert.equal(pipeline[2].$match.status, "expired");
+});

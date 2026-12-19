@@ -76,6 +76,13 @@ mediaAssetSchema.index(
   { unique: true }
 );
 mediaAssetSchema.index({ owner: 1, createdAt: -1 });
+mediaAssetSchema.index({
+  lifecycle: 1,
+  pendingWrites: 1,
+  provider: 1,
+  createdAt: 1,
+});
+mediaAssetSchema.index({ lifecycle: 1, deletionLeaseUntil: 1 });
 
 const MediaAsset = mongoose.model("MediaAsset", mediaAssetSchema);
 

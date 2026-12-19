@@ -11,6 +11,7 @@ const membershipStatuses = new Set([
   "active",
   "pending",
   "expired",
+  "upcoming",
   "cancelled",
 ]);
 const mongoIdPattern = /^[a-f\d]{24}$/i;

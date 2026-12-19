@@ -126,10 +126,15 @@ credentials. Never paste secrets into Vercel or commit them.
 | `CLOUDINARY_CLOUD_NAME` | Required for production media; Render | No | Cloudinary dashboard cloud name | Startup/media |
 | `CLOUDINARY_API_KEY` | Required for production media; Render | No; keep server-side | Cloudinary dashboard API key | Startup/media |
 | `CLOUDINARY_API_SECRET` | Required for production media; Render | **Yes** | Cloudinary dashboard API secret | Startup/media |
+| `MEDIA_CLEANUP_MIN_AGE_MS` | Optional; Render/Cron | No | `2592000000` by default (30 days); minimum `3600000` | Abandoned media cleanup |
+| `MEDIA_CLEANUP_BATCH_LIMIT` | Optional; Render/Cron | No | `50` by default; maximum `500` | Abandoned media cleanup |
 | `EMAIL_PROVIDER` | Optional at startup; Render | No | `resend` to enable email; default `none` | Verification/reset email |
 | `RESEND_API_KEY` | Required when `EMAIL_PROVIDER=resend`; Render | **Yes** | Resend API key from its dashboard | Email delivery |
 | `EMAIL_FROM` | Required when email is enabled; Render | No | Verified sender, e.g. `FITZONE <no-reply@your-domain>` | Email delivery |
 | `EMAIL_REPLY_TO` | Optional; Render | No | Valid reply-to address | Email delivery |
+| `CONTACT_RECIPIENT_EMAIL` | Required when `EMAIL_PROVIDER=resend`; Render | No | Verified mailbox or team address that receives public contact forms | Contact form delivery |
+| `CONTACT_RATE_LIMIT_MAX` | Optional; Render | No | Positive integer; default `5` | Contact-form abuse protection |
+| `CONTACT_RATE_LIMIT_WINDOW_MS` | Optional; Render | No | Positive milliseconds; default `900000` | Contact-form abuse protection |
 | `RAZORPAY_KEY_ID` | Required with secret for checkout; Render | No; keep server-side | Razorpay test/live key ID | Checkout |
 | `RAZORPAY_KEY_SECRET` | Required with key ID for checkout; Render | **Yes** | Razorpay dashboard secret | Checkout/provider verification |
 | `RAZORPAY_WEBHOOK_SECRET` | Required for webhook verification; Render | **Yes** | Secret configured for the Razorpay webhook | Payment reconciliation |
@@ -185,6 +190,28 @@ Render Key Value documents:
 - [Private networking and same-region services](https://render.com/docs/private-network)
 - [Memory policies and persistence](https://render.com/docs/key-value#configure-your-key-value-instance)
 
+## Resend sender and contact setup
+
+In Resend, create or select the API key that the backend will use and verify
+the sender domain before setting `EMAIL_PROVIDER=resend`. For a sender such as
+`no-reply@example.com`, the `example.com` domain must have the DNS records
+shown by Resend's domain setup page; the exact records depend on that
+provider account and cannot be inferred here. `EMAIL_FROM` must use the exact
+verified sender or a display-name form accepted by the backend, for example
+`FITZONE <no-reply@example.com>`.
+
+Set `CONTACT_RECIPIENT_EMAIL` to the server-side mailbox or team mailbox that
+should receive public contact submissions. This value is not derived from
+browser input and is not a Vite `VITE_*` variable. `EMAIL_REPLY_TO` is optional;
+the contact endpoint sets it to the submitter's validated email address so the
+receiving team can reply directly. If `EMAIL_PROVIDER=resend`, both the
+sender and contact recipient must be configured or Render startup validation
+rejects the configuration.
+
+Use Resend test mode or a non-production mailbox first. Verify sender domain
+DNS, API-key permissions, receiving inbox access, timeout behavior, and
+provider rejection handling in staging before production launch.
+
 ## Cookies, CSRF, and CORS
 
 The browser contacts the Vercel origin for API calls, so browser-to-API
@@ -237,6 +264,95 @@ References:
 
 - [Render Web Services: TLS termination and port binding](https://render.com/docs/web-services)
 - [Express: running behind proxies](https://expressjs.com/en/guide/behind-proxies.html)
+
+## Notification setup
+
+Notifications require no new provider or environment variable. They are stored
+in MongoDB and are scoped by the authenticated member or owner and, where
+applicable, by owned gym. Payment, invoice, attendance, and registration
+events use unique source keys so retries and duplicate webhooks do not create
+duplicate records.
+
+The notification indexes are created from the Mongoose models and should be
+included in normal application startup. No Redis or external queue is
+required. Notification creation is deliberately post-commit and
+failure-tolerant: an unavailable notification write is logged as a generic
+operational failure and does not roll back a completed payment or membership.
+Notification writes remain retryable/deduplicated through their source keys,
+but no background retry worker is configured; a database outage that lasts
+through the post-commit attempt may require a verification/webhook retry or
+manual reconciliation. This is a limitation, not silent success.
+
+Member APIs:
+
+- `GET /api/v1/member/notifications?page=1&limit=20`
+- `PATCH /api/v1/member/notifications/:notificationId/read`
+- `PATCH /api/v1/member/notifications/read-all`
+
+Owner APIs:
+
+- `GET /api/v1/dashboard/notifications?page=1&limit=20`
+- `PATCH /api/v1/dashboard/notifications/:notificationId/read`
+- `PATCH /api/v1/dashboard/notifications/read-all`
+
+All reads use the session identity and all mutations require CSRF. Owner
+records are limited to notifications for the owner or gyms the owner currently
+owns.
+
+## Abandoned media cleanup
+
+Automatic cleanup is an operational, script-only process. It is not exposed
+through an application or public API route. Run it from the Render Web Service
+shell or, preferably, from a separate Render Cron Job using the same repository,
+root directory `server`, build command `npm ci`, and command:
+
+```text
+npm run cleanup:media
+```
+
+For a one-time check, use `npm run cleanup:media -- --dry-run`. The dry-run
+reports eligible, referenced, failed, and skipped assets without changing
+MongoDB or calling Cloudinary. Add `--batch 50` and `--age-ms 2592000000` only
+when an explicit temporary override is required. The default age is 30 days
+and the default batch is 50 assets.
+
+Render environment variables:
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `MEDIA_CLEANUP_MIN_AGE_MS` | Optional | Minimum Cloudinary asset age in milliseconds; default `2592000000` (30 days), minimum `3600000` |
+| `MEDIA_CLEANUP_BATCH_LIMIT` | Optional | Maximum assets examined per run; default `50`, maximum `500` |
+
+The cleanup job uses the existing Cloudinary credentials and MongoDB URI:
+`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, and
+`MONGODB_URI`. Cloudinary credentials remain server-only secrets.
+
+Before enabling a schedule:
+
+1. Deploy and verify uploads and assignments.
+2. Run the dry-run during a low-risk maintenance window and review its counts.
+3. Confirm no referenced asset is reported eligible.
+4. Run a small live batch with `npm run cleanup:media -- --batch 10`.
+5. Verify old registry records become `deleted` and Cloudinary delivery no
+   longer expects them.
+6. Then enable a weekly Render Cron Job, beginning with one small batch.
+
+Candidates must be older than the configured threshold, have zero pending
+assignment writes, and be active or in an expired deletion lease. Candidate
+reference checks include users, trainers, gyms, CMS draft/published content,
+gym logos and covers. Any still-referenced record is retained. Deletion claims
+lease the registry row for one minute, so concurrent cleanup workers cannot
+double-delete or assign a deleting asset.
+
+If Cloudinary deletion fails or the registry update fails, the asset remains
+in a retryable `deleting` state with an expired/short lease. Re-run the same
+job after confirming Cloudinary credentials and connectivity. Reconciliation
+calls Cloudinary only after the registry claim and reference re-check succeed.
+Deleted registry tombstones are retained and excluded from future candidate
+queries.
+
+Do not remove the cron job or use a shorter-than-24-hour threshold until the
+operator has verified reference coverage and backup recovery procedures.
 
 ## Media storage
 
@@ -373,8 +489,11 @@ liveness endpoint `/api/v1/health` as the deployment readiness check.
     deletion, and public delivery in staging. Back up and manually migrate any
     legacy `/uploads` references; see [Media storage](#media-storage).
 14. **Resend:** verify the sender domain and its DNS records, then set the
-    Resend key and sender on Render. Test verification and password-reset
-    messages using non-production accounts.
+    Resend key and sender on Render. Add `CONTACT_RECIPIENT_EMAIL` for the
+    verified mailbox or team address that receives public contact forms.
+    Verify the receiving address as required by the mailbox provider and test
+    verification, password-reset, and contact messages using non-production
+    accounts. The browser never supplies or changes the recipient.
 15. **Razorpay test mode:** set the test key pair and webhook secret on Render,
     configure the webhook URL as
     `https://<render-service>.onrender.com/api/v1/webhooks/razorpay`, and test

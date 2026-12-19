@@ -1,3 +1,4 @@
+import { isPayablePrice } from "../utils/price.js";
 import mongoose from "mongoose";
 
 const membershipPlanSchema = new mongoose.Schema(
@@ -25,7 +26,7 @@ const membershipPlanSchema = new mongoose.Schema(
     price: {
       type: Number,
       required: [true, "Price is required"],
-      min: [0, "Price cannot be negative"],
+      validate: [isPayablePrice, "Enter a positive price with at most two decimal places"],
     },
     features: {
       type: [{ type: String, trim: true, maxlength: 200 }],

@@ -28,6 +28,7 @@ const MEMBERSHIP_STATUS_OPTIONS = [
   ['all', 'All membership statuses'],
   ['active', 'Active'],
   ['pending', 'Pending'],
+  ['upcoming', 'Upcoming'],
   ['expired', 'Expired'],
   ['cancelled', 'Cancelled'],
 ]

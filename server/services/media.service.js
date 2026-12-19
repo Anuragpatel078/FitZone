@@ -362,7 +362,7 @@ export const createMediaService = ({
           deletionLeaseUntil: new Date(currentTime + DELETION_LEASE_MS),
         },
       },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (claimed) {
@@ -426,7 +426,10 @@ export const createMediaService = ({
     }
   };
 
-  const deleteAsset = async (asset, { ownerId, isCleanup = false } = {}) => {
+  const deleteAsset = async (
+    asset,
+    { ownerId, isCleanup = false, onCleanupFailure } = {}
+  ) => {
     if (asset.lifecycle === "deleted") {
       return true;
     }
@@ -493,6 +496,9 @@ export const createMediaService = ({
 
       logger.error("Stored image deletion failed.");
       if (isCleanup) {
+        if (typeof onCleanupFailure === "function") {
+          onCleanupFailure();
+        }
         return false;
       }
       throw new ApiError(
@@ -590,10 +596,143 @@ export const createMediaService = ({
     }
   };
 
+  const runAbandonedCleanup = async ({
+    dryRun = false,
+    minAgeMs = 30 * 24 * 60 * 60 * 1000,
+    batchLimit = 50,
+  } = {}) => {
+    const normalizedAge = Number.isSafeInteger(minAgeMs)
+      && minAgeMs >= 60 * 60 * 1000
+      ? minAgeMs
+      : 30 * 24 * 60 * 60 * 1000;
+    const normalizedBatch = Number.isSafeInteger(batchLimit)
+      && batchLimit >= 1
+      ? Math.min(batchLimit, 500)
+      : 50;
+    const currentTime = new Date(now());
+    const cutoff = new Date(currentTime.getTime() - normalizedAge);
+
+    const candidates = await MediaAssetModel.find({
+      provider: "cloudinary",
+      createdAt: { $lte: cutoff },
+      $and: [
+        noPendingWritesFilter(),
+        {
+          $or: [
+            { lifecycle: "active" },
+            {
+              lifecycle: "deleting",
+              deletionLeaseUntil: { $lte: currentTime },
+            },
+          ],
+        },
+      ],
+    })
+      .select("_id owner provider url publicId lifecycle pendingWrites createdAt deletionLeaseUntil")
+      .sort({ createdAt: 1, _id: 1 })
+      .limit(normalizedBatch)
+      .lean();
+
+    const report = {
+      dryRun: dryRun === true,
+      examined: candidates.length,
+      eligible: 0,
+      deleted: 0,
+      referenced: 0,
+      failed: 0,
+      skipped: 0,
+      assets: [],
+    };
+
+    for (const asset of candidates) {
+      if (asset.lifecycle === "deleted") {
+        report.skipped += 1;
+        continue;
+      }
+
+      let referenced;
+      try {
+        referenced = await isReferenced(asset.url);
+      } catch {
+        report.failed += 1;
+        report.assets.push({
+          id: String(asset._id),
+          outcome: "reference-check-failed",
+        });
+        continue;
+      }
+
+      if (referenced) {
+        report.referenced += 1;
+        report.assets.push({
+          id: String(asset._id),
+          outcome: "referenced",
+        });
+        continue;
+      }
+
+      report.eligible += 1;
+      report.assets.push({
+        id: String(asset._id),
+        outcome: dryRun === true ? "would-delete" : "unconfirmed",
+      });
+
+      if (dryRun === true) {
+        continue;
+      }
+
+      try {
+        let providerFailed = false;
+        const deleted = await deleteAsset(asset, {
+          isCleanup: true,
+          onCleanupFailure: () => {
+            providerFailed = true;
+          },
+        });
+        if (deleted) {
+          report.deleted += 1;
+          const entry = report.assets.find(
+            (item) => item.id === String(asset._id)
+          );
+          if (entry) {
+            entry.outcome = "deleted";
+          }
+        } else if (providerFailed) {
+          report.failed += 1;
+          const entry = report.assets.find(
+            (item) => item.id === String(asset._id)
+          );
+          if (entry) {
+            entry.outcome = "failed";
+          }
+        } else {
+          report.skipped += 1;
+          const entry = report.assets.find(
+            (item) => item.id === String(asset._id)
+          );
+          if (entry) {
+            entry.outcome = "skipped";
+          }
+        }
+      } catch {
+        report.failed += 1;
+        const entry = report.assets.find(
+          (item) => item.id === String(asset._id)
+        );
+        if (entry) {
+          entry.outcome = "failed";
+        }
+      }
+    }
+
+    return report;
+  };
+
   return {
     uploadImage,
     deleteImage,
     cleanupReplacedImages,
+    runAbandonedCleanup,
     withMediaReferences,
   };
 };

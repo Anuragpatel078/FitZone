@@ -301,7 +301,7 @@ function OwnerSettingsPage() {
       ))
 
       try {
-        await refreshUser()
+        await refreshUser({ silent: true })
         setProfileNotice({
           type: 'success',
           message: 'Owner profile saved.',
@@ -330,17 +330,15 @@ function OwnerSettingsPage() {
     setIsSavingGym(true)
 
     try {
-      const fields = {
-        ...gymDraft,
-        facilities: typeof gymDraft.facilitiesText === 'string'
-          ? gymDraft.facilitiesText
-            .split('\n')
-            .map((facility) => facility.trim())
-            .filter(Boolean)
-          : gymDraft.facilities,
+      const facilitiesOnly = event.nativeEvent.submitter?.value === 'facilities'
+      const fields = facilitiesOnly
+        ? { facilities: facilitiesText.split('\n').map((item) => item.trim()).filter(Boolean) }
+        : { ...gymDraft }
+      if (!facilitiesOnly) {
+        delete fields.id
+        delete fields.facilities
+        delete fields.facilitiesText
       }
-      delete fields.id
-      delete fields.facilitiesText
 
       const result = await updateGymSettings(selectedGymId, fields)
       setGymState({
@@ -348,7 +346,9 @@ function OwnerSettingsPage() {
         status: 'success',
         gym: result.gym,
       })
-      setGymDraft(result.gym)
+      setGymDraft((draft) => facilitiesOnly
+        ? { ...draft, facilities: result.gym.facilities, facilitiesText: undefined }
+        : { ...result.gym, facilitiesText: draft.facilitiesText })
       setGymNotice({
         type: 'success',
         message: 'Gym settings saved.',
@@ -711,6 +711,8 @@ function OwnerSettingsPage() {
                   <SettingsTextarea
                     error={gymErrors.facilities}
                     form="gym-settings-form"
+                    formNoValidate
+                    value="facilities"
                     id="gym-facilities"
                     label="Facilities and amenities"
                     onChange={(event) => {

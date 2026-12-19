@@ -13,6 +13,7 @@ const membershipStatuses = new Set([
   "active",
   "pending",
   "expired",
+  "upcoming",
   "cancelled",
 ]);
 const accountStatuses = new Set(["active", "inactive"]);

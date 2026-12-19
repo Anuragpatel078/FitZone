@@ -185,26 +185,24 @@ export const createInvoiceService = ({
       );
     }
 
-    const [member, gym, plan] = await Promise.all([
-      readQuery(
-        UserModel.findOne({ _id: payment.user, role: "user" }),
-        "name email phone",
-        session
-      ),
-      readQuery(
-        GymModel.findOne({ _id: membership.gym }),
-        "name contactInfo address",
-        session
-      ),
-      readQuery(
-        MembershipPlanModel.findOne({
-          _id: membership.membershipPlan,
-          gym: membership.gym,
-        }),
-        "name",
-        session
-      ),
-    ]);
+    const member = await readQuery(
+      UserModel.findOne({ _id: payment.user, role: "user" }),
+      "name email phone",
+      session
+    );
+    const gym = await readQuery(
+      GymModel.findOne({ _id: membership.gym }),
+      "name contactInfo address",
+      session
+    );
+    const plan = await readQuery(
+      MembershipPlanModel.findOne({
+        _id: membership.membershipPlan,
+        gym: membership.gym,
+      }),
+      "name",
+      session
+    );
 
     if (!member?.name || !member.email || !gym?.name || !plan?.name) {
       throw new ApiError(

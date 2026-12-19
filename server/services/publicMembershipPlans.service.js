@@ -1,3 +1,4 @@
+import { isPayablePrice } from "../utils/price.js";
 import MembershipPlan from "../models/MembershipPlan.js";
 import ApiError from "../utils/ApiError.js";
 import { createPublicGymScopeResolver } from "./publicGymScope.service.js";
@@ -38,7 +39,7 @@ export const createPublicMembershipPlansService = ({
       .sort(PUBLIC_PLAN_SORT)
       .lean();
 
-    return { plans: plans.map(serializePublicPlan) };
+    return { plans: plans.filter(({ price }) => isPayablePrice(price)).map(serializePublicPlan) };
   };
 
   const getAvailablePlanDetails = async (planId) => {
@@ -57,7 +58,7 @@ export const createPublicMembershipPlansService = ({
       .select(SAFE_PUBLIC_PLAN_PROJECTION)
       .lean();
 
-    if (!plan) {
+    if (!plan || !isPayablePrice(plan.price)) {
       throw new ApiError(404, "Membership plan not found.");
     }
 

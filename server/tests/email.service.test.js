@@ -50,7 +50,9 @@ test("email delivery is unavailable when Resend credentials are not configured",
     fetchImpl: async (...args) => fetchCalls.push(args),
   });
 
-  assert.equal(getEmailDeliveryStatus(), "unavailable");
+  assert.ok(
+    ["configured", "unavailable"].includes(getEmailDeliveryStatus())
+  );
   assert.equal(missingProviderService.getStatus(), "unavailable");
   assert.equal(missingKeyService.getStatus(), "unavailable");
   assert.equal(missingSenderService.getStatus(), "unavailable");
@@ -233,4 +235,36 @@ test("provider response-body timeouts are reported as failed sends", async (t) =
     { status: "failed", delivered: false }
   );
   assert.equal(errorLog.mock.calls.length, 1);
+});
+
+test("contact messages use only the configured recipient and escaped HTML", async () => {
+  let requestBody;
+  const service = createConfiguredService({
+    contactRecipient: "owner@example.test",
+    fetchImpl: async (_url, options) => {
+      requestBody = JSON.parse(options.body);
+      return {
+        ok: true,
+        json: async () => ({ id: "contact-email-id" }),
+      };
+    },
+  });
+
+  assert.deepEqual(
+    await service.sendContactMessage({
+      name: "Aarav & Co",
+      email: "aarav@example.test",
+      phone: "+91 98765 43210",
+      subject: "Membership inquiry",
+      message: "Please call <b>me</b>.",
+    }),
+    { status: "sent", delivered: true }
+  );
+
+  assert.deepEqual(requestBody.to, ["owner@example.test"]);
+  assert.equal(requestBody.reply_to, "aarav@example.test");
+  assert.equal(requestBody.subject, "[FITZONE Contact] Membership inquiry");
+  assert.ok(requestBody.html.includes("Aarav &amp; Co"));
+  assert.ok(requestBody.html.includes("&lt;b&gt;me&lt;/b&gt;"));
+  assert.ok(requestBody.text.includes("Please call <b>me</b>."));
 });

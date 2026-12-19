@@ -105,3 +105,12 @@ test('unverified members are routed to verification with a safe return location'
     null,
   )
 })
+
+test('only member checkout paths with actual plan IDs survive login', () => {
+  const path = { pathname: '/checkout/0123456789abcdef01234567', search: '', hash: '' }
+  assert.deepEqual(getPostLoginRedirect('user', path), path)
+  assert.equal(getPostLoginRedirect('owner', path), ROUTES.ownerDashboard)
+  for (const pathname of ['//external', '/checkout/:planId', '/checkout/../owner']) {
+    assert.equal(getPostLoginRedirect('user', { pathname }), ROUTES.memberDashboard)
+  }
+})

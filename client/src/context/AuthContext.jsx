@@ -11,7 +11,7 @@ import {
   logout as logoutRequest,
   register as registerRequest,
 } from '../services/auth.service'
-import { ApiClientError } from '../services/apiClient'
+import { advanceSession, ApiClientError, onSessionExpired } from '../services/apiClient'
 import { clearCsrfToken } from '../services/csrf.service'
 import AuthContext from './authContext'
 
@@ -56,7 +56,17 @@ export function AuthProvider({ children }) {
   const [isLoading, setIsLoading] = useState(true)
   const [isInitialized, setIsInitialized] = useState(false)
   const [error, setError] = useState(null)
+  const [verificationDelivery, setVerificationDelivery] = useState(null)
   const initializationPromiseRef = useRef(null)
+
+  const clearSession = useCallback(() => {
+    clearCsrfToken()
+    setUser(null)
+    setVerificationDelivery(null)
+    setIsInitialized(true)
+  }, [])
+
+  useEffect(() => onSessionExpired(clearSession), [clearSession])
 
   const applySession = useCallback((session) => {
     setUser(session.user)
@@ -91,6 +101,8 @@ export function AuthProvider({ children }) {
       const response = await loginRequest(credentials)
       const nextUser = getResponseUser(response)
 
+      advanceSession()
+      setVerificationDelivery(response.data.emailDeliveryStatus ?? null)
       setUser(nextUser)
       setIsInitialized(true)
       return nextUser
@@ -110,6 +122,8 @@ export function AuthProvider({ children }) {
       const response = await registerRequest(userData)
       const nextUser = getResponseUser(response)
 
+      advanceSession()
+      setVerificationDelivery(response.data.emailDeliveryStatus ?? null)
       setUser(nextUser)
       setIsInitialized(true)
       return nextUser
@@ -132,7 +146,6 @@ export function AuthProvider({ children }) {
       const session = await loadSession()
 
       if (session.error) {
-        setUser(null)
         setError(session.error)
         setIsInitialized(true)
         throw session.error
@@ -149,25 +162,21 @@ export function AuthProvider({ children }) {
   }, [])
 
   const logout = useCallback(async () => {
-    setIsLoading(true)
     setError(null)
-
     try {
       await logoutRequest()
+      advanceSession()
+      clearSession()
     } catch (logoutError) {
       setError(logoutError)
       throw logoutError
-    } finally {
-      clearCsrfToken()
-      setUser(null)
-      setIsInitialized(true)
-      setIsLoading(false)
     }
-  }, [])
+  }, [clearSession])
 
   const value = useMemo(
     () => ({
       user,
+      verificationDelivery,
       isAuthenticated: Boolean(user),
       isLoading,
       isInitialized,
@@ -179,6 +188,7 @@ export function AuthProvider({ children }) {
     }),
     [
       user,
+      verificationDelivery,
       isLoading,
       isInitialized,
       error,

@@ -1,5 +1,6 @@
 import env from "../config/env.js";
 import {
+  createContactEmail,
   createPasswordResetEmail,
   createVerificationEmail,
   createVerificationResendEmail,
@@ -24,6 +25,7 @@ export const createEmailService = ({
   from,
   replyTo,
   clientUrl,
+  contactRecipient,
   fetchImpl = globalThis.fetch,
   timeoutMs = DEFAULT_TIMEOUT_MS,
 }) => {
@@ -40,7 +42,13 @@ export const createEmailService = ({
     isConfigured ? "configured" : "unavailable"
   );
 
-  const send = async ({ email, subject, html, text }) => {
+  const send = async ({
+    email,
+    subject,
+    html,
+    text,
+    replyToAddress = replyTo,
+  }) => {
     if (!isConfigured) {
       return { status: "unavailable", delivered: false };
     }
@@ -75,7 +83,7 @@ export const createEmailService = ({
         body: JSON.stringify({
           from,
           to: [email.trim()],
-          ...(replyTo ? { reply_to: replyTo } : {}),
+          ...(replyToAddress ? { reply_to: replyToAddress } : {}),
           subject,
           html,
           text,
@@ -162,6 +170,30 @@ export const createEmailService = ({
         ...createPasswordResetEmail({ resetUrl }),
       });
     },
+    sendContactMessage: async ({
+      name,
+      email,
+      phone,
+      subject,
+      message,
+    }) => {
+      if (
+        typeof contactRecipient !== "string"
+        || !contactRecipient
+        || typeof name !== "string"
+        || typeof email !== "string"
+        || typeof subject !== "string"
+        || typeof message !== "string"
+      ) {
+        return { status: "unavailable", delivered: false };
+      }
+
+      return send({
+        email: contactRecipient,
+        replyToAddress: email,
+        ...createContactEmail({ name, email, phone, subject, message }),
+      });
+    },
   });
 };
 
@@ -171,6 +203,7 @@ const emailService = createEmailService({
   from: env.EMAIL_FROM,
   replyTo: env.EMAIL_REPLY_TO,
   clientUrl: env.CLIENT_URL,
+  contactRecipient: env.CONTACT_RECIPIENT_EMAIL,
 });
 
 export const getEmailDeliveryStatus = emailService.getStatus;
@@ -179,3 +212,4 @@ export const sendVerificationResendEmail =
   emailService.sendVerificationResendEmail;
 export const sendPasswordResetEmail =
   emailService.sendPasswordResetEmail;
+export const sendContactMessage = emailService.sendContactMessage;

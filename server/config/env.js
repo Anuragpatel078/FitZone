@@ -110,7 +110,20 @@ const isValidEmailHeader = (value) => {
   );
 };
 
-export const validateEmailConfiguration = ({ apiKey, from, replyTo }) => {
+export const isValidJwtDuration = (value) => {
+  if (typeof value !== "string" || !/^[1-9]\d*[smhd]$/i.test(value)) return false;
+  const unitMs = { s: 1000, m: 60000, h: 3600000, d: 86400000 };
+  const ms = Number(value.slice(0, -1)) * unitMs[value.at(-1).toLowerCase()];
+  return Number.isSafeInteger(ms) && Number.isFinite(new Date(Date.now() + ms).getTime());
+};
+
+export const validateEmailConfiguration = ({
+  provider = "none",
+  apiKey,
+  from,
+  replyTo,
+  contactRecipient,
+}) => {
   const errors = [];
   const normalizedApiKey =
     typeof apiKey === "string" ? apiKey.trim() : apiKey;
@@ -126,15 +139,35 @@ export const validateEmailConfiguration = ({ apiKey, from, replyTo }) => {
     errors.push("RESEND_API_KEY must be a valid Resend API key.");
   }
 
-  if (normalizedFrom && !isValidEmailHeader(normalizedFrom)) {
+  if (provider === "resend") {
+    if (!normalizedApiKey) errors.push("RESEND_API_KEY is required when EMAIL_PROVIDER=resend.");
+    if (!normalizedFrom) errors.push("EMAIL_FROM is required when EMAIL_PROVIDER=resend.");
+    if (!contactRecipient?.trim()) {
+      errors.push("CONTACT_RECIPIENT_EMAIL is required when EMAIL_PROVIDER=resend.");
+    }
+  }
+  if (normalizedFrom && !isValidEmailHeader(from)) {
     errors.push(
       "EMAIL_FROM must be a valid sender email address, optionally with a display name."
     );
   }
 
-  if (normalizedReplyTo && !isValidEmailHeader(normalizedReplyTo)) {
+  if (normalizedReplyTo && !isValidEmailHeader(replyTo)) {
     errors.push(
       "EMAIL_REPLY_TO must be a valid reply-to email address, optionally with a display name."
+    );
+  }
+
+  const normalizedContactRecipient =
+    typeof contactRecipient === "string"
+      ? contactRecipient.trim()
+      : contactRecipient;
+  if (
+    normalizedContactRecipient
+    && !isValidEmailHeader(contactRecipient)
+  ) {
+    errors.push(
+      "CONTACT_RECIPIENT_EMAIL must be a valid server-side recipient email address."
     );
   }
 
@@ -464,6 +497,14 @@ const validateEnvironment = () => {
   const resendApiKey = process.env.RESEND_API_KEY?.trim() || null;
   const emailFrom = process.env.EMAIL_FROM?.trim() || null;
   const emailReplyTo = process.env.EMAIL_REPLY_TO?.trim() || null;
+  const contactRecipient =
+    process.env.CONTACT_RECIPIENT_EMAIL?.trim() || null;
+  const contactRateLimitMax = Number(
+    process.env.CONTACT_RATE_LIMIT_MAX ?? 5
+  );
+  const contactRateLimitWindowMs = Number(
+    process.env.CONTACT_RATE_LIMIT_WINDOW_MS ?? 15 * 60 * 1000
+  );
   const loginRateLimitMax = Number(process.env.LOGIN_RATE_LIMIT_MAX ?? 5);
   const loginRateLimitWindowMs = Number(
     process.env.LOGIN_RATE_LIMIT_WINDOW_MS ?? 15 * 60 * 1000
@@ -498,6 +539,12 @@ const validateEnvironment = () => {
   const cloudinaryApiKey = process.env.CLOUDINARY_API_KEY?.trim() || null;
   const cloudinaryApiSecret =
     process.env.CLOUDINARY_API_SECRET?.trim() || null;
+  const mediaCleanupMinAgeMs = Number(
+    process.env.MEDIA_CLEANUP_MIN_AGE_MS ?? 30 * 24 * 60 * 60 * 1000
+  );
+  const mediaCleanupBatchLimit = Number(
+    process.env.MEDIA_CLEANUP_BATCH_LIMIT ?? 50
+  );
   const accountLockoutThreshold = Number(
     process.env.ACCOUNT_LOCKOUT_THRESHOLD ?? 10
   );
@@ -551,8 +598,7 @@ const validateEnvironment = () => {
   }
 
   if (
-    typeof jwtAccessExpiresIn !== "string" ||
-    !/^(?:\d+[smhd]|[1-9]\d*)$/i.test(jwtAccessExpiresIn)
+    !isValidJwtDuration(jwtAccessExpiresIn)
   ) {
     errors.push(
       "JWT_ACCESS_EXPIRES_IN must be a positive duration such as 15m or 1h."
@@ -602,11 +648,14 @@ const validateEnvironment = () => {
 
   errors.push(
     ...validateEmailConfiguration({
+      provider: emailProvider,
       apiKey: resendApiKey,
-      from: emailFrom,
-      replyTo: emailReplyTo,
+      from: process.env.EMAIL_FROM,
+      replyTo: process.env.EMAIL_REPLY_TO,
+      contactRecipient: process.env.CONTACT_RECIPIENT_EMAIL,
     })
   );
+
 
   errors.push(
     ...validateRazorpayConfiguration({
@@ -650,6 +699,10 @@ const validateEnvironment = () => {
       "PASSWORD_RESET_RATE_LIMIT_WINDOW_MS",
       passwordResetRateLimitWindowMs,
     ],
+    ["CONTACT_RATE_LIMIT_MAX", contactRateLimitMax],
+    ["CONTACT_RATE_LIMIT_WINDOW_MS", contactRateLimitWindowMs],
+    ["MEDIA_CLEANUP_MIN_AGE_MS", mediaCleanupMinAgeMs],
+    ["MEDIA_CLEANUP_BATCH_LIMIT", mediaCleanupBatchLimit],
     ["ACCOUNT_LOCKOUT_THRESHOLD", accountLockoutThreshold],
     ["ACCOUNT_LOCKOUT_DURATION_MS", accountLockoutDurationMs],
   ];
@@ -658,6 +711,21 @@ const validateEnvironment = () => {
     if (!Number.isInteger(value) || value < 1) {
       errors.push(`${name} must be a positive integer.`);
     }
+  }
+
+  if (
+    mediaCleanupMinAgeMs < 60 * 60 * 1000
+  ) {
+    errors.push(
+      "MEDIA_CLEANUP_MIN_AGE_MS must be at least 3600000."
+    );
+  }
+  if (
+    mediaCleanupBatchLimit > 500
+  ) {
+    errors.push(
+      "MEDIA_CLEANUP_BATCH_LIMIT must not exceed 500."
+    );
   }
 
   const missingVariables = requiredEnvironmentVariables.filter(
@@ -692,6 +760,9 @@ const validateEnvironment = () => {
     RESEND_API_KEY: resendApiKey,
     EMAIL_FROM: emailFrom,
     EMAIL_REPLY_TO: emailReplyTo,
+    CONTACT_RECIPIENT_EMAIL: contactRecipient,
+    CONTACT_RATE_LIMIT_MAX: contactRateLimitMax,
+    CONTACT_RATE_LIMIT_WINDOW_MS: contactRateLimitWindowMs,
     RAZORPAY_KEY_ID: razorpayKeyId,
     RAZORPAY_KEY_SECRET: razorpayKeySecret,
     RAZORPAY_WEBHOOK_SECRET: razorpayWebhookSecret,
@@ -713,6 +784,8 @@ const validateEnvironment = () => {
     PASSWORD_RESET_RATE_LIMIT_MAX: passwordResetRateLimitMax,
     PASSWORD_RESET_RATE_LIMIT_WINDOW_MS:
       passwordResetRateLimitWindowMs,
+    MEDIA_CLEANUP_MIN_AGE_MS: mediaCleanupMinAgeMs,
+    MEDIA_CLEANUP_BATCH_LIMIT: mediaCleanupBatchLimit,
     ACCOUNT_LOCKOUT_THRESHOLD: accountLockoutThreshold,
     ACCOUNT_LOCKOUT_DURATION_MS: accountLockoutDurationMs,
   };

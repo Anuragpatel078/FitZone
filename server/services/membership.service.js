@@ -1,3 +1,4 @@
+import { effectiveStatusExpression, getEffectiveMembershipStatus } from "../utils/membershipStatus.js";
 import mongoose from "mongoose";
 import Gym from "../models/Gym.js";
 import Invoice from "../models/Invoice.js";
@@ -51,8 +52,8 @@ export const buildMembershipListPipeline = ({
     gym: { $in: gymIds },
   };
 
-  if (filters.membershipStatus) {
-    membershipMatch.status = filters.membershipStatus;
+  if (filters.membershipStatus && filters.membershipStatus !== "expired") {
+    membershipMatch.status = filters.membershipStatus === "upcoming" ? "active" : filters.membershipStatus;
   }
 
   if (filters.membershipPlanId) {
@@ -78,6 +79,8 @@ export const buildMembershipListPipeline = ({
 
   return [
     { $match: membershipMatch },
+    { $set: { status: effectiveStatusExpression() } },
+    ...(filters.membershipStatus ? [{ $match: { status: filters.membershipStatus } }] : []),
     {
       $sort: {
         startDate: -1,
@@ -364,7 +367,7 @@ export const createMembershipService = ({
     return {
       membership: {
         id: String(membership._id),
-        status: membership.status,
+        status: getEffectiveMembershipStatus(membership),
         startDate: membership.startDate,
         endDate: membership.endDate,
         createdAt: membership.createdAt,

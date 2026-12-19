@@ -190,7 +190,7 @@ export const createMembershipPlansService = ({
       const updatedPlan = await MembershipPlanModel.findOneAndUpdate(
         { _id: plan._id, gym: plan.gym },
         { $set: planFields },
-        { new: true, runValidators: true }
+        { returnDocument: "after", runValidators: true }
       )
         .select(SAFE_PLAN_PROJECTION)
         .lean();

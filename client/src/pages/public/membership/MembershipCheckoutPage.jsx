@@ -1,3 +1,4 @@
+import { formatPrice } from '../../../utils/price'
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowLeft,
@@ -6,7 +7,7 @@ import {
   LockKeyhole,
   ShieldAlert,
 } from 'lucide-react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Button, StatusBadge } from '../../../components/ui'
 import useAuth from '../../../context/useAuth'
 import {
@@ -15,6 +16,7 @@ import {
 } from '../../../services/checkout.service'
 import {
   canRetryPaymentVerification,
+  isBlockedCheckout,
   getCheckoutOrderErrorMessage,
   getPaymentVerificationErrorMessage,
   validatePaymentVerificationRequest,
@@ -32,13 +34,6 @@ import {
 import { ROUTES } from '../../../routes/routeConfig'
 import './MembershipCheckoutPage.css'
 
-const formatPrice = (price) =>
-  new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 0,
-  }).format(price)
-
 const formatOrderAmount = ({ amount, currency }) =>
   new Intl.NumberFormat('en-IN', {
     style: 'currency',
@@ -49,6 +44,9 @@ const formatOrderAmount = ({ amount, currency }) =>
 
 function MembershipCheckoutPage() {
   const { planId } = useParams()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const signIn = () => navigate(ROUTES.login, { replace: true, state: { from: location } })
   const { user, isAuthenticated, isInitialized } = useAuth()
   const [planState, setPlanState] = useState({
     key: null,
@@ -151,7 +149,7 @@ function MembershipCheckoutPage() {
   const hasPaymentDetails =
     paymentDetailsState.key === planId && paymentDetailsState.available
   const canCreateOrder =
-    isInitialized && isAuthenticated && user?.role === 'user'
+    isInitialized && isAuthenticated && user?.role === 'user' && user.isEmailVerified === true
 
   function retryPlanLoad() {
     setRetryCount((count) => count + 1)
@@ -197,6 +195,7 @@ function MembershipCheckoutPage() {
         return
       }
 
+      if (error?.statusCode === 401) return signIn()
       const retryable = canRetryPaymentVerification(error)
 
       if (!retryable) {
@@ -220,7 +219,7 @@ function MembershipCheckoutPage() {
   function handleRazorpaySuccess(order, callbackData) {
     if (
       callbackHandledRef.current
-      || currentOrderRef.current?.id !== order.id
+      || currentOrderRef.current !== order
     ) {
       return
     }
@@ -251,7 +250,7 @@ function MembershipCheckoutPage() {
   }
 
   function handleRazorpayFailure(order) {
-    if (currentOrderRef.current?.id !== order.id) {
+    if (callbackHandledRef.current || currentOrderRef.current !== order) {
       return
     }
 
@@ -270,12 +269,14 @@ function MembershipCheckoutPage() {
   function handleRazorpayDismiss(order) {
     if (
       callbackHandledRef.current
-      || currentOrderRef.current?.id !== order.id
+      || currentOrderRef.current !== order
     ) {
       return
     }
 
     callbackHandledRef.current = true
+    paymentLaunchRef.current = false
+    currentOrderRef.current = null
     paymentDetailsRef.current = null
     setPaymentDetailsState({ key: planId, available: false })
     setPaymentState({
@@ -288,12 +289,13 @@ function MembershipCheckoutPage() {
   }
 
   async function handleStartPayment({ newAttempt = false } = {}) {
+    const retryDismissed = currentPaymentState.status === 'cancelled'
     if (
       inFlightRef.current
       || paymentLaunchRef.current
       || !plan
       || !canCreateOrder
-      || currentOrderState.status === 'created'
+      || (currentOrderState.status === 'created' && !retryDismissed)
     ) {
       return
     }
@@ -333,7 +335,9 @@ function MembershipCheckoutPage() {
         attemptRef.current = attempt
       }
 
-      const { order } = await attempt.submit()
+      const order = retryDismissed
+        ? { ...currentOrderState.order }
+        : (await attempt.submit()).order
 
       if (attemptRef.current !== attempt) {
         return
@@ -377,6 +381,7 @@ function MembershipCheckoutPage() {
           membership: null,
         })
       } else if (phase === 'order') {
+        if (error?.statusCode === 401) return signIn()
         setOrderState({
           key: planId,
           status: 'error',
@@ -424,7 +429,7 @@ function MembershipCheckoutPage() {
     && (
       !currentOrderState.error?.statusCode
       || currentOrderState.error.statusCode >= 500
-      || currentOrderState.error.statusCode === 409
+      || (currentOrderState.error.statusCode === 409 && !isBlockedCheckout(currentOrderState.error))
     )
   const verificationRetryable =
     currentPaymentState.status === 'pending'
@@ -595,7 +600,7 @@ function MembershipCheckoutPage() {
                       identity is taken from your authenticated account.
                     </p>
                     <Link
-                      to={ROUTES.login}
+                      to={ROUTES.login} state={{ from: location }}
                       className="button button--secondary"
                     >
                       Sign in
@@ -610,6 +615,16 @@ function MembershipCheckoutPage() {
                   >
                     Membership orders are available to member accounts only.
                   </p>
+                ) : null}
+
+                {user?.role === 'user' && !user.isEmailVerified ? (
+                  <div className="membership-checkout-account">
+                    <p>Verify your email before purchasing a membership.</p>
+                    <Link to={ROUTES.verifyEmail} className="button button--secondary"
+                      state={{ from: location, verificationRequired: true, email: user.email }}>
+                      Verify email
+                    </Link>
+                  </div>
                 ) : null}
 
                 {canCreateOrder ? (
@@ -741,7 +756,7 @@ function MembershipCheckoutPage() {
                     {currentPaymentState.error?.statusCode === 401
                       || currentOrderState.error?.statusCode === 401 ? (
                       <Link
-                        to={ROUTES.login}
+                        to={ROUTES.login} state={{ from: location }}
                         className="button button--secondary"
                       >
                         Sign in again
@@ -765,6 +780,13 @@ function MembershipCheckoutPage() {
                             : 'Pay with Razorpay'}
                         </Button>
                       ) : null}
+
+                    {canCreateOrder && currentPaymentState.status === 'cancelled' ? (
+                      <Button type="button" variant="secondary" disabled={isOrderInFlight}
+                        onClick={() => handleStartPayment()}>
+                        Retry payment
+                      </Button>
+                    ) : null}
 
                     {canCreateOrder && orderRetryable ? (
                       <Button

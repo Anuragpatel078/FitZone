@@ -1,3 +1,4 @@
+import useNotificationMutation from '../../hooks/useNotificationMutation'
 import { useEffect, useState } from 'react'
 import {
   ArrowUpRight,
@@ -16,6 +17,11 @@ import {
 } from '../../components/ownerDashboard/OwnerDashboardComponents'
 import { Button, Card } from '../../components/ui'
 import { getDashboardOverview } from '../../services/dashboard.service'
+import {
+  getOwnerNotifications,
+  markAllOwnerNotificationsRead,
+  markOwnerNotificationRead,
+} from '../../services/dashboard.service'
 import { getDashboardErrorMessage } from '../../services/dashboardApiContract'
 import { ROUTES } from '../../routes/routeConfig'
 import '../../layouts/OwnerDashboard.css'
@@ -359,6 +365,12 @@ function OwnerDashboardPage() {
   const [gyms, setGyms] = useState([])
   const [requestResult, setRequestResult] = useState(null)
   const [retryCount, setRetryCount] = useState(0)
+  const [notificationPage, setNotificationPage] = useState(1)
+  const [notificationResponse, setNotificationResult] = useState(null)
+  const notificationKey = `${notificationPage}:${retryCount}`
+  const notificationResult = notificationResponse?.key === notificationKey
+    ? notificationResponse
+    : { status: 'loading' }
   const dateRangeError = filters.startDate > filters.endDate
     ? 'The start date must be on or before the end date.'
     : null
@@ -420,11 +432,62 @@ function OwnerDashboardPage() {
     dateRangeError,
   ])
 
+  useEffect(() => {
+    let active = true
+    const controller = new AbortController()
+    getOwnerNotifications(
+      { page: notificationPage, limit: 5 },
+      { signal: controller.signal },
+    ).then((response) => {
+      if (active) {
+        setNotificationResult({
+          key: notificationKey,
+          status: 'success',
+          data: response,
+          error: null,
+        })
+      }
+    }).catch((error) => {
+      if (active && !controller.signal.aborted) {
+        setNotificationResult({
+          key: notificationKey,
+          status: 'error',
+          data: null,
+          error,
+        })
+      }
+    })
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [notificationPage, notificationKey])
+
+  const mutation = useNotificationMutation(
+    markOwnerNotificationRead,
+    markAllOwnerNotificationsRead,
+    () => setRetryCount((count) => count + 1),
+  )
+
   const updateFilter = (event) => {
     const { name, value } = event.target
     setFilters((current) => ({ ...current, [name]: value }))
   }
 
+  return (
+    <OwnerDashboardView
+      {...{
+        filters, gyms, updateFilter, overview, loadStatus, loadError,
+        setRetryCount, notificationResult, setNotificationPage, mutation,
+      }}
+    />
+  )
+}
+
+export function OwnerDashboardView({
+  filters, gyms, updateFilter, overview, loadStatus, loadError,
+  setRetryCount, notificationResult, setNotificationPage, mutation,
+}) {
   const statistics = overview
     ? [
       {
@@ -455,6 +518,108 @@ function OwnerDashboardPage() {
   return (
     <div className="owner-dashboard-content">
       <QuickActions />
+      <Card
+        as="section"
+        className="owner-dashboard-panel owner-panel"
+        id="owner-notifications"
+      >
+        <SectionHeader
+          eyebrow="Account updates"
+          title="Notifications"
+          trailing={
+            notificationResult?.data
+              ? `${notificationResult.data.unreadCount} unread`
+              : notificationResult.status === 'error' ? 'Unavailable' : 'Loading'
+          }
+        />
+        {notificationResult?.status === 'loading' ? (
+          <p className="owner-dashboard-empty" role="status">Loading notifications…</p>
+        ) : null}
+        {notificationResult?.status === 'error' ? (
+          <div className="owner-dashboard-empty" role="alert">
+            Notifications could not be loaded.{' '}
+            <Button size="sm" onClick={() => setRetryCount((count) => count + 1)}>Retry</Button>
+          </div>
+        ) : null}
+        {mutation.retry && (
+          <div role="alert">
+            Could not mark notifications as read.{' '}
+            <Button size="sm" variant="secondary" onClick={mutation.retry}>Retry</Button>
+          </div>
+        )}
+        {notificationResult?.status === 'success' ? (
+          notificationResult.data.notifications.length === 0 ? (
+            <p className="owner-dashboard-empty" role="status">You have no notifications.</p>
+          ) : (
+            <>
+              {notificationResult.data.unreadCount > 0 ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={mutation.busy}
+                  onClick={mutation.markAll}
+                >
+                  Mark all read
+                </Button>
+              ) : null}
+              <div className="owner-notification-list">
+                {notificationResult.data.notifications.map((notification) => (
+                  <article
+                    className={notification.isRead
+                      ? 'owner-notification'
+                      : 'owner-notification owner-notification--unread'}
+                    key={notification.id}
+                  >
+                    <div>
+                      <strong>{notification.title}</strong>
+                      <p>{notification.message}</p>
+                      <small>{formatDateTime(notification.createdAt)} · {notification.type}</small>
+                    </div>
+                    {!notification.isRead ? (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={mutation.busy}
+                        onClick={() => mutation.markOne(notification.id)}
+                      >
+                        Mark read
+                      </Button>
+                    ) : (
+                      <span>Read</span>
+                    )}
+                  </article>
+                ))}
+              </div>
+              {notificationResult.data.pagination.totalPages > 1 ? (
+                <div className="owner-notification-pagination">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={notificationResult.data.pagination.page <= 1}
+                    onClick={() => setNotificationPage((page) => page - 1)}
+                  >
+                    Previous
+                  </Button>
+                  <span>
+                    Page {notificationResult.data.pagination.page} of {notificationResult.data.pagination.totalPages}
+                  </span>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={
+                      notificationResult.data.pagination.page
+                      >= notificationResult.data.pagination.totalPages
+                    }
+                    onClick={() => setNotificationPage((page) => page + 1)}
+                  >
+                    Next
+                  </Button>
+                </div>
+              ) : null}
+            </>
+          )
+        ) : null}
+      </Card>
       <DashboardFilters
         filters={filters}
         gyms={gyms}

@@ -1,11 +1,17 @@
 import { useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Button, FormField } from '../../../components/ui'
+import {
+  getContactSubmissionErrorMessage,
+  mapContactSubmissionResponse,
+  submitContactMessage,
+} from '../../../services/contact.service'
 
 const initialValues = {
   fullName: '',
   phone: '',
   email: '',
+  subject: 'Membership inquiry',
   message: '',
 }
 
@@ -19,7 +25,10 @@ function validate(values) {
     errors.fullName = 'Name must be 80 characters or fewer.'
   }
 
-  if (!/^[+()\d\s-]+$/.test(values.phone) || digitCount < 7 || digitCount > 15) {
+  if (
+    values.phone &&
+    (!/^[+()\d\s-]+$/.test(values.phone) || digitCount < 7 || digitCount > 15)
+  ) {
     errors.phone = 'Enter a valid phone number with 7 to 15 digits.'
   }
 
@@ -36,6 +45,18 @@ function validate(values) {
     errors.message = 'Message must be 1000 characters or fewer.'
   }
 
+  if (
+    values.subject.trim().length < 3 ||
+    values.subject.trim().length > 120 ||
+    /[<>\r\n]/.test(values.subject) ||
+    [...values.subject].some((character) => {
+      const code = character.charCodeAt(0)
+      return code < 32 || code === 127
+    })
+  ) {
+    errors.subject = 'Choose a valid inquiry subject.'
+  }
+
   return errors
 }
 
@@ -43,6 +64,7 @@ function ContactInquiryForm() {
   const [values, setValues] = useState(initialValues)
   const [errors, setErrors] = useState({})
   const [feedback, setFeedback] = useState(null)
+  const [submitting, setSubmitting] = useState(false)
 
   function updateField(event) {
     const { name, value } = event.target
@@ -51,7 +73,7 @@ function ContactInquiryForm() {
     setFeedback(null)
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     const validationErrors = validate(values)
     setErrors(validationErrors)
@@ -64,20 +86,37 @@ function ContactInquiryForm() {
       return
     }
 
-    setFeedback({
-      type: 'notice',
-      message:
-        'Your details are valid, but this form is not connected and no message was sent. Please contact the club by phone or email.',
-    })
+    setSubmitting(true)
+    setFeedback(null)
+
+    try {
+      const response = await submitContactMessage({
+        name: values.fullName,
+        phone: values.phone,
+        email: values.email,
+        subject: values.subject,
+        message: values.message,
+      })
+      const result = mapContactSubmissionResponse(response)
+      setFeedback({
+        type: 'success',
+        message: result.duplicate
+          ? 'This message was already sent. We will get back to you soon.'
+          : 'Your message has been sent. We will get back to you soon.',
+      })
+      setValues(initialValues)
+    } catch (error) {
+      setFeedback({
+        type: 'error',
+        message: getContactSubmissionErrorMessage(error),
+      })
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
     <div className="landing-contact__form-panel">
-      <p className="landing-contact__form-notice" role="note">
-        This form is not connected to a message service. Messages entered here
-        will not be sent.
-      </p>
-
       {feedback ? (
         <p
           className={`landing-contact__feedback landing-contact__feedback--${feedback.type}`}
@@ -116,7 +155,7 @@ function ContactInquiryForm() {
             value={values.phone}
             onChange={updateField}
             error={errors.phone}
-            required
+            required={false}
           />
         </div>
 
@@ -133,6 +172,31 @@ function ContactInquiryForm() {
           error={errors.email}
           required
         />
+
+        <div className="form-field">
+          <label className="form-field__label" htmlFor="contact-subject">
+            Subject
+            <span className="form-field__required" aria-hidden="true">*</span>
+          </label>
+          <select
+            id="contact-subject"
+            name="subject"
+            className="form-field__control"
+            value={values.subject}
+            onChange={updateField}
+            aria-invalid={errors.subject ? 'true' : undefined}
+            required
+          >
+            <option value="Membership inquiry">Membership inquiry</option>
+            <option value="Private floor tour">Private floor tour</option>
+            <option value="Personal training">Personal training</option>
+            <option value="Corporate membership">Corporate membership</option>
+            <option value="General inquiry">General inquiry</option>
+          </select>
+          {errors.subject ? (
+            <span className="form-field__error">{errors.subject}</span>
+          ) : null}
+        </div>
 
         <div className="form-field">
           <label className="form-field__label" htmlFor="contact-message">
@@ -166,8 +230,8 @@ function ContactInquiryForm() {
           ) : null}
         </div>
 
-        <Button type="submit">
-          Check message
+        <Button type="submit" disabled={submitting}>
+          {submitting ? 'Sending...' : 'Send message'}
           <ArrowRight size={18} aria-hidden="true" />
         </Button>
       </form>

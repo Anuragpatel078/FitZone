@@ -554,6 +554,7 @@ test("member dashboard returns empty records safely and uses only authenticated 
     { user: memberId, isRead: false },
     { user: memberId },
     { user: memberId },
+    { user: memberId, isRead: false },
     { user: memberId },
   ]);
   assert.equal(overview.membership.current, null);
@@ -564,6 +565,7 @@ test("member dashboard returns empty records safely and uses only authenticated 
   assert.deepEqual(attendance.attendance, []);
   assert.equal(attendance.pagination.total, 0);
   assert.deepEqual(notifications.notifications, []);
+  assert.equal(notifications.unreadCount, 0);
 });
 
 test("member dashboard and profile routes are user-only, no-store, and registered", () => {
@@ -585,6 +587,8 @@ test("member dashboard and profile routes are user-only, no-store, and registere
     "/payments",
     "/attendance",
     "/notifications",
+    "/notifications/read-all",
+    "/notifications/:notificationId/read",
   ]);
   assert.deepEqual(
     memberRoutes.stack
@@ -600,13 +604,15 @@ test("member dashboard and profile routes are user-only, no-store, and registere
       "get",
       "get",
       "get",
+      "patch",
+      "patch",
     ]
   );
   assert.equal(
     memberRoutes.stack
       .filter((layer) => layer.route && layer.route.methods.patch)
       .length,
-    2
+    4
   );
   assert.equal(
     v1Routes.stack.some((layer) => layer.handle === memberRoutes),

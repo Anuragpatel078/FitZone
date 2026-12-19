@@ -1,3 +1,4 @@
+import { formatPrice } from '../../../utils/price'
 import { useEffect, useState } from 'react'
 import { AlertCircle, Plus, RefreshCw, Save, Send, Trash2 } from 'lucide-react'
 import { Button, Card } from '../../../components/ui'
@@ -539,7 +540,7 @@ function VisibilityList({ items, kind, isPending, onToggle, emptyText }) {
               <strong>{label}</strong>
               <span>
                 {kind === 'plan'
-                  ? `${item.duration} days · ₹${item.price}`
+                  ? `${item.duration} days · ${formatPrice(item.price)}`
                   : item.specialization}
                 {!canPublish ? ' · Inactive' : ''}
               </span>

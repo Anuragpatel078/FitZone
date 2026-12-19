@@ -56,6 +56,7 @@ const createPlan = (overrides = {}) => ({
 const createCheckoutModels = ({
   plan = createPlan(),
   gyms = [{ _id: gymId }],
+  activeMembership = null,
   pendingMembership = null,
   recoveredPendingMembership = null,
   membershipCreateError = null,
@@ -102,6 +103,13 @@ const createCheckoutModels = ({
           );
         }
 
+        if (query.status === "active") {
+          assert.equal(query.gym, gymId);
+          assert.equal(query.user, userId);
+          assert.equal(query.membershipPlan, planId);
+          assert.ok(query.startDate.$lt > query.endDate.$gt);
+          return createQuery(activeMembership);
+        }
         if (Object.hasOwn(query, "membershipPlan")) {
           const membership =
             state.pendingMembershipReads++ === 0
@@ -665,4 +673,13 @@ test("Razorpay provider timeouts cover both request and response-body reads", as
     stalledBodyProvider.fetchPayment({ paymentId: "pay_valid456" }),
     { statusCode: 503 }
   );
+});
+
+test("overlapping membership blocks new provider orders", async () => {
+  const { models, state } = createCheckoutModels({ activeMembership: { _id: membershipId } });
+  const service = createCheckoutService({ ...models, orderProvider: createOrderProvider() });
+  await assert.rejects(service.createOrder({ userId, planId, idempotencyKey }),
+    { statusCode: 409, message: /already have/ });
+  assert.equal(state.membershipCreates.length, 0);
+  assert.equal(state.paymentCreates.length, 0);
 });

@@ -509,3 +509,181 @@ test("media upload and deletion routes are authenticated and CSRF protected", ()
   assert.ok(uploadRoute.route.stack.length >= 6);
   assert.ok(deleteRoute.route.stack.length >= 4);
 });
+
+test("abandoned media dry-run reports old unreferenced assets without mutation", async () => {
+  const asset = {
+    _id: assetId,
+    owner: userId,
+    provider: "cloudinary",
+    publicId: "fitzone/test/images/abandoned",
+    url: "https://cdn.test/abandoned.webp",
+    lifecycle: "active",
+    pendingWrites: 0,
+    createdAt: new Date("2025-01-01T00:00:00.000Z"),
+  };
+  let cloudinaryCalls = 0;
+  const MediaAssetModel = {
+    find() {
+      return {
+        select() {
+          return this;
+        },
+        sort() {
+          return this;
+        },
+        limit(limit) {
+          assert.equal(limit, 50);
+          return this;
+        },
+        lean: async () => [asset],
+      };
+    },
+  };
+  const service = createMediaService({
+    storage: "cloudinary",
+    MediaAssetModel,
+    isReferenced: async () => false,
+    cloudinaryDelete: async () => {
+      cloudinaryCalls += 1;
+      return { result: "ok" };
+    },
+  });
+
+  const report = await service.runAbandonedCleanup({
+    dryRun: true,
+    minAgeMs: 30 * 24 * 60 * 60 * 1000,
+    batchLimit: 50,
+  });
+
+  assert.equal(report.examined, 1);
+  assert.equal(report.eligible, 1);
+  assert.equal(report.deleted, 0);
+  assert.equal(cloudinaryCalls, 0);
+  assert.equal(asset.lifecycle, "active");
+  assert.equal(report.assets[0].outcome, "would-delete");
+});
+
+test("abandoned media cleanup never deletes referenced or recent assets", async () => {
+  const oldReferenced = {
+    _id: "507f1f77bcf86cd799439013",
+    url: "https://cdn.test/referenced.webp",
+    lifecycle: "active",
+    pendingWrites: 0,
+  };
+  const oldUnreferenced = {
+    _id: "507f1f77bcf86cd799439014",
+    url: "https://cdn.test/abandoned.webp",
+    lifecycle: "active",
+    pendingWrites: 0,
+  };
+  let cloudinaryCalls = 0;
+  const MediaAssetModel = {
+    find() {
+      return {
+        select() {
+          return this;
+        },
+        sort() {
+          return this;
+        },
+        limit(limit) {
+          assert.equal(limit, 2);
+          return this;
+        },
+        lean: async () => [oldReferenced, oldUnreferenced],
+      };
+    },
+  };
+  const service = createMediaService({
+    storage: "cloudinary",
+    MediaAssetModel,
+    isReferenced: async (url) =>
+      url === "https://cdn.test/referenced.webp",
+  });
+
+  const report = await service.runAbandonedCleanup({
+    dryRun: true,
+    batchLimit: 2,
+  });
+  assert.equal(report.referenced, 1);
+  assert.equal(report.eligible, 1);
+  assert.equal(report.deleted, 0);
+  assert.equal(cloudinaryCalls, 0);
+});
+
+test("abandoned media batch limits and provider failures leave retryable state", async () => {
+  const store = createMediaAssetStore();
+  let cloudinaryCalls = 0;
+  store.asset.createdAt = new Date("2020-01-01T00:00:00.000Z");
+  const originalFind = store.model.find;
+  store.model.find = () => ({
+    select() {
+      return this;
+    },
+    sort() {
+      return this;
+    },
+    limit(limit) {
+      assert.equal(limit, 1);
+      return this;
+    },
+    lean: async () => [{ ...store.asset }],
+  });
+  const service = createMediaService({
+    storage: "cloudinary",
+    MediaAssetModel: store.model,
+    isReferenced: async () => false,
+    cloudinaryDelete: async () => {
+      cloudinaryCalls += 1;
+      throw new Error("private provider failure");
+    },
+    logger: { error: () => {} },
+  });
+
+  const report = await service.runAbandonedCleanup({
+    dryRun: false,
+    batchLimit: 1,
+  });
+  assert.equal(report.examined, 1);
+  assert.equal(cloudinaryCalls, 1);
+  assert.equal(report.failed, 1);
+  assert.equal(store.asset.lifecycle, "deleting");
+  assert.ok(store.asset.deletionLeaseUntil instanceof Date);
+  void originalFind;
+});
+
+test("concurrent abandoned cleanup claims one asset once", async () => {
+  const store = createMediaAssetStore();
+  let cloudinaryCalls = 0;
+  store.asset.createdAt = new Date("2020-01-01T00:00:00.000Z");
+  store.model.find = () => ({
+    select() {
+      return this;
+    },
+    sort() {
+      return this;
+    },
+    limit() {
+      return this;
+    },
+    lean: async () => [{ ...store.asset }],
+  });
+  const service = createMediaService({
+    storage: "cloudinary",
+    MediaAssetModel: store.model,
+    isReferenced: async () => false,
+    cloudinaryDelete: async () => {
+      cloudinaryCalls += 1;
+      return { result: "ok" };
+    },
+    logger: { error: () => {} },
+  });
+
+  const [first, second] = await Promise.all([
+    service.runAbandonedCleanup({ batchLimit: 50 }),
+    service.runAbandonedCleanup({ batchLimit: 50 }),
+  ]);
+  assert.equal(cloudinaryCalls, 1);
+  assert.equal(first.deleted + second.deleted, 1);
+  assert.equal(store.asset.lifecycle, "deleted");
+});

@@ -1,3 +1,4 @@
+import { effectiveStatusExpression } from "../utils/membershipStatus.js";
 import Attendance from "../models/Attendance.js";
 import Gym from "../models/Gym.js";
 import Membership from "../models/Membership.js";
@@ -119,13 +120,7 @@ const buildMembershipPipeline = ({
             currentActive: {
               $sum: {
                 $cond: [
-                  {
-                    $and: [
-                      { $eq: ["$status", "active"] },
-                      { $lte: ["$startDate", asOf] },
-                      { $gt: ["$endDate", asOf] },
-                    ],
-                  },
+                  { $eq: [effectiveStatusExpression(asOf), "active"] },
                   1,
                   0,
                 ],
@@ -134,17 +129,7 @@ const buildMembershipPipeline = ({
             expired: {
               $sum: {
                 $cond: [
-                  {
-                    $or: [
-                      { $eq: ["$status", "expired"] },
-                      {
-                        $and: [
-                          { $eq: ["$status", "active"] },
-                          { $lte: ["$endDate", asOf] },
-                        ],
-                      },
-                    ],
-                  },
+                  { $eq: [effectiveStatusExpression(asOf), "expired"] },
                   1,
                   0,
                 ],

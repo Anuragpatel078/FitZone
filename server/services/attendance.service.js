@@ -1,8 +1,10 @@
+import { activeMembershipAt } from "../utils/membershipStatus.js";
 import Attendance from "../models/Attendance.js";
 import Gym from "../models/Gym.js";
 import Membership from "../models/Membership.js";
 import User from "../models/User.js";
 import ApiError from "../utils/ApiError.js";
+import notificationService from "./notification.service.js";
 
 const SAFE_ATTENDANCE_PROJECTION =
   "user gym checkIn checkOut attendanceDate method createdAt updatedAt";
@@ -360,9 +362,7 @@ export const createAttendanceService = ({
     const activeMembership = await MembershipModel.exists({
       user: memberId,
       gym,
-      status: "active",
-      startDate: { $lte: checkInAt },
-      endDate: { $gt: checkInAt },
+      ...activeMembershipAt(checkInAt),
     });
 
     if (!activeMembership) {
@@ -379,6 +379,23 @@ export const createAttendanceService = ({
         checkIn: checkInAt,
         attendanceDate: getUtcDayStart(checkInAt),
         method: "manual",
+      });
+
+      await notificationService.createPostCommit({
+        user: memberId,
+        gym,
+        sourceKey: `attendance-checkin:${attendance._id}`,
+        title: "Checked in",
+        message: "You have been checked in at your gym.",
+        type: "attendance",
+      });
+      await notificationService.createPostCommit({
+        user: ownerId,
+        gym,
+        sourceKey: `owner-attendance-checkin:${attendance._id}`,
+        title: "Member checked in",
+        message: "A member has checked in at one of your gyms.",
+        type: "attendance",
       });
 
       return {
@@ -414,7 +431,7 @@ export const createAttendanceService = ({
         ],
       },
       { $set: { checkOut: checkOutAt } },
-      { new: true }
+      { returnDocument: "after" }
     )
       .select(SAFE_ATTENDANCE_PROJECTION)
       .lean();

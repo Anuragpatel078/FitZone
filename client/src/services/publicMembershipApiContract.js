@@ -1,3 +1,4 @@
+import { isPayablePrice } from '../utils/price.js'
 export const PUBLIC_MEMBERSHIP_PLANS_API_PATH =
   '/public/membership-plans'
 
@@ -44,9 +45,7 @@ const mapPublicPlan = (rawPlan) => {
     || description.length > 1000
     || !Number.isSafeInteger(plan.duration)
     || plan.duration < 1
-    || typeof plan.price !== 'number'
-    || !Number.isFinite(plan.price)
-    || plan.price < 0
+    || !isPayablePrice(plan.price)
     || !Array.isArray(plan.features)
     || plan.features.length > 50
     || plan.features.some((feature) =>

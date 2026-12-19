@@ -530,6 +530,11 @@
   color: var(--color-error);
 }
 
+.landing-contact__feedback--success {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
 .landing-contact__form {
   display: flex;
   flex-direction: column;

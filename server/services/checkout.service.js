@@ -1,3 +1,5 @@
+import { isPayablePrice } from "../utils/price.js";
+import { overlappingMembership, CAPTURE_REVIEW_MESSAGE } from "../utils/membershipStatus.js";
 import crypto from "crypto";
 import Gym from "../models/Gym.js";
 import Membership from "../models/Membership.js";
@@ -11,16 +13,12 @@ const ORDER_CURRENCY = "INR";
 const DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 const CHECKOUT_PLAN_PROJECTION = "_id name duration price gym";
 const PAYMENT_ORDER_PROJECTION =
-  "+idempotencyKey membership amount currency status razorpayOrderId";
+  "+idempotencyKey membership amount currency status razorpayOrderId reconciliationRequired";
 
 const toRazorpayAmount = (price) => {
   const amount = Math.round(price * 100);
 
-  if (
-    !Number.isSafeInteger(amount)
-    || amount <= 0
-    || price !== amount / 100
-  ) {
+  if (!isPayablePrice(price)) {
     throw new ApiError(
       422,
       "This membership plan does not have a payable INR amount."
@@ -97,7 +95,21 @@ export const createCheckoutService = ({
       .select("_id")
       .lean();
 
+  const assertAvailable = async (user, gym, plan) => {
+    const start = new Date();
+    const conflict = await MembershipModel.findOne(overlappingMembership(
+      { user, gym, membershipPlan: plan._id }, start, calculateEndDate(start, plan.duration)
+    )).select("_id").lean();
+    if (conflict) {
+      throw new ApiError(409, "You already have this membership for the selected period.");
+    }
+  };
+
   const serializeExistingOrder = (payment, keyId) => {
+    if (payment.reconciliationRequired) {
+      throw new ApiError(409, CAPTURE_REVIEW_MESSAGE);
+    }
+
     if (
       payment.status !== "pending"
       || payment.currency !== ORDER_CURRENCY
@@ -218,6 +230,7 @@ export const createCheckoutService = ({
       throw new ApiError(503, "Checkout is temporarily unavailable.");
     }
 
+    await assertAvailable(userId, gymId, initialPlan);
     const previousRequest = await findPaymentByIdempotencyKey(
       userId,
       idempotencyKey
@@ -322,6 +335,8 @@ export const createCheckoutService = ({
     let currentEndDate;
 
     try {
+      // The unique pending slot may have been released by activation during checkout.
+      await assertAvailable(userId, gymId, currentPlan);
       amount = toRazorpayAmount(currentPlan.price);
       currentEndDate = calculateEndDate(
         membership.startDate ?? new Date(),
@@ -334,8 +349,6 @@ export const createCheckoutService = ({
 
       throw error;
     }
-
-    const startDate = membership.startDate ?? new Date();
 
     if (
       createdMembership
@@ -441,7 +454,7 @@ export const createCheckoutService = ({
           idempotencyKey,
         },
         { $set: { razorpayOrderId: providerOrder.id } },
-        { new: true, runValidators: true }
+        { returnDocument: "after", runValidators: true }
       )
         .select(PAYMENT_ORDER_PROJECTION)
         .lean();

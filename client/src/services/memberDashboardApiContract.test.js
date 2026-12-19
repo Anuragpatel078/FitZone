@@ -124,6 +124,7 @@ const notificationsResponse = envelope({
     createdAt: '2026-04-20T08:30:00.000Z',
     owner: 'must-not-be-mapped',
   }],
+  unreadCount: 1,
   pagination: { page: 1, limit: 5, total: 1, totalPages: 1 },
 })
 
@@ -235,9 +236,11 @@ test('maps legitimate empty dashboard histories without adding sample records', 
   })
   assert.deepEqual(mapMemberNotificationsResponse(envelope({
     notifications: [],
+    unreadCount: 0,
     pagination: { ...emptyPagination, limit: 5 },
   })), {
     notifications: [],
+    unreadCount: 0,
     pagination: { ...emptyPagination, limit: 5 },
   })
   assert.deepEqual(mapMemberOverviewResponse(envelope({

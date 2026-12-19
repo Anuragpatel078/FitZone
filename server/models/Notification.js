@@ -29,12 +29,28 @@ const notificationSchema = new mongoose.Schema(
     isRead: {
       type: Boolean,
       default: false,
+      index: true,
+    },
+    gym: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Gym",
+      immutable: true,
+      index: true,
+    },
+    sourceKey: {
+      type: String,
+      unique: true,
+      sparse: true,
+      immutable: true,
+      trim: true,
+      maxlength: 160,
     },
   },
   { timestamps: true }
 );
 
 notificationSchema.index({ user: 1, isRead: 1, createdAt: -1 });
+notificationSchema.index({ gym: 1, createdAt: -1 });
 
 const Notification = mongoose.model("Notification", notificationSchema);
 

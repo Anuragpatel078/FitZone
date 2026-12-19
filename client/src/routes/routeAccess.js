@@ -62,7 +62,12 @@ export const getPostLoginRedirect = (userRole, requestedLocation) => {
 
   if (
     typeof requestedPath === 'string'
-    && allowedRoutes?.includes(requestedPath)
+    && (
+      (allowedRoutes?.includes(requestedPath) && !requestedPath.includes(':'))
+      || (userRole === 'user' && /^\/checkout\/[a-f\d]{24}$/i.test(requestedPath))
+      || (allowedRoutes?.includes(ROUTES.invoiceDetail)
+        && /^\/invoices\/FZ-\d{4}-[A-Z0-9]+$/.test(requestedPath))
+    )
   ) {
     return {
       pathname: requestedPath,

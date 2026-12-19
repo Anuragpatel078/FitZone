@@ -1,3 +1,4 @@
+import { effectiveStatusExpression, getEffectiveMembershipStatus } from "../utils/membershipStatus.js";
 import mongoose from "mongoose";
 import Attendance from "../models/Attendance.js";
 import Gym from "../models/Gym.js";
@@ -73,6 +74,7 @@ export const buildMemberListPipeline = ({
         membership: { $first: "$$ROOT" },
       },
     },
+    { $set: { "membership.status": effectiveStatusExpression("$$NOW", "$membership.") } },
   ];
 
   if (Object.keys(latestMembershipMatch).length > 0) {
@@ -396,7 +398,7 @@ export const createMembersService = ({
       member: serializeMember(member),
       memberships: memberships.map((membership) => ({
         id: String(membership._id),
-        status: membership.status,
+        status: getEffectiveMembershipStatus(membership),
         startDate: membership.startDate,
         endDate: membership.endDate,
         createdAt: membership.createdAt,
@@ -438,7 +440,7 @@ export const createMembersService = ({
     const member = await UserModel.findOneAndUpdate(
       { _id: memberId, role: "user" },
       { $set: update },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     )
       .select(SAFE_MEMBER_FIELDS)
       .lean();

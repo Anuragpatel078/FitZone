@@ -154,7 +154,14 @@ export const mapPaymentVerificationResponse = (response) => {
   }
 }
 
+export const isBlockedCheckout = (error) =>
+  error?.statusCode === 409 && (
+    error.message === 'You already have this membership for the selected period.'
+    || error.message === 'Payment captured. Contact the gym for reconciliation. Do not pay again.'
+  )
+
 export const getCheckoutOrderErrorMessage = (error) => {
+  if (isBlockedCheckout(error)) return error.message
   switch (error?.statusCode) {
     case 400:
       return 'The checkout request could not be validated. Reload the selected plan and try again.'
@@ -178,6 +185,7 @@ export const getCheckoutOrderErrorMessage = (error) => {
 }
 
 export const getPaymentVerificationErrorMessage = (error) => {
+  if (isBlockedCheckout(error)) return error.message
   switch (error?.statusCode) {
     case 400:
       return 'Payment details were rejected. Your membership has not been activated. Contact support if you believe you were charged.'
@@ -198,5 +206,5 @@ export const canRetryPaymentVerification = (error) =>
   !error?.statusCode
   || error.statusCode === 401
   || error.statusCode === 403
-  || error.statusCode === 409
+  || (error.statusCode === 409 && !isBlockedCheckout(error))
   || error.statusCode >= 500

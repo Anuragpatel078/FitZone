@@ -29,7 +29,7 @@ const membershipSchema = new mongoose.Schema(
       required: [true, "End date is required"],
       validate: {
         validator: function validateEndDate(value) {
-          return value > this.startDate;
+          return value > this.get("startDate");
         },
         message: "End date must be after start date",
       },

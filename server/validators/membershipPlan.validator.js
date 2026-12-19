@@ -1,3 +1,4 @@
+import { isPayablePrice } from "../utils/price.js";
 import ApiError from "../utils/ApiError.js";
 import { requireBody } from "../utils/authValidation.js";
 
@@ -122,14 +123,10 @@ const parsePlanFields = (requestBody, { partial }) => {
   }
 
   if (Object.hasOwn(requestBody, "price")) {
-    if (
-      typeof requestBody.price !== "number"
-      || !Number.isFinite(requestBody.price)
-      || requestBody.price < 0
-    ) {
+    if (!isPayablePrice(requestBody.price)) {
       errors.push({
         field: "price",
-        message: "Must be a non-negative finite number.",
+        message: "Enter a positive price with at most two decimal places.",
       });
     } else {
       plan.price = requestBody.price;

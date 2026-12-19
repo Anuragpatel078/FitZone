@@ -61,6 +61,7 @@ const createQuery = (resolve) => ({
 
 const createHarness = ({
   payment: paymentOverrides = {},
+  overlap = null,
   membership: membershipOverrides = {},
   providerPayment: providerPaymentOverrides = {},
   providerError,
@@ -86,6 +87,9 @@ const createHarness = ({
       _id: membershipId,
       user: userId,
       status: "pending",
+      startDate: new Date("2020-01-01"),
+      endDate: new Date("2020-01-31"),
+      membershipPlan: "plan",
       ...membershipOverrides,
     },
     membershipUpdates: [],
@@ -168,6 +172,7 @@ const createHarness = ({
   const MembershipModel = {
     findOne(filter) {
       return createQuery(() => {
+        if (!filter._id) return overlap;
         const candidate = state.membership;
 
         if (
@@ -303,6 +308,7 @@ const createHarness = ({
     paymentProvider,
     invoiceService,
     keySecret: verificationSecret,
+    now: () => Date.UTC(2026, 1, 1),
   });
 
   return { service, state };
@@ -893,4 +899,26 @@ test("Razorpay payment lookup uses server credentials and returns a safe field a
     unconfiguredProvider.fetchPayment({ paymentId }),
     { statusCode: 503 }
   );
+});
+
+test("late capture starts full term at activation and replay preserves dates", async () => {
+  const { service, state } = createHarness();
+  await service.verifyPayment(request());
+  await service.verifyPayment(request());
+  assert.deepEqual(state.membership.startDate, new Date("2026-02-01"));
+  assert.deepEqual(state.membership.endDate, new Date("2026-03-03"));
+  assert.equal(state.membershipUpdates.length, 1);
+});
+
+test("conflicting capture retains provider reference for review without activation", async () => {
+  const { service, state } = createHarness({ overlap: { _id: "other" } });
+  for (let retry = 0; retry < 2; retry++) {
+    await assert.rejects(service.verifyPayment(request()),
+      { statusCode: 409, message: /reconciliation/ });
+  }
+  assert.equal(state.payment.razorpayPaymentId, paymentId);
+  assert.equal(state.payment.reconciliationRequired, true);
+  assert.equal(state.payment.status, "pending");
+  assert.equal(state.membershipUpdates.length, 0);
+  assert.equal(state.invoiceCalls.length, 0);
 });

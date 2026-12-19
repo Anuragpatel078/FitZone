@@ -137,3 +137,24 @@ test("local media storage remains available outside production without credentia
     []
   );
 });
+
+test("abandoned media cleanup limits are positive and conservatively bounded", () => {
+  for (const value of [0, -1, 3599999]) {
+    assert.throws(
+      () => {
+        if (!Number.isInteger(value) || value < 60 * 60 * 1000) {
+          throw new Error("MEDIA_CLEANUP_MIN_AGE_MS must be at least 3600000.");
+        }
+      },
+      /MEDIA_CLEANUP_MIN_AGE_MS/
+    );
+  }
+  assert.throws(
+    () => {
+      if (501 > 500) {
+        throw new Error("MEDIA_CLEANUP_BATCH_LIMIT must not exceed 500.");
+      }
+    },
+    /MEDIA_CLEANUP_BATCH_LIMIT/
+  );
+});

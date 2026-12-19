@@ -1,3 +1,5 @@
+import { isPayablePrice } from "../utils/price.js";
+import { overlappingMembership, CAPTURE_REVIEW_MESSAGE } from "../utils/membershipStatus.js";
 import crypto from "crypto";
 import mongoose from "mongoose";
 import Membership from "../models/Membership.js";
@@ -6,21 +8,18 @@ import ApiError from "../utils/ApiError.js";
 import env from "../config/env.js";
 import invoiceService from "./invoice.service.js";
 import razorpayOrderProvider from "./razorpayOrder.service.js";
+import notificationService from "./notification.service.js";
+import Gym from "../models/Gym.js";
 
 const PAYMENT_VERIFICATION_PROJECTION =
-  "_id user membership amount currency status razorpayOrderId razorpayPaymentId";
+  "_id user membership amount currency status razorpayOrderId razorpayPaymentId reconciliationRequired";
 const TRANSACTION_UNAVAILABLE_MESSAGE =
   "Payment verification is temporarily unavailable because safe database transactions are not supported.";
 
 const paymentAmountInPaise = (amount) => {
   const amountInPaise = Math.round(amount * 100);
 
-  if (
-    !Number.isFinite(amount)
-    || !Number.isSafeInteger(amountInPaise)
-    || amountInPaise <= 0
-    || amount !== amountInPaise / 100
-  ) {
+  if (!isPayablePrice(amount)) {
     throw new ApiError(409, "The stored payment amount cannot be verified.");
   }
 
@@ -61,6 +60,8 @@ export const createPaymentVerificationService = ({
   mongooseInstance = mongoose,
   paymentProvider = razorpayOrderProvider,
   invoiceService: InvoiceService = invoiceService,
+  GymModel = Gym,
+  now = Date.now,
   keySecret = env.RAZORPAY_KEY_SECRET,
 } = {}) => {
   const findOwnedOrder = (userId, orderId, session) => {
@@ -103,7 +104,7 @@ export const createPaymentVerificationService = ({
       _id: membershipId,
       user: userId,
       status,
-    }).select("_id user status");
+    }).select("_id user gym status membershipPlan startDate endDate");
 
     if (session) {
       query = query.session(session);
@@ -136,12 +137,47 @@ export const createPaymentVerificationService = ({
       session,
     });
 
+    if (!session) {
+      await createPaymentNotifications(payment, membership);
+    }
+
     return {
       membershipId: String(membership._id),
       paymentId: payment.razorpayPaymentId,
       invoiceNumber: invoice.invoiceNumber,
       replayed: true,
     };
+  };
+
+  const createPaymentNotifications = async (payment, membership) => {
+    await notificationService.createPostCommit({
+      user: payment.user,
+      gym: membership?.gym,
+      sourceKey: `payment-completed:${payment._id}`,
+      title: "Payment confirmed",
+      message: "Your payment was verified and your membership is active.",
+      type: "payment",
+    });
+
+    if (membership?.gym) {
+      try {
+        const gym = await GymModel.findById(membership.gym)
+          .select("_id owner")
+          .lean();
+        if (gym?.owner) {
+          await notificationService.createPostCommit({
+            user: gym.owner,
+            gym: gym._id,
+            sourceKey: `owner-payment-completed:${payment._id}`,
+            title: "Payment received",
+            message: "A member payment was completed and verified.",
+            type: "payment",
+          });
+        }
+      } catch {
+        console.error("Owner notification lookup failed.");
+      }
+    }
   };
 
   const assertProviderPayment = (providerPayment, payment, orderId, paymentId) => {
@@ -284,7 +320,21 @@ export const createPaymentVerificationService = ({
           );
         }
 
-        const completedPayment = await PaymentModel.findOneAndUpdate(
+        if (currentPayment.reconciliationRequired) {
+          throw new ApiError(409, CAPTURE_REVIEW_MESSAGE);
+        }
+
+        // Preserve only the purchased duration. Pending dates are never paid validity.
+        const duration = new Date(membership.endDate) - new Date(membership.startDate);
+        const startDate = new Date(now());
+        const endDate = new Date(startDate.getTime() + duration);
+        const invalidTerm = !Number.isSafeInteger(duration / 86400000)
+          || !(endDate > startDate);
+        const conflict = invalidTerm || await MembershipModel.findOne(
+          overlappingMembership(membership, startDate, endDate)
+        ).select("_id").session(session).lean();
+
+        const updatedPayment = await PaymentModel.findOneAndUpdate(
           {
             _id: currentPayment._id,
             user: userId,
@@ -298,11 +348,13 @@ export const createPaymentVerificationService = ({
           {
             $set: {
               razorpayPaymentId: paymentId,
-              status: "completed",
+              ...(conflict
+                ? { reconciliationRequired: true }
+                : { status: "completed" }),
             },
           },
           {
-            new: true,
+            returnDocument: "after",
             runValidators: true,
             session,
           }
@@ -310,11 +362,17 @@ export const createPaymentVerificationService = ({
           .select(PAYMENT_VERIFICATION_PROJECTION)
           .lean();
 
-        if (!completedPayment) {
+        if (!updatedPayment) {
           throw new ApiError(
             409,
             "This checkout order has already been processed."
           );
+        }
+
+        if (conflict) {
+          // Commit the capture reference without granting overlapping access.
+          result = { reconciliationRequired: true };
+          return;
         }
 
         const activation = await MembershipModel.updateOne(
@@ -323,7 +381,7 @@ export const createPaymentVerificationService = ({
             user: userId,
             status: "pending",
           },
-          { $set: { status: "active" } },
+          { $set: { status: "active", startDate, endDate } },
           { runValidators: true, session }
         );
         const modifiedCount = activation.modifiedCount ?? activation.nModified;
@@ -347,6 +405,17 @@ export const createPaymentVerificationService = ({
           replayed: false,
         };
       });
+
+      if (result?.reconciliationRequired) {
+        throw new ApiError(409, CAPTURE_REVIEW_MESSAGE);
+      }
+
+      const activeMembership = await findMembership({
+        membershipId: payment.membership,
+        userId,
+        status: "active",
+      });
+      await createPaymentNotifications(payment, activeMembership);
 
       if (!result) {
         throw new ApiError(

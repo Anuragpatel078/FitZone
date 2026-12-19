@@ -77,6 +77,7 @@ const createChildEnvironment = (tempDirectory, runId) => {
   environment.RAZORPAY_KEY_ID = PAYMENT_KEY_ID;
   environment.RAZORPAY_KEY_SECRET = PAYMENT_KEY_SECRET;
   environment.RAZORPAY_WEBHOOK_SECRET = `fitzone-webhook-${runId}`;
+  environment.LOGIN_RATE_LIMIT_MAX = "1000";
 
   return environment;
 };
@@ -207,7 +208,11 @@ const createSession = async (email) => {
     method: "POST",
     body: { email, password: TEST_PASSWORD },
   });
-  assert.equal(login.response.status, 200, "Test account login failed.");
+  assert.equal(
+    login.response.status,
+    200,
+    `Test account login failed. ${login.payload?.message || ""}`
+  );
   return getCookie(login.response, ACCESS_COOKIE_NAME);
 };
 

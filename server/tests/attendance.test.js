@@ -704,7 +704,7 @@ test("checkout is an atomic owner-scoped update and rejects repeat checkout", as
   assert.deepEqual(updateData, {
     $set: { checkOut: new Date("2026-04-05T12:30:01.000Z") },
   });
-  assert.deepEqual(updateOptions, { new: true });
+  assert.deepEqual(updateOptions, { returnDocument: "after" });
   assert.equal(result.attendance.checkOut.toISOString(), "2026-04-05T12:30:01.000Z");
 
   const repeatedService = createAttendanceService(createBaseModels({

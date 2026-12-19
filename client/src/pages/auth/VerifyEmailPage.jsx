@@ -12,6 +12,7 @@ import {
   resendVerification,
   verifyEmail,
 } from '../../services/auth.service'
+import { getPostLoginRedirect } from '../../routes/routeAccess'
 import { ROUTES } from '../../routes/routeConfig'
 import AuthRecoveryLayout from './AuthRecoveryLayout'
 
@@ -21,7 +22,7 @@ function VerifyEmailPage() {
   const [searchParams] = useSearchParams()
   const location = useLocation()
   const navigate = useNavigate()
-  const { user, logout, refreshUser } = useAuth()
+  const { user, logout, refreshUser, verificationDelivery } = useAuth()
   const token = searchParams.get('token')
   const verificationRequired =
     location.state?.verificationRequired === true
@@ -100,7 +101,7 @@ function VerifyEmailPage() {
   }
 
   const continueTo = user
-    ? returnLocation ?? ROUTES.memberDashboard
+    ? getPostLoginRedirect(user.role, returnLocation)
     : ROUTES.login
 
   return (
@@ -129,6 +130,13 @@ function VerifyEmailPage() {
             Verification links expire after 24 hours.
           </p>
         </div>
+
+        {!token && verificationDelivery && verificationDelivery !== 'sent' && resendStatus === 'idle' ? (
+          <p className="recovery-feedback recovery-feedback--error" role="alert">
+            Your account was created, but we could not send the verification email.
+            Try resending it later or contact the gym.
+          </p>
+        ) : null}
 
         {verificationRequired ? (
           <div className="recovery-feedback" role="status">

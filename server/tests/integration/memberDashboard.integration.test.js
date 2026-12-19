@@ -117,6 +117,7 @@ const createIsolatedChildEnvironment = ({
   environment.RESEND_API_KEY = "re_test_integration";
   environment.EMAIL_FROM = "FITZONE <no-reply@example.test>";
   environment.EMAIL_REPLY_TO = "support@example.test";
+  environment.CONTACT_RECIPIENT_EMAIL = "owner@example.test";
   environment.NODE_OPTIONS =
     `--import=${pathToFileURL(join(
       SERVER_ROOT,
@@ -124,7 +125,7 @@ const createIsolatedChildEnvironment = ({
       "integration",
       "mockResend.preload.js"
     )).href}`;
-  environment.LOGIN_RATE_LIMIT_MAX = "100";
+  environment.LOGIN_RATE_LIMIT_MAX = "1000";
   environment.LOGIN_RATE_LIMIT_WINDOW_MS = String(15 * 60 * 1000);
   return environment;
 };
@@ -255,7 +256,11 @@ const login = async (email, password) => {
     body: { email, password },
   });
 
-  assert.equal(result.response.status, 200, "Test account login failed.");
+  assert.equal(
+    result.response.status,
+    200,
+    `Test account login failed. ${result.payload?.message || ""}`
+  );
   assert.equal(result.payload.success, true);
   return {
     cookie: setCookieFromResponse(result.response, ACCESS_COOKIE_NAME),
@@ -283,7 +288,7 @@ const assertStatus = (result, statusCode) => {
   assert.equal(
     result.response.status,
     statusCode,
-    `Expected HTTP ${statusCode} from the member API.`
+    `Expected HTTP ${statusCode} from the member API. ${result.payload?.message || ""}`
   );
 };
 

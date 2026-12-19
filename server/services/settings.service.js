@@ -147,7 +147,7 @@ export const createSettingsService = ({
     const writeUpdate = () => UserModel.findOneAndUpdate(
       { _id: ownerId, role: "owner" },
       { $set: profileFields },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     )
       .select(SAFE_USER_PROJECTION)
       .lean();
@@ -186,7 +186,7 @@ export const createSettingsService = ({
       const writeUpdate = () => GymModel.findOneAndUpdate(
         { _id: gymId, owner: ownerId },
         { $set: fields },
-        { new: true, runValidators: true }
+        { returnDocument: "after", runValidators: true }
       )
         .select(SAFE_GYM_PROJECTION)
         .lean();
