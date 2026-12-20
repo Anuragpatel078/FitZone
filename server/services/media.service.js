@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import env from "../config/env.js";
 import {
+  cloudinaryFailureDetails,
   deleteCloudinaryImage,
   uploadCloudinaryImage,
 } from "../config/cloudinary.js";
@@ -108,6 +109,12 @@ const publicMedia = (asset) => ({
   format: asset.format,
   bytes: asset.bytes,
 });
+
+const isSecureImageUrl = (value) => {
+  if (typeof value !== "string" || !value.startsWith("https://")) return false;
+  const url = URL.parse(value);
+  return Boolean(url?.hostname && !url.username && !url.password);
+};
 
 export const createMediaService = ({
   MediaAssetModel = MediaAsset,
@@ -286,29 +293,32 @@ export const createMediaService = ({
     let result;
     try {
       result = await cloudinaryUpload(image.buffer);
-    } catch {
-      logger.error("Cloudinary image upload failed.");
+    } catch (error) {
+      logger.error("Cloudinary image upload failed.", cloudinaryFailureDetails(error));
       throw new ApiError(
         502,
         "Image storage is temporarily unavailable. Please try again."
       );
     }
 
-    if (
-      typeof result?.secure_url !== "string"
-      || !result.secure_url.startsWith("https://")
-      || typeof result.public_id !== "string"
-      || !result.public_id
-    ) {
-      if (typeof result?.public_id === "string" && result.public_id) {
+    const hasPublicId = typeof result?.public_id === "string"
+      && result.public_id.trim().length > 0;
+    if (!hasPublicId || !isSecureImageUrl(result.secure_url)) {
+      if (hasPublicId) {
         try {
           await cloudinaryDelete(result.public_id);
-        } catch {
-          logger.error("Cloudinary cleanup after upload failure failed.");
+        } catch (error) {
+          logger.error(
+            "Cloudinary cleanup after upload failure failed.",
+            cloudinaryFailureDetails(error)
+          );
         }
       }
 
-      logger.error("Cloudinary returned an invalid image result.");
+      logger.error("Cloudinary returned an invalid image result.", {
+        category: "invalid_response",
+        httpStatus: null,
+      });
       throw new ApiError(
         502,
         "Image storage is temporarily unavailable. Please try again."

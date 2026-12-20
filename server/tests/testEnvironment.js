@@ -37,6 +37,9 @@ for (const key of [
   "CLOUDINARY_CLOUD_NAME",
   "CLOUDINARY_API_KEY",
   "CLOUDINARY_API_SECRET",
+  "CLOUDINARY_URL",
+  "CLOUDINARY_ACCOUNT_URL",
+  "CLOUDINARY_API_PROXY",
 ]) {
   delete process.env[key];
 }

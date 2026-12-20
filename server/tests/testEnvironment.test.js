@@ -24,6 +24,9 @@ test("test bootstrap uses synthetic configuration and cannot load project dotenv
     "CLOUDINARY_CLOUD_NAME",
     "CLOUDINARY_API_KEY",
     "CLOUDINARY_API_SECRET",
+    "CLOUDINARY_URL",
+    "CLOUDINARY_ACCOUNT_URL",
+    "CLOUDINARY_API_PROXY",
   ]) {
     assert.equal(process.env[key], undefined, `${key} must not inherit credentials.`);
   }
