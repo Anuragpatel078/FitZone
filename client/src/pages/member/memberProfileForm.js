@@ -2,12 +2,17 @@ import {
   buildMemberPasswordChangePayload,
   buildMemberProfileUpdatePayload,
 } from '../../services/memberProfileApiContract.js'
+import { isValidPhoneNumber } from '../../utils/phone.js'
 
 const PROFILE_EDITABLE_FIELDS = ['name', 'phone', 'profileImage']
 const PASSWORD_SPECIAL_CHARACTER_PATTERN =
   /[!@#$%^&*(),.?":{}|<>_\-+=[\]\\;/`~]/
 
 export const validateMemberProfileForm = (fields, originalProfile) => {
+  if (fields.phone?.trim() && !isValidPhoneNumber(fields.phone)) {
+    throw new Error('Enter a valid phone number with 7 to 15 digits.')
+  }
+
   const nextFields = buildMemberProfileUpdatePayload(fields)
   const changedFields = {}
 

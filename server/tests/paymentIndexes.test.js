@@ -233,3 +233,16 @@ test("index provisioning stops safely when existing duplicate data is found", as
     assert.equal(collection.droppedIndexes.length, 0);
   }
 });
+
+test("index migration preserves custom and stronger payment constraints", async () => {
+  for (const options of [
+    { name: "custom" }, { unique: true }, { sparse: true },
+    { partialFilterExpression: { status: "completed" } },
+  ]) {
+    const { database, collections } = createDatabase();
+    const payments = collections.get(Payment.collection.name);
+    payments.indexes = async () => [{ key: { membership: 1 }, name: "membership_1", ...options }];
+    await assert.rejects(ensurePaymentIndexes(database), /Unexpected payment membership index/);
+    assert.deepEqual(payments.droppedIndexes, []);
+  }
+});

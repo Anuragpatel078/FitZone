@@ -5,10 +5,11 @@
   "main": "index.js",
   "scripts": {
     "start": "node server.js",
+    "setup:initial": "node scripts/setupInitial.js",
     "dev": "nodemon server.js",
     "ensure:payment-indexes": "node scripts/ensurePaymentIndexes.js",
     "cleanup:media": "node scripts/cleanupAbandonedMedia.js",
-    "test": "node --test"
+    "test": "node --import ./tests/testEnvironment.js --test"
   },
   "keywords": [],
   "type": "module",

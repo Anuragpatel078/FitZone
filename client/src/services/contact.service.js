@@ -1,28 +1,33 @@
 import apiClient from './apiClient.js'
 import { withCsrf } from './csrf.service.js'
 
-const createIdempotencyKey = () => {
+export const createContactIdempotencyKey = () => {
   if (globalThis.crypto?.randomUUID) {
     return globalThis.crypto.randomUUID().replace(/-/g, '')
   }
-  return `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`
-    .replace(/[^a-zA-Z0-9_-]/g, '')
-    .padEnd(32, 'a')
-    .slice(0, 128)
+  throw new Error('Secure contact submission retries are not supported in this browser.')
 }
 
-export const submitContactMessage = async (payload) => {
-  const idempotencyKey = createIdempotencyKey()
+export const createContactSubmissionService = ({
+  client = apiClient,
+  csrfRequest = withCsrf,
+} = {}) => ({
+  submit(payload, idempotencyKey = createContactIdempotencyKey()) {
+    return csrfRequest((csrfToken) =>
+      client.post('/contact', payload, {
+        headers: {
+          'X-CSRF-Token': csrfToken,
+          'Idempotency-Key': idempotencyKey,
+        },
+      }),
+    )
+  },
+})
 
-  return withCsrf((csrfToken) =>
-    apiClient.post('/contact', payload, {
-      headers: {
-        'X-CSRF-Token': csrfToken,
-        'Idempotency-Key': idempotencyKey,
-      },
-    }),
-  )
-}
+const contactSubmissionService = createContactSubmissionService()
+
+export const submitContactMessage = (payload, idempotencyKey) =>
+  contactSubmissionService.submit(payload, idempotencyKey)
 
 export const mapContactSubmissionResponse = (response) => {
   const data = response?.data
@@ -45,7 +50,7 @@ export const getContactSubmissionErrorMessage = (error) => {
     return 'Too many messages have been sent recently. Please try again later.'
   }
   if (error?.statusCode === 503) {
-    return 'Your message could not be delivered right now. Please try again later or contact the club by phone.'
+    return 'Your message could not be delivered right now. Please try again later.'
   }
   if (error?.statusCode === 409) {
     return 'This submission is already being processed. Please wait before trying again.'

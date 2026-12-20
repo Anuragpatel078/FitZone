@@ -18,11 +18,12 @@ import Payment from "../../models/Payment.js";
 import User from "../../models/User.js";
 import { testMongoConfig, assertSafeTestMongoUri } from "./testDatabaseConfig.js";
 import { comparePassword, hashPassword } from "../../utils/password.js";
+import { getAvailableTestPort } from "./testPorts.js";
 
 const SERVER_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const CLIENT_ROOT = resolve(SERVER_ROOT, "..", "client");
-const API_PORT = 5000;
-const VITE_PORT = 5174;
+const API_PORT = await getAvailableTestPort();
+const VITE_PORT = await getAvailableTestPort([API_PORT]);
 const API_BASE_URL = `http://127.0.0.1:${API_PORT}/api/v1`;
 const BROWSER_BASE_URL = `http://127.0.0.1:${VITE_PORT}`;
 const ACCESS_COOKIE_NAME = "fitzone_it_access";
@@ -95,11 +96,11 @@ const createIsolatedChildEnvironment = ({
   environment.TEMP = tempDirectory;
   environment.TMP = tempDirectory;
   environment.NODE_OPTIONS = "";
-  environment.DOTENV_CONFIG_PATH = "";
+  environment.DOTENV_CONFIG_PATH = join(tempDirectory, "fitzone-test-no-env");
 
   if (includeVite) {
     environment.NODE_ENV = "development";
-    environment.VITE_API_BASE_URL = "http://127.0.0.1:5000/api/v1";
+    environment.VITE_API_BASE_URL = API_BASE_URL;
     return environment;
   }
 
@@ -409,7 +410,7 @@ const createFixture = async (runId) => {
     membership: currentMembership._id,
     gym: gym._id,
     payment: memberAPayment._id,
-    paymentReference: `pay-${runId}`,
+    paymentReference: `pay_${runId.replaceAll("-", "")}`,
     invoiceNumber: `FZ-2026-${runId.replace(/[^A-F\d]/gi, "").slice(0, 12).toUpperCase()}`,
     currency: "INR",
     amount: 2500,
@@ -614,6 +615,13 @@ const cleanupTrackedRecords = async () => {
     }
   }
 
+  // Include only API side effects tied to this run's fixture IDs.
+  const generatedNotifications = await Notification.find({
+    user: { $in: trackedIds.users },
+    sourceKey: { $in: trackedIds.users.map((id) => `registration:${id}`) },
+  }).select("_id").lean();
+  trackedIds.notifications.push(...generatedNotifications.map(({ _id }) => _id));
+
   const cleanupTargets = [
     [Invoice, trackedIds.invoices],
     [Payment, trackedIds.payments],
@@ -700,6 +708,13 @@ test("member APIs integrate with the isolated MongoDB and actual Express server"
     );
 
     fixture = await createFixture(runId);
+    const storedMember = await User.findById(fixture.memberA._id)
+      .select("+password +failedLoginAttempts +lockUntil")
+      .lean();
+    assert.ok(storedMember, "Member integration fixture was persisted.");
+    assert.equal(storedMember.isActive, true);
+    assert.equal(await comparePassword(INITIAL_PASSWORD, storedMember.password), true);
+    assert.equal(storedMember.failedLoginAttempts ?? 0, 0);
     apiProcess = startServer(tempDirectory);
     await waitForHttp(
       apiProcess,
@@ -725,6 +740,7 @@ test("member APIs integrate with the isolated MongoDB and actual Express server"
         body: {
           name: "Delivery Failure Member",
           email: failedEmail,
+          phone: "+1 555 010 1111",
           password: INITIAL_PASSWORD,
         },
       });
@@ -800,6 +816,7 @@ test("member APIs integrate with the isolated MongoDB and actual Express server"
         body: {
           name: "Delivery Success Member",
           email: successfulEmail,
+          phone: "+1 555 010 2222",
           password: INITIAL_PASSWORD,
         },
       });

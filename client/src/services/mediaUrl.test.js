@@ -37,6 +37,13 @@ test('legacy upload paths cannot escape the uploads directory', () => {
       'https://api.example.test/api/v1',
       'https://app.example.test',
     ),
-    '/uploads/../api/v1/health',
+    '',
   )
+})
+
+test('legacy media rejects encoded traversal and missing browser origin', () => {
+  for (const value of ['/uploads/%2e%2e/api', '/uploads/..%2fapi', '/uploads/..\\api']) {
+    assert.equal(resolveMediaUrl(value, '/api/v1', 'https://app.example.test'), '')
+  }
+  assert.equal(resolveMediaUrl('/uploads/old.png', '/api/v1', undefined), '')
 })

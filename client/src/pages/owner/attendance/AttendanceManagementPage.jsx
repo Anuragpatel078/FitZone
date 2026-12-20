@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertCircle,
   CalendarDays,
@@ -28,6 +28,7 @@ import {
 } from '../../../services/attendance.service'
 import { getAttendanceErrorMessage } from '../../../services/attendanceApiContract'
 import { ROUTES } from '../../../routes/routeConfig'
+import useModalAccessibility from '../../../hooks/useModalAccessibility'
 import './AttendanceManagementPage.css'
 
 const PAGE_SIZE = 20
@@ -382,6 +383,8 @@ function Pagination({ pagination, page, isLoading, onPageChange }) {
 }
 
 function AttendanceManagementPage() {
+  const actionDialogRef = useRef(null)
+  const detailsDialogRef = useRef(null)
   const [today] = useState(getUtcDate)
   const [page, setPage] = useState(1)
   const [searchInput, setSearchInput] = useState('')
@@ -701,22 +704,12 @@ function AttendanceManagementPage() {
     }
 
     const previousOverflow = document.body.style.overflow
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape' && !isSubmitting) {
-        setModalMode(null)
-        setDetailAttendanceId('')
-        setCheckOutRecord(null)
-      }
-    }
-
     document.body.style.overflow = 'hidden'
-    window.addEventListener('keydown', handleKeyDown)
 
     return () => {
       document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', handleKeyDown)
     }
-  }, [hasAnyModal, isSubmitting])
+  }, [hasAnyModal])
 
   const retryList = () => setListRetryCount((current) => current + 1)
   const retrySummary = () => setSummaryRetryCount((current) => current + 1)
@@ -741,6 +734,12 @@ function AttendanceManagementPage() {
       setCheckOutError(null)
     }
   }
+
+  useModalAccessibility(
+    Boolean(modalMode),
+    actionDialogRef,
+    closeModal,
+  )
 
   const handleMemberChoice = (event) => {
     const selected = memberChoices.find(
@@ -846,6 +845,12 @@ function AttendanceManagementPage() {
       setDetailState(null)
     }
   }
+
+  useModalAccessibility(
+    Boolean(detailAttendanceId),
+    detailsDialogRef,
+    closeDetails,
+  )
 
   const changeDate = (setter) => (event) => {
     setter(event.target.value)
@@ -1168,6 +1173,7 @@ function AttendanceManagementPage() {
             aria-labelledby="owner-attendance-checkin-title"
             aria-modal="true"
             className="owner-attendance-modal"
+            ref={actionDialogRef}
             role="dialog"
           >
             <header className="owner-attendance-modal__header">
@@ -1389,6 +1395,7 @@ function AttendanceManagementPage() {
             aria-labelledby="owner-attendance-checkout-title"
             aria-modal="true"
             className="owner-attendance-modal owner-attendance-modal--compact"
+            ref={actionDialogRef}
             role="dialog"
           >
             <header className="owner-attendance-modal__header">
@@ -1470,6 +1477,7 @@ function AttendanceManagementPage() {
             aria-labelledby="owner-attendance-detail-title"
             aria-modal="true"
             className="owner-attendance-modal"
+            ref={detailsDialogRef}
             role="dialog"
           >
             <header className="owner-attendance-modal__header">

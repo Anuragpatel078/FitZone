@@ -34,10 +34,22 @@
 
 .image-upload-field__file input {
   clip-path: inset(50%);
+  clip: rect(0, 0, 0, 0);
   height: 1px;
+  margin: -1px;
   overflow: hidden;
-  position: absolute;
+  position: fixed;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
   width: 1px;
+  border: 0;
+  padding: 0;
+}
+
+.image-upload-field__file:focus-within {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
 }
 
 .image-upload-field__error {

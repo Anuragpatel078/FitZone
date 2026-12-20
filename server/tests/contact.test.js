@@ -29,6 +29,17 @@ test("contact submission validates, normalizes, and hashes idempotency keys", ()
   assert.match(parsed.idempotencyKeyHash, /^[a-f0-9]{64}$/);
 });
 
+test("contact messages preserve safe multiline text", () => {
+  const parsed = parseContactSubmission(
+    {
+      ...validSubmission,
+      message: "  I would like to visit.\r\n  Please send available times.  ",
+    },
+    "contact_attempt_123456"
+  );
+  assert.equal(parsed.message, "I would like to visit.\nPlease send available times.");
+});
+
 test("contact submission rejects oversized, malicious HTML, and header injection input", () => {
   for (const submission of [
     { ...validSubmission, name: "<b>Aarav</b>" },
@@ -135,6 +146,104 @@ test("contact submission never reports success on provider failure", async () =>
       { statusCode: 503 }
     );
   }
+});
+
+test("failed contact delivery can be retried only after atomic acquisition", async () => {
+  const record = {
+    _id: "submission-1",
+    status: "failed",
+    idempotencyKeyHash: "key-hash",
+  };
+  const ContactSubmissionModel = {
+    findOne() {
+      return {
+        select() {
+          return this;
+        },
+        lean: async () => ({ _id: record._id, status: record.status }),
+      };
+    },
+    findOneAndUpdate(filter, update) {
+      if (record._id !== filter._id || record.status !== filter.status) {
+        return {
+          select() {
+            return this;
+          },
+          lean: async () => null,
+        };
+      }
+      record.status = update.$set.status;
+      return {
+        select() {
+          return this;
+        },
+        lean: async () => ({ _id: record._id }),
+      };
+    },
+    async updateOne(filter, update) {
+      if (record.status === filter.status) {
+        record.status = update.$set.status;
+        return { modifiedCount: 1 };
+      }
+      return { modifiedCount: 0 };
+    },
+  };
+  let sendCalls = 0;
+  const service = createContactService({
+    ContactSubmissionModel,
+    recipientEmail: "owner@example.test",
+    sendMessage: async () => {
+      sendCalls += 1;
+      return { status: "sent", delivered: true };
+    },
+  });
+  const submission = {
+    ...validSubmission,
+    idempotencyKeyHash: "key-hash",
+  };
+
+  assert.deepEqual(await service.submit(submission), { duplicate: false });
+  assert.equal(record.status, "sent");
+  assert.equal(sendCalls, 1);
+});
+
+test("a failed contact-submission claim never starts provider delivery", async () => {
+  let sendCalls = 0;
+  const ContactSubmissionModel = {
+    findOne() {
+      return {
+        select() {
+          return this;
+        },
+        lean: async () => ({ _id: "submission-1", status: "failed" }),
+      };
+    },
+    findOneAndUpdate() {
+      return {
+        select() {
+          return this;
+        },
+        lean: async () => null,
+      };
+    },
+  };
+  const service = createContactService({
+    ContactSubmissionModel,
+    recipientEmail: "owner@example.test",
+    sendMessage: async () => {
+      sendCalls += 1;
+      return { status: "sent", delivered: true };
+    },
+  });
+
+  await assert.rejects(
+    service.submit({
+      ...validSubmission,
+      idempotencyKeyHash: "key-hash",
+    }),
+    { statusCode: 409 }
+  );
+  assert.equal(sendCalls, 0);
 });
 
 test("contact submission requires server recipient configuration", async () => {

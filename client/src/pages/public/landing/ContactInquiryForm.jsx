@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Button, FormField } from '../../../components/ui'
+import { isValidPhoneNumber } from '../../../utils/phone'
 import {
   getContactSubmissionErrorMessage,
   mapContactSubmissionResponse,
+  createContactIdempotencyKey,
   submitContactMessage,
 } from '../../../services/contact.service'
 
@@ -17,8 +19,6 @@ const initialValues = {
 
 function validate(values) {
   const errors = {}
-  const digitCount = values.phone.replace(/\D/g, '').length
-
   if (values.fullName.trim().length < 2) {
     errors.fullName = 'Enter your name (at least 2 characters).'
   } else if (values.fullName.trim().length > 80) {
@@ -27,7 +27,7 @@ function validate(values) {
 
   if (
     values.phone &&
-    (!/^[+()\d\s-]+$/.test(values.phone) || digitCount < 7 || digitCount > 15)
+    !isValidPhoneNumber(values.phone)
   ) {
     errors.phone = 'Enter a valid phone number with 7 to 15 digits.'
   }
@@ -65,6 +65,7 @@ function ContactInquiryForm() {
   const [errors, setErrors] = useState({})
   const [feedback, setFeedback] = useState(null)
   const [submitting, setSubmitting] = useState(false)
+  const idempotencyRef = useRef(null)
 
   function updateField(event) {
     const { name, value } = event.target
@@ -88,15 +89,26 @@ function ContactInquiryForm() {
 
     setSubmitting(true)
     setFeedback(null)
+    const payload = {
+      name: values.fullName,
+      phone: values.phone,
+      email: values.email,
+      subject: values.subject,
+      message: values.message,
+    }
+    const payloadKey = JSON.stringify(payload)
 
     try {
-      const response = await submitContactMessage({
-        name: values.fullName,
-        phone: values.phone,
-        email: values.email,
-        subject: values.subject,
-        message: values.message,
-      })
+      if (idempotencyRef.current?.payloadKey !== payloadKey) {
+        idempotencyRef.current = {
+          payloadKey,
+          key: createContactIdempotencyKey(),
+        }
+      }
+      const response = await submitContactMessage(
+        payload,
+        idempotencyRef.current.key,
+      )
       const result = mapContactSubmissionResponse(response)
       setFeedback({
         type: 'success',
@@ -105,6 +117,7 @@ function ContactInquiryForm() {
           : 'Your message has been sent. We will get back to you soon.',
       })
       setValues(initialValues)
+      idempotencyRef.current = null
     } catch (error) {
       setFeedback({
         type: 'error',
@@ -151,7 +164,7 @@ function ContactInquiryForm() {
             type="tel"
             placeholder="+91 98765 43210"
             autoComplete="tel"
-            maxLength={24}
+            maxLength={20}
             value={values.phone}
             onChange={updateField}
             error={errors.phone}

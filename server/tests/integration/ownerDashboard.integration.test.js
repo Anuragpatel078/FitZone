@@ -18,12 +18,13 @@ import Payment from "../../models/Payment.js";
 import Trainer from "../../models/Trainer.js";
 import User from "../../models/User.js";
 import { testMongoConfig, assertSafeTestMongoUri } from "./testDatabaseConfig.js";
-import { hashPassword } from "../../utils/password.js";
+import { comparePassword, hashPassword } from "../../utils/password.js";
+import { getAvailableTestPort } from "./testPorts.js";
 
 const SERVER_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const CLIENT_ROOT = resolve(SERVER_ROOT, "..", "client");
-const API_PORT = 5000;
-const VITE_PORT = 5174;
+const API_PORT = await getAvailableTestPort();
+const VITE_PORT = await getAvailableTestPort([API_PORT]);
 const API_BASE_URL = `http://127.0.0.1:${API_PORT}/api/v1`;
 const BROWSER_BASE_URL = `http://127.0.0.1:${VITE_PORT}`;
 const ACCESS_COOKIE_NAME = "fitzone_owner_it_access";
@@ -78,7 +79,7 @@ const assertPortAvailable = async (port) => {
 
 const createIsolatedChildEnvironment = (
   tempDirectory,
-  clientUrl = "http://127.0.0.1:5173"
+  clientUrl = BROWSER_BASE_URL
 ) => {
   const environment = {};
 
@@ -97,7 +98,7 @@ const createIsolatedChildEnvironment = (
   environment.TEMP = tempDirectory;
   environment.TMP = tempDirectory;
   environment.NODE_OPTIONS = "";
-  environment.DOTENV_CONFIG_PATH = "";
+  environment.DOTENV_CONFIG_PATH = join(tempDirectory, "fitzone-test-no-env");
   environment.PORT = String(API_PORT);
   environment.CLIENT_URL = clientUrl;
   environment.NODE_ENV = "test";
@@ -156,7 +157,7 @@ const startVite = async (tempDirectory) => {
   environment.TEMP = tempDirectory;
   environment.TMP = tempDirectory;
   environment.NODE_OPTIONS = "";
-  environment.DOTENV_CONFIG_PATH = "";
+  environment.DOTENV_CONFIG_PATH = join(tempDirectory, "fitzone-test-no-env");
   environment.NODE_ENV = "development";
   environment.VITE_API_BASE_URL = `${API_BASE_URL}`;
 
@@ -674,6 +675,17 @@ const createFixture = async (runId) => {
 };
 
 const cleanupTrackedRecords = async () => {
+  // Include only API side effects tied to this run's fixture IDs.
+  const generatedNotifications = await Notification.find({
+    user: { $in: trackedIds.users },
+    gym: { $in: trackedIds.gyms },
+    sourceKey: { $in: trackedIds.attendance.flatMap((id) => [
+      `attendance-checkin:${id}`,
+      `owner-attendance-checkin:${id}`,
+    ]) },
+  }).select("_id").lean();
+  trackedIds.notifications.push(...generatedNotifications.map(({ _id }) => _id));
+
   const cleanupTargets = [
     [Invoice, trackedIds.invoices],
     [Payment, trackedIds.payments],
@@ -769,6 +781,17 @@ test("owner APIs integrate with the isolated MongoDB and actual Express server",
     );
 
     fixture = await createFixture(runId);
+    const storedOwner = await User.findById(fixture.ownerA._id)
+      .select("+password +failedLoginAttempts +lockUntil")
+      .lean();
+    assert.ok(storedOwner, "Owner integration fixture was persisted.");
+    assert.equal(storedOwner.isActive, true);
+    assert.equal(await comparePassword(TEST_PASSWORD, storedOwner.password), true);
+    assert.equal(storedOwner.failedLoginAttempts ?? 0, 0);
+    assert.ok(
+      !storedOwner.lockUntil || storedOwner.lockUntil <= new Date(),
+      "Owner integration fixture is not locked."
+    );
     apiProcess = startServer(
       tempDirectory,
       browserSignalPath ? BROWSER_BASE_URL : undefined

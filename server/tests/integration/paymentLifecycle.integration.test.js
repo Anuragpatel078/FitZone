@@ -9,18 +9,29 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import mongoose from "mongoose";
 import test from "node:test";
 import Gym from "../../models/Gym.js";
+import Invoice from "../../models/Invoice.js";
 import Membership from "../../models/Membership.js";
 import MembershipPlan from "../../models/MembershipPlan.js";
+import Notification from "../../models/Notification.js";
 import Payment from "../../models/Payment.js";
 import RazorpayWebhookEvent from "../../models/RazorpayWebhookEvent.js";
 import User from "../../models/User.js";
 import { hashPassword } from "../../utils/password.js";
 import { assertSafeTestMongoUri, testMongoConfig } from
   "./testDatabaseConfig.js";
+import { getAvailableTestPort } from "./testPorts.js";
+import {
+  assertSafeTestReplicaSetUri,
+  testReplicaSetConfig,
+} from "./testReplicaSetDatabaseConfig.js";
 
 const SERVER_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const API_PORT = 5000;
+const API_PORT = await getAvailableTestPort();
 const API_BASE_URL = `http://127.0.0.1:${API_PORT}/api/v1`;
+const useReplicaSet = process.env.FITZONE_PAYMENT_REPLICA_TEST === "1";
+const paymentMongoConfig = useReplicaSet
+  ? testReplicaSetConfig
+  : testMongoConfig;
 const ACCESS_COOKIE_NAME = "fitzone_payment_it_access";
 const CSRF_COOKIE_NAME = "fitzone_payment_it_csrf";
 const TEST_PASSWORD = "FitZone#PaymentIntegrationA9";
@@ -61,11 +72,11 @@ const createChildEnvironment = (tempDirectory, runId) => {
   environment.TEMP = tempDirectory;
   environment.TMP = tempDirectory;
   environment.NODE_OPTIONS = "";
-  environment.DOTENV_CONFIG_PATH = "";
+  environment.DOTENV_CONFIG_PATH = join(tempDirectory, "fitzone-test-no-env");
   environment.PORT = String(API_PORT);
   environment.CLIENT_URL = "http://127.0.0.1:5173";
   environment.NODE_ENV = "test";
-  environment.MONGODB_URI = testMongoConfig.uri;
+  environment.MONGODB_URI = paymentMongoConfig.uri;
   environment.JWT_ACCESS_SECRET =
     `${randomUUID().replaceAll("-", "")}${randomUUID().replaceAll("-", "")}`;
   environment.JWT_ACCESS_EXPIRES_IN = "30m";
@@ -230,6 +241,21 @@ const createCsrfSession = async (accessCookie) => {
 const sign = (secret, value) =>
   createHmac("sha256", secret).update(value).digest("hex");
 
+const verifyCheckoutPayment = ({ session, payment, paymentId }) =>
+  requestJson("/checkout/verify", {
+    method: "POST",
+    cookie: session.cookie,
+    csrfToken: session.token,
+    body: {
+      razorpay_order_id: payment.razorpayOrderId,
+      razorpay_payment_id: paymentId,
+      razorpay_signature: sign(
+        PAYMENT_KEY_SECRET,
+        `${payment.razorpayOrderId}|${paymentId}`
+      ),
+    },
+  });
+
 const sendWebhook = async ({
   eventId,
   secret,
@@ -268,22 +294,30 @@ test("checkout, webhook replay, and CMS publishing integrate with isolated Mongo
   const webhookSecret = `fitzone-webhook-${runId}`;
   const failedPaymentId = `pay_failed${emailSuffix}`;
   const capturedPaymentId = `pay_captured${emailSuffix}`;
+  const conflictPaymentId = `pay_conflict${emailSuffix}`;
   const failedEventId = `event_failed_${emailSuffix}`;
   const capturedEventId = `event_captured_${emailSuffix}`;
+  const conflictIdempotencyKey = `conflict_${emailSuffix}`;
   let tempDirectory;
   let apiProcess;
   let owner;
   let member;
+  let conflictMember;
   let gym;
   let plan;
 
-  assertSafeTestMongoUri(testMongoConfig.uri);
-  assert.deepEqual(testMongoConfig, {
-    uri: "mongodb://127.0.0.1:27018/fitzone_step1248_test",
-    host: "127.0.0.1",
-    port: 27018,
-    databaseName: "fitzone_step1248_test",
-  });
+  if (useReplicaSet) {
+    assertSafeTestReplicaSetUri(paymentMongoConfig.uri);
+    assert.deepEqual(paymentMongoConfig, testReplicaSetConfig);
+  } else {
+    assertSafeTestMongoUri(paymentMongoConfig.uri);
+    assert.deepEqual(paymentMongoConfig, {
+      uri: "mongodb://127.0.0.1:27018/fitzone_step1248_test",
+      host: "127.0.0.1",
+      port: 27018,
+      databaseName: "fitzone_step1248_test",
+    });
+  }
 
   try {
     await assertPortAvailable(API_PORT);
@@ -297,14 +331,14 @@ test("checkout, webhook replay, and CMS publishing integrate with isolated Mongo
       }
     }
 
-    await mongoose.connect(testMongoConfig.uri, {
+    await mongoose.connect(paymentMongoConfig.uri, {
       serverSelectionTimeoutMS: 5000,
       autoIndex: true,
     });
     await mongoose.connection.db.admin().command({ ping: 1 });
-    assert.equal(mongoose.connection.host, testMongoConfig.host);
-    assert.equal(Number(mongoose.connection.port), testMongoConfig.port);
-    assert.equal(mongoose.connection.db.databaseName, testMongoConfig.databaseName);
+    assert.equal(mongoose.connection.host, paymentMongoConfig.host);
+    assert.equal(Number(mongoose.connection.port), paymentMongoConfig.port);
+    assert.equal(mongoose.connection.db.databaseName, paymentMongoConfig.databaseName);
     assert.equal(
       await Gym.countDocuments(),
       0,
@@ -420,6 +454,23 @@ test("checkout, webhook replay, and CMS publishing integrate with isolated Mongo
       assert.equal(membership.user.toString(), member._id.toString());
       assert.equal(membership.status, "pending");
 
+      const agedAt = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000);
+      await Payment.collection.updateOne(
+        { _id: payment._id },
+        { $set: { createdAt: agedAt, updatedAt: agedAt } }
+      );
+      await Membership.collection.updateOne(
+        { _id: payment.membership },
+        {
+          $set: {
+            createdAt: agedAt,
+            startDate: agedAt,
+            endDate: new Date(agedAt.getTime() + 30 * 24 * 60 * 60 * 1000),
+            updatedAt: agedAt,
+          },
+        }
+      );
+
       const retry = await requestJson("/checkout/orders", {
         method: "POST",
         cookie: memberSession.cookie,
@@ -431,30 +482,72 @@ test("checkout, webhook replay, and CMS publishing integrate with isolated Mongo
       assert.equal(retry.payload.data.order.id, order.id);
       assert.equal(await Payment.countDocuments({ user: member._id }), 1);
       assert.equal(await Membership.countDocuments({ user: member._id }), 1);
+      assert.equal(
+        (await Payment.findById(payment._id).lean()).createdAt.getTime(),
+        agedAt.getTime(),
+        "Retrying an aged pending order must not silently replace its age or order."
+      );
+
+      const duplicateRequests = await Promise.all([
+        requestJson("/checkout/orders", {
+          method: "POST",
+          cookie: memberSession.cookie,
+          csrfToken: memberSession.token,
+          body: { planId: String(plan._id) },
+          headers: { "Idempotency-Key": idempotencyKey },
+        }),
+        requestJson("/checkout/orders", {
+          method: "POST",
+          cookie: memberSession.cookie,
+          csrfToken: memberSession.token,
+          body: { planId: String(plan._id) },
+          headers: { "Idempotency-Key": idempotencyKey },
+        }),
+      ]);
+      for (const duplicate of duplicateRequests) {
+        assertStatus(duplicate, 200);
+        assert.equal(duplicate.payload.data.order.id, order.id);
+      }
     });
 
-    await t.test("captured verification fails closed without Mongo transactions", async () => {
+    await t.test(
+      useReplicaSet
+        ? "payment transaction rolls back when invoice creation fails"
+        : "captured verification fails closed without Mongo transactions",
+      async () => {
       const payment = await Payment.findOne({
         user: member._id,
         idempotencyKey,
       }).lean();
       assert.ok(payment?.razorpayOrderId);
-      const signature = sign(
-        PAYMENT_KEY_SECRET,
-        `${payment.razorpayOrderId}|${capturedPaymentId}`
-      );
-      const verification = await requestJson("/checkout/verify", {
-        method: "POST",
-        cookie: memberSession.cookie,
-        csrfToken: memberSession.token,
-        body: {
-          razorpay_order_id: payment.razorpayOrderId,
-          razorpay_payment_id: capturedPaymentId,
-          razorpay_signature: signature,
-        },
-      });
+      let verification;
+      if (useReplicaSet) {
+        await MembershipPlan.collection.updateOne(
+          { _id: plan._id },
+          { $unset: { name: "" } }
+        );
+        try {
+          verification = await verifyCheckoutPayment({
+            session: memberSession,
+            payment,
+            paymentId: capturedPaymentId,
+          });
+        } finally {
+          await MembershipPlan.collection.updateOne(
+            { _id: plan._id },
+            { $set: { name: plan.name } }
+          );
+        }
+        assertStatus(verification, 409);
+      } else {
+        verification = await verifyCheckoutPayment({
+          session: memberSession,
+          payment,
+          paymentId: capturedPaymentId,
+        });
+        assertStatus(verification, 503);
+      }
 
-      assertStatus(verification, 503);
       const unchangedPayment = await Payment.findById(payment._id).lean();
       const unchangedMembership = await Membership.findById(
         payment.membership
@@ -462,6 +555,11 @@ test("checkout, webhook replay, and CMS publishing integrate with isolated Mongo
       assert.equal(unchangedPayment.status, "pending");
       assert.equal(unchangedPayment.razorpayPaymentId, undefined);
       assert.equal(unchangedMembership.status, "pending");
+      assert.equal(
+        await Invoice.countDocuments({ payment: payment._id }),
+        0,
+        "A failed payment transaction must not leave an invoice."
+      );
     });
 
     await t.test("failed webhook is persisted once and replay is idempotent", async () => {
@@ -507,38 +605,192 @@ test("checkout, webhook replay, and CMS publishing integrate with isolated Mongo
       assert.equal(unchangedMembership.status, "pending");
     });
 
-    await t.test("captured webhook remains retryable when transactions are unavailable", async () => {
+    await t.test(
+      useReplicaSet
+        ? "concurrent verification and webhook activate exactly once"
+        : "captured webhook remains retryable when transactions are unavailable",
+      async () => {
       const payment = await Payment.findOne({
         user: member._id,
         idempotencyKey,
       }).lean();
-      const result = await sendWebhook({
+      const webhookPayment = {
+        id: capturedPaymentId,
+        order_id: payment.razorpayOrderId,
+        amount: 12550,
+        currency: "INR",
+        status: "captured",
+        captured: true,
+      };
+
+      if (!useReplicaSet) {
+        const result = await sendWebhook({
+          eventId: capturedEventId,
+          secret: webhookSecret,
+          event: "payment.captured",
+          payment: webhookPayment,
+        });
+        assertStatus(result, 503);
+        assert.equal(
+          await RazorpayWebhookEvent.countDocuments({ eventId: capturedEventId }),
+          0
+        );
+        assert.equal(
+          (await Payment.findById(payment._id).lean()).status,
+          "pending"
+        );
+        assert.equal(
+          (await Membership.findById(payment.membership).lean()).status,
+          "pending"
+        );
+        return;
+      }
+
+      const activationWindowStart = Date.now();
+      const [verificationA, verificationB, webhook] = await Promise.all([
+        verifyCheckoutPayment({
+          session: memberSession,
+          payment,
+          paymentId: capturedPaymentId,
+        }),
+        verifyCheckoutPayment({
+          session: memberSession,
+          payment,
+          paymentId: capturedPaymentId,
+        }),
+        sendWebhook({
+          eventId: capturedEventId,
+          secret: webhookSecret,
+          event: "payment.captured",
+          payment: webhookPayment,
+        }),
+      ]);
+      const activationWindowEnd = Date.now();
+
+      assertStatus(verificationA, 200);
+      assertStatus(verificationB, 200);
+      assertStatus(webhook, 200);
+      assert.equal(
+        await RazorpayWebhookEvent.countDocuments({ eventId: capturedEventId }),
+        1
+      );
+
+      const completedPayment = await Payment.findById(payment._id)
+        .select("+razorpayPaymentId")
+        .lean();
+      const activeMembership = await Membership.findById(payment.membership)
+        .lean();
+      const invoices = await Invoice.find({ payment: payment._id }).lean();
+      assert.equal(completedPayment.status, "completed");
+      assert.equal(completedPayment.razorpayPaymentId, capturedPaymentId);
+      assert.equal(activeMembership.status, "active");
+      assert.ok(activeMembership.startDate.getTime() >= activationWindowStart);
+      assert.ok(activeMembership.startDate.getTime() <= activationWindowEnd);
+      assert.equal(
+        activeMembership.endDate.getTime() - activeMembership.startDate.getTime(),
+        30 * 24 * 60 * 60 * 1000
+      );
+      assert.equal(invoices.length, 1);
+      assert.equal(invoices[0].payment.toString(), payment._id.toString());
+      assert.equal(
+        verificationA.payload.data.invoiceNumber,
+        verificationB.payload.data.invoiceNumber
+      );
+
+      const duplicateWebhook = await sendWebhook({
         eventId: capturedEventId,
         secret: webhookSecret,
         event: "payment.captured",
-        payment: {
-          id: capturedPaymentId,
-          order_id: payment.razorpayOrderId,
-          amount: 12550,
-          currency: "INR",
-          status: "captured",
-          captured: true,
-        },
+        payment: webhookPayment,
       });
-      assertStatus(result, 503);
+      assertStatus(duplicateWebhook, 200);
+      assert.equal(duplicateWebhook.payload.data.replayed, true);
+      assert.equal(await Invoice.countDocuments({ payment: payment._id }), 1);
       assert.equal(
-        await RazorpayWebhookEvent.countDocuments({ eventId: capturedEventId }),
-        0
-      );
-      assert.equal(
-        (await Payment.findById(payment._id).lean()).status,
-        "pending"
-      );
-      assert.equal(
-        (await Membership.findById(payment.membership).lean()).status,
-        "pending"
+        await Invoice.countDocuments({ invoiceNumber: invoices[0].invoiceNumber }),
+        1
       );
     });
+
+    if (useReplicaSet) {
+      await t.test("overlapping membership is denied and captured conflict is recoverable", async () => {
+        const overlapCheckout = await requestJson("/checkout/orders", {
+          method: "POST",
+          cookie: memberSession.cookie,
+          csrfToken: memberSession.token,
+          body: { planId: String(plan._id) },
+          headers: { "Idempotency-Key": `overlap_${emailSuffix}` },
+        });
+        assertStatus(overlapCheckout, 409);
+        assert.equal(await Payment.countDocuments({ user: member._id }), 1);
+        assert.equal(await Membership.countDocuments({ user: member._id }), 1);
+
+        conflictMember = await User.create({
+          name: `Conflict test member ${emailSuffix.slice(0, 8)}`,
+          email: `conflict-member-${emailSuffix}@fitzone.test`,
+          password: await hashPassword(TEST_PASSWORD),
+          role: "user",
+          isActive: true,
+          emailVerified: true,
+          isEmailVerified: true,
+        });
+        const conflictAccess = await createSession(conflictMember.email);
+        const conflictSession = await createCsrfSession(conflictAccess);
+        const conflictOrder = await requestJson("/checkout/orders", {
+          method: "POST",
+          cookie: conflictSession.cookie,
+          csrfToken: conflictSession.token,
+          body: { planId: String(plan._id) },
+          headers: { "Idempotency-Key": conflictIdempotencyKey },
+        });
+        assertStatus(conflictOrder, 201);
+
+        const conflictPayment = await Payment.findOne({
+          user: conflictMember._id,
+          idempotencyKey: conflictIdempotencyKey,
+        }).lean();
+        const capturedMembershipStart = new Date(Date.now() - 24 * 60 * 60 * 1000);
+        await Membership.create({
+          user: conflictMember._id,
+          gym: gym._id,
+          membershipPlan: plan._id,
+          startDate: capturedMembershipStart,
+          endDate: new Date(capturedMembershipStart.getTime() + 30 * 24 * 60 * 60 * 1000),
+          status: "active",
+        });
+
+        const conflictVerification = await verifyCheckoutPayment({
+          session: conflictSession,
+          payment: conflictPayment,
+          paymentId: conflictPaymentId,
+        });
+        assertStatus(conflictVerification, 409);
+        assert.match(conflictVerification.payload.message, /Do not pay again/);
+
+        const preservedPayment = await Payment.findById(conflictPayment._id)
+          .select("+razorpayPaymentId +reconciliationRequired")
+          .lean();
+        const pendingMembership = await Membership.findById(
+          conflictPayment.membership
+        ).lean();
+        assert.equal(preservedPayment.status, "pending");
+        assert.equal(preservedPayment.razorpayPaymentId, conflictPaymentId);
+        assert.equal(preservedPayment.reconciliationRequired, true);
+        assert.equal(pendingMembership.status, "pending");
+        assert.equal(
+          await Invoice.countDocuments({ payment: conflictPayment._id }),
+          0
+        );
+
+        const retry = await verifyCheckoutPayment({
+          session: conflictSession,
+          payment: conflictPayment,
+          paymentId: conflictPaymentId,
+        });
+        assertStatus(retry, 409);
+        assert.match(retry.payload.message, /Do not pay again/);
+      });
+    }
 
     await t.test("published CMS content is public while draft edits stay private", async () => {
       const about = {
@@ -592,30 +844,42 @@ test("checkout, webhook replay, and CMS publishing integrate with isolated Mongo
     }
 
     if (mongoose.connection.readyState === 1) {
-      if (member) {
-        await runCleanup(async () => {
-          await Payment.deleteMany({ user: member._id, idempotencyKey });
-        });
-        if (gym && plan) {
-          await runCleanup(() => Membership.deleteMany({
-            user: member._id,
-            gym: gym._id,
-            membershipPlan: plan._id,
+        const fixtureUserIds = [member?._id, conflictMember?._id].filter(Boolean);
+        if (fixtureUserIds.length > 0) {
+          await runCleanup(async () => {
+            const ids = await Payment.distinct("_id", { user: { $in: fixtureUserIds } });
+            await Notification.deleteMany({
+              user: { $in: [owner?._id, ...fixtureUserIds].filter(Boolean) },
+              gym: gym?._id,
+              sourceKey: { $in: ids.flatMap((id) => [
+                `payment-completed:${id}`,
+                `owner-payment-completed:${id}`,
+              ]) },
+            });
+          });
+          await runCleanup(() => Invoice.deleteMany({
+            user: { $in: fixtureUserIds },
           }));
+          await runCleanup(() => Payment.deleteMany({
+            user: { $in: fixtureUserIds },
+          }));
+          await runCleanup(() => Membership.deleteMany({
+            user: { $in: fixtureUserIds },
+          }));
+          await runCleanup(() => User.deleteMany({
+            _id: { $in: [owner?._id, ...fixtureUserIds].filter(Boolean) },
+          }));
+        } else if (owner) {
+          await runCleanup(() => User.deleteOne({ _id: owner._id }));
         }
-      }
-      await runCleanup(() => RazorpayWebhookEvent.deleteMany({
-        eventId: { $in: [failedEventId, capturedEventId] },
-      }));
+        await runCleanup(() => RazorpayWebhookEvent.deleteMany({
+          eventId: { $in: [failedEventId, capturedEventId] },
+        }));
       if (plan) {
         await runCleanup(() => MembershipPlan.deleteOne({ _id: plan._id }));
       }
       if (gym) {
         await runCleanup(() => Gym.deleteOne({ _id: gym._id }));
-      }
-      const userIds = [owner?._id, member?._id].filter(Boolean);
-      if (userIds.length > 0) {
-        await runCleanup(() => User.deleteMany({ _id: { $in: userIds } }));
       }
     }
 

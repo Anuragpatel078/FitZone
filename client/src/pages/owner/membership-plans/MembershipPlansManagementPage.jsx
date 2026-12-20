@@ -1,5 +1,5 @@
 import { isPayablePrice } from '../../../utils/price'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   AlertCircle,
   Check,
@@ -27,6 +27,7 @@ import {
   isHistoricalMembershipPlanConflict,
 } from '../../../services/membershipPlansApiContract'
 import { ROUTES } from '../../../routes/routeConfig'
+import useModalAccessibility from '../../../hooks/useModalAccessibility'
 import './MembershipPlansManagementPage.css'
 
 const PAGE_SIZE = 12
@@ -106,6 +107,7 @@ const formatPrice = (price) => price.toLocaleString('en-IN', {
 })
 
 function MembershipPlansManagementPage() {
+  const editorDialogRef = useRef(null)
   const [page, setPage] = useState(1)
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
@@ -254,6 +256,8 @@ function MembershipPlansManagementPage() {
       setEditingPlanId(null)
     }
   }
+
+  useModalAccessibility(Boolean(editorMode), editorDialogRef, closeEditor)
 
   const handleFormChange = (event) => {
     const { name, value } = event.target
@@ -621,6 +625,7 @@ function MembershipPlansManagementPage() {
             aria-labelledby="owner-plan-modal-title"
             aria-modal="true"
             className="owner-plan-modal"
+            ref={editorDialogRef}
             role="dialog"
           >
             <header className="owner-plan-modal__header">

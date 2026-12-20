@@ -21,6 +21,7 @@ import {
 } from "./utils/rateLimitStore.js";
 import { getTrustedProxySetting } from "./utils/trustedProxy.js";
 import { isAllowedClientOrigin } from "./config/env.js";
+import noStoreMiddleware from "./middleware/noStore.middleware.js";
 import notFoundMiddleware from "./middleware/notFound.middleware.js";
 import errorMiddleware from "./middleware/error.middleware.js";
 import captureRazorpayWebhookRawBody from
@@ -65,6 +66,7 @@ morgan.token("redacted-url", (req) =>
 
 // Security middleware
 app.use(helmet());
+app.use("/api", noStoreMiddleware);
 
 // CORS configuration
 app.use(

@@ -213,6 +213,18 @@ export const ensurePaymentIndexes = async (
       priorMembershipIndex
       && !hasPendingMembershipIndexOptions(priorMembershipIndex)
     ) {
+      // Only the original plain lookup index is safe to replace and restore.
+      if (
+        priorMembershipIndex.name !== definition.options.name
+        || priorMembershipIndex.unique
+        || Object.keys(priorMembershipIndex).some(
+          (key) => !["v", "ns", "key", "name", "unique", "background"].includes(key)
+        )
+      ) {
+        throw new PaymentIndexProvisioningError(
+          "Unexpected payment membership index. Review the existing definition before migration."
+        );
+      }
       await definition.collection.dropIndex(priorMembershipIndex.name);
 
       try {

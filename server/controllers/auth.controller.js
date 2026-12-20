@@ -23,6 +23,7 @@ import {
 import { requireBody } from "../utils/authValidation.js";
 import env from "../config/env.js";
 import notificationService from "../services/notification.service.js";
+import { normalizePhoneNumber } from "../utils/phone.js";
 
 const cookieOptions = {
   httpOnly: true,
@@ -58,17 +59,19 @@ export const buildPasswordSecurityUpdate = (hashedPassword) => ({
 
 export const register = asyncHandler(async (req, res) => {
   const { name, email, password, phone } = requireBody(req);
+  const normalizedPhone = normalizePhoneNumber(phone);
 
   if (
     typeof name !== "string" ||
     !name.trim() ||
     typeof email !== "string" ||
     !email.trim() ||
-    typeof password !== "string"
+    typeof password !== "string" ||
+    !normalizedPhone
   ) {
     throw new ApiError(
       400,
-      "Name, email, and password are required."
+      "Name, email, password, and a valid phone number are required."
     );
   }
 
@@ -98,7 +101,7 @@ export const register = asyncHandler(async (req, res) => {
     name,
     email: normalizedEmail,
     password: hashedPassword,
-    phone,
+    phone: normalizedPhone,
     role: "user",
     isEmailVerified: false,
     emailVerificationTokenHash: verification.tokenHash,
@@ -164,7 +167,6 @@ export const login = asyncHandler(async (req, res) => {
     password,
     user?.password
   );
-
   if (!passwordMatches) {
     if (user) {
       const now = new Date();

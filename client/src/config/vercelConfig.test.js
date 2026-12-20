@@ -15,21 +15,14 @@ test('API and legacy uploads proxy to a fixed HTTPS Render host before the SPA f
     apiRewrites.map(({ source }) => source),
     ['/api/v1', '/api/v1/:path*'],
   )
-  assert.ok(
-    apiRewrites.every(
-      ({ destination }) =>
-        destination.startsWith('https://your-render-service.onrender.com/api/v1'),
-    ),
-  )
-  assert.ok(
-    config.rewrites.some(
-      ({ source, destination }) =>
-        source === '/uploads/:path*' &&
-        destination ===
-          'https://your-render-service.onrender.com/uploads/:path*',
-    ),
-  )
-  assert.equal(config.rewrites.at(-1).destination, '/index.html')
+  const origin = new URL(apiRewrites[0].destination).origin
+  assert.match(origin, /^https:\/\/[a-z0-9][a-z0-9-]*\.onrender\.com$/)
+  assert.deepEqual(config.rewrites, [
+    { source: '/api/v1', destination: origin + '/api/v1' },
+    { source: '/api/v1/:path*', destination: origin + '/api/v1/:path*' },
+    { source: '/uploads/:path*', destination: origin + '/uploads/:path*' },
+    { source: '/(.*)', destination: '/index.html' },
+  ])
   assert.ok(
     config.rewrites.every(({ destination }) => !destination.includes('*.' )),
   )
@@ -48,11 +41,13 @@ test('CSP uses same-origin API connections and retains Razorpay directives', () 
 
   assert.deepEqual(
     directives['connect-src'],
-    ["'self'", 'https://*.razorpay.com'],
+    ["'self'", 'https://api.razorpay.com', 'https://checkout.razorpay.com', 'https://lumberjack.razorpay.com'],
   )
-  assert.ok(directives['script-src'].includes('https://*.razorpay.com'))
-  assert.ok(directives['frame-src'].includes('https://*.razorpay.com'))
-  assert.ok(directives['form-action'].includes('https://*.razorpay.com'))
+  assert.deepEqual(directives['script-src'], ["'self'", 'https://checkout.razorpay.com'])
+  const frames = ['https://api.razorpay.com', 'https://checkout.razorpay.com']
+  assert.deepEqual(directives['frame-src'], frames)
+  assert.deepEqual(directives['form-action'], ["'self'", ...frames])
+  assert.ok(!csp.includes('*'))
   assert.deepEqual(directives['img-src'], [
     "'self'",
     'data:',
@@ -70,4 +65,13 @@ test('CSP uses same-origin API connections and retains Razorpay directives', () 
           key === 'x-vercel-enable-rewrite-caching' && value === '0',
       ),
   )
+})
+
+test('both API routes bypass proxy caching', () => {
+  for (const { source } of apiRewrites) {
+    const { headers } = config.headers.find((entry) => entry.source === source)
+    const values = Object.fromEntries(headers.map(({ key, value }) => [key, value]))
+    assert.equal(values['Cache-Control'], 'no-store')
+    assert.equal(values['x-vercel-enable-rewrite-caching'], '0')
+  }
 })

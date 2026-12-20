@@ -15,8 +15,9 @@ export const resolvePublicGymDetails = (contact, fallback) => {
 
   return {
     ...fallback,
-    ...(formattedAddress ? { address: formattedAddress } : {}),
-    ...(contact?.phone ? { phone: contact.phone } : {}),
-    ...(contact?.email ? { email: contact.email } : {}),
+    address: formattedAddress || null,
+    phone: contact?.phone || null,
+    email: contact?.email || null,
+    hours: null,
   }
 }

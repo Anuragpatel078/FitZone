@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom'
 import { ROUTES } from '../../../routes/routeConfig'
 
 function LandingFooter({ gym }) {
+  const contactDetails = [gym.address, gym.phone, gym.email].filter(Boolean)
+
   return (
     <footer className="landing-footer">
       <div className="landing-container landing-footer__grid">
@@ -28,9 +30,9 @@ function LandingFooter({ gym }) {
         </div>
         <div>
           <h3>Club info</h3>
-          <p>{gym.address}</p>
-          <p>{gym.phone}</p>
-          <p>{gym.email}</p>
+          {contactDetails.length > 0
+            ? contactDetails.map((detail) => <p key={detail}>{detail}</p>)
+            : <p>Contact details are not currently published.</p>}
         </div>
       </div>
     </footer>

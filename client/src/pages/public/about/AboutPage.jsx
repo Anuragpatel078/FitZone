@@ -28,6 +28,7 @@ function AboutPage() {
         <section className="landing-section">
           <div className="landing-container public-cms-content">
             <span className="landing-eyebrow">About the club</span>
+            <h1>{content?.about?.headline || 'About FITZONE'}</h1>
             {status === 'loading' ? (
               <p role="status">Loading published About content…</p>
             ) : status === 'error' ? (
@@ -37,7 +38,6 @@ function AboutPage() {
               </div>
             ) : content.about ? (
               <>
-                <h1>{content.about.headline}</h1>
                 <p className="public-cms-content__lead">{content.about.introduction}</p>
                 {content.about.description ? <p>{content.about.description}</p> : null}
                 {content.about.mission ? (

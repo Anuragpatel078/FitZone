@@ -826,7 +826,7 @@ function MembershipCheckoutPage() {
 
             <aside className="membership-checkout-summary">
               <header>
-                <span className="landing-eyebrow">INR billing preview</span>
+                <span className="landing-eyebrow">Membership payment</span>
                 <h2>Order summary</h2>
               </header>
               <div className="membership-checkout-summary__line">

@@ -29,6 +29,7 @@ import {
 } from '../../../services/settings.service'
 import { ROUTES } from '../../../routes/routeConfig'
 import './OwnerSettingsPage.css'
+import { isValidPhoneNumber } from '../../../utils/phone'
 
 const valueOrEmpty = (value) => value ?? ''
 
@@ -286,6 +287,11 @@ function OwnerSettingsPage() {
     event.preventDefault()
     setProfileErrors({})
     setProfileNotice(null)
+    if (profileDraft.phone && !isValidPhoneNumber(profileDraft.phone)) {
+      setProfileErrors({ phone: 'Enter a valid phone number with 7 to 15 digits.' })
+      setProfileNotice({ type: 'error', message: 'Please correct the highlighted fields.' })
+      return
+    }
     setIsSavingProfile(true)
 
     try {
@@ -712,7 +718,6 @@ function OwnerSettingsPage() {
                     error={gymErrors.facilities}
                     form="gym-settings-form"
                     formNoValidate
-                    value="facilities"
                     id="gym-facilities"
                     label="Facilities and amenities"
                     onChange={(event) => {
@@ -733,6 +738,7 @@ function OwnerSettingsPage() {
                     disabled={isSavingGym || isLoadingGym}
                     form="gym-settings-form"
                     type="submit"
+                    value="facilities"
                   >
                     {isSavingGym ? (
                       <LoaderCircle

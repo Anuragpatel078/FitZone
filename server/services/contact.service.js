@@ -29,10 +29,14 @@ export const createContactService = ({
     }
 
     if (existing?.status === "failed") {
-      await ContactSubmissionModel.findOneAndUpdate(
+      const claimed = await ContactSubmissionModel.findOneAndUpdate(
         { _id: existing._id, status: "failed" },
-        { $set: { status: "pending", recipient: recipientEmail } }
-      );
+        { $set: { status: "pending", recipient: recipientEmail } },
+        { returnDocument: "after" }
+      ).select("_id").lean();
+      if (!claimed) {
+        throw new ApiError(409, "This submission is already being processed.");
+      }
     } else {
       try {
         await ContactSubmissionModel.create({
@@ -58,33 +62,49 @@ export const createContactService = ({
       }
     }
 
-    const delivery = await sendMessage({
-      name: submission.name,
-      email: submission.email,
-      phone: submission.phone,
-      subject: submission.subject,
-      message: submission.message,
-    });
-
-    if (
-      !delivery
-      || delivery.delivered !== true
-      || delivery.status !== "sent"
-    ) {
-      await ContactSubmissionModel.updateOne(
-        { idempotencyKeyHash: submission.idempotencyKeyHash },
-        { $set: { status: "failed" } }
-      );
+    const markFailed = () => ContactSubmissionModel.updateOne(
+      { idempotencyKeyHash: submission.idempotencyKeyHash, status: "pending" },
+      { $set: { status: "failed" } }
+    );
+    let delivery;
+    try {
+      delivery = await sendMessage({
+        name: submission.name,
+        email: submission.email,
+        phone: submission.phone,
+        subject: submission.subject,
+        message: submission.message,
+      });
+    } catch {
+      await markFailed();
       throw new ApiError(
         503,
         "Your message could not be delivered. Please try again later."
       );
     }
 
-    await ContactSubmissionModel.updateOne(
-      { idempotencyKeyHash: submission.idempotencyKeyHash },
+    if (
+      !delivery
+      || delivery.delivered !== true
+      || delivery.status !== "sent"
+    ) {
+      await markFailed();
+      throw new ApiError(
+        503,
+        "Your message could not be delivered. Please try again later."
+      );
+    }
+
+    const sent = await ContactSubmissionModel.updateOne(
+      { idempotencyKeyHash: submission.idempotencyKeyHash, status: "pending" },
       { $set: { status: "sent" } }
     );
+    if ((sent.modifiedCount ?? sent.nModified) !== 1) {
+      throw new ApiError(
+        503,
+        "Your message delivery could not be confirmed. Please retry the same submission."
+      );
+    }
 
     return { duplicate: false };
   };

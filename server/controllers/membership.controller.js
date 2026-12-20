@@ -29,6 +29,6 @@ export const membershipUpdateUnavailable = (req, res) =>
     new ApiResponse(
       501,
       null,
-      "Membership updates are unavailable until a verified payment workflow is implemented."
+      "Membership changes are not supported through this endpoint."
     )
   );

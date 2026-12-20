@@ -1,6 +1,12 @@
 import dotenv from "dotenv";
 
-dotenv.config();
+const isTestProcess =
+  process.env.NODE_ENV === "test"
+  || process.env.NODE_TEST_CONTEXT !== undefined;
+
+if (!isTestProcess) {
+  dotenv.config();
+}
 
 const requiredEnvironmentVariables = [
   "PORT",
@@ -629,11 +635,12 @@ const validateEnvironment = () => {
   }
 
   if (
+    csrfCookieName === cookieName ||
     typeof csrfCookieName !== "string" ||
     !/^[A-Za-z0-9_-]+$/.test(csrfCookieName)
   ) {
     errors.push(
-      "CSRF_COOKIE_NAME must contain only letters, numbers, underscores, or hyphens."
+      "CSRF_COOKIE_NAME must differ from COOKIE_NAME and contain only letters, numbers, underscores, or hyphens."
     );
   }
 

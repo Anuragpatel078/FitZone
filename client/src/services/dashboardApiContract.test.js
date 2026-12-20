@@ -298,11 +298,11 @@ test('rendered owner dashboard handles a real mapped notification page and empty
   })
   try {
     const { OwnerDashboardView } = await server.ssrLoadModule('/src/pages/owner/OwnerDashboardPage.jsx')
-    const render = (notificationResult) => renderToStaticMarkup(h(MemoryRouter, {}, h(
+    const render = (notificationResult, props = {}) => renderToStaticMarkup(h(MemoryRouter, {}, h(
       OwnerDashboardView, {
         overview: mapDashboardOverviewResponse(dashboardResponse),
         loadStatus: 'success', filters: dashboardResponse.data.period,
-        gyms: [], notificationResult, mutation: {}, updateFilter() {},
+        gyms: [], notificationResult, mutation: {}, updateFilter() {}, ...props,
       },
     )))
     const rows = [{
@@ -321,6 +321,11 @@ test('rendered owner dashboard handles a real mapped notification page and empty
     assert.match(await load(), /You have no notifications/)
     assert.match(render({ status: 'loading' }), /Loading notifications/)
     assert.match(render({ status: 'error' }), /Notifications could not be loaded/)
+    const unavailable = { loadStatus: 'error', overview: null, loadError: new Error('Unavailable') }
+    assert.match(render({ status: 'loading' }, unavailable), /Try again/)
+    assert.doesNotMatch(render({ status: 'loading' }, {
+      ...unavailable, dateRangeError: 'Invalid range',
+    }), /Try again/)
   } finally {
     await server.close()
   }

@@ -1,10 +1,10 @@
 import ApiError from "../utils/ApiError.js";
 import { requireBody } from "../utils/authValidation.js";
+import { normalizePhoneNumber } from "../utils/phone.js";
 
 const PROFILE_FIELDS = new Set(["name", "phone", "profileImage"]);
 const PASSWORD_FIELDS = new Set(["currentPassword", "newPassword"]);
 const MAX_PROFILE_IMAGE_URL_LENGTH = 2048;
-const PHONE_PATTERN = /^\+?[0-9][0-9\s().-]*$/;
 const CONTROL_CHARACTER_PATTERN = /[\u0000-\u001f\u007f]/;
 
 const invalidBody = (message, field) =>
@@ -61,15 +61,8 @@ const validatePhone = (value) => {
     throw invalidBody("Phone must be a string or null.", "phone");
   }
 
-  const phone = value.trim();
-  const digitCount = phone.replace(/\D/g, "").length;
-
-  if (
-    phone.length > 20
-    || !PHONE_PATTERN.test(phone)
-    || digitCount < 7
-    || digitCount > 15
-  ) {
+  const phone = normalizePhoneNumber(value);
+  if (!phone) {
     throw invalidBody(
       "Enter a valid phone number with 7 to 15 digits.",
       "phone"

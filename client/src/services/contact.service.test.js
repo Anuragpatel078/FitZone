@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  createContactSubmissionService,
+  createContactIdempotencyKey,
   getContactSubmissionErrorMessage,
   mapContactSubmissionResponse,
+  submitContactMessage,
 } from './contact.service.js'
 
 test("contact success responses require submitted confirmation", () => {
@@ -42,4 +45,26 @@ test("contact failure states provide useful accessible guidance", () => {
     getContactSubmissionErrorMessage({ statusCode: 400 }),
     /check the details/i,
   )
+})
+
+test("contact retries accept a stable caller-owned idempotency key", async () => {
+  const key = createContactIdempotencyKey()
+  assert.match(key, /^[a-f\d]{32}$/i)
+  const requests = []
+  const service = createContactSubmissionService({
+    client: {
+      post: async (...args) => {
+        requests.push(args)
+        return { data: { submitted: true, duplicate: false } }
+      },
+    },
+    csrfRequest: (callback) => callback('csrf-test'),
+  })
+
+  await service.submit({ message: 'same content' }, key)
+  await service.submit({ message: 'same content' }, key)
+  assert.equal(requests.length, 2)
+  assert.equal(requests[0][2].headers['Idempotency-Key'], key)
+  assert.equal(requests[1][2].headers['Idempotency-Key'], key)
+  assert.equal(typeof submitContactMessage, 'function')
 })

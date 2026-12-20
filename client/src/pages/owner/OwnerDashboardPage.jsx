@@ -478,14 +478,14 @@ function OwnerDashboardPage() {
     <OwnerDashboardView
       {...{
         filters, gyms, updateFilter, overview, loadStatus, loadError,
-        setRetryCount, notificationResult, setNotificationPage, mutation,
+        dateRangeError, setRetryCount, notificationResult, setNotificationPage, mutation,
       }}
     />
   )
 }
 
 export function OwnerDashboardView({
-  filters, gyms, updateFilter, overview, loadStatus, loadError,
+  filters, gyms, updateFilter, overview, loadStatus, loadError, dateRangeError,
   setRetryCount, notificationResult, setNotificationPage, mutation,
 }) {
   const statistics = overview

@@ -5,7 +5,6 @@ import {
   CreditCard,
   Dumbbell,
   Globe,
-  Images,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -44,7 +43,12 @@ const navigationItems = [
     to: ROUTES.ownerMembershipPlans,
   },
   { label: 'Trainers', icon: Dumbbell, to: ROUTES.ownerTrainers },
-  { label: 'Facilities', icon: Building2 },
+  {
+    label: 'Facilities',
+    icon: Building2,
+    to: `${ROUTES.ownerCms}#cms-facilities`,
+    navigateToPage: true,
+  },
   {
     label: 'Attendance',
     icon: ClipboardCheck,
@@ -54,9 +58,10 @@ const navigationItems = [
     label: 'Payments & Revenue',
     icon: Wallet,
     href: '#revenue-analytics',
+    to: `${ROUTES.ownerDashboard}#revenue-analytics`,
+    navigateToPage: true,
   },
   { label: 'Website Content', icon: Globe, to: ROUTES.ownerCms },
-  { label: 'Media & Gallery', icon: Images },
   {
     label: 'Reports & Analytics',
     icon: BarChart3,
@@ -103,7 +108,10 @@ function SidebarNavigation({ activeItem, isDashboardRoute, onNavigate }) {
         const Icon = item.icon
         const isCurrent = item.label === activeItem
 
-        if (item.to && (!item.href || !isDashboardRoute)) {
+        if (
+          item.to
+          && (item.navigateToPage || !item.href || !isDashboardRoute)
+        ) {
           return (
             <Link
               aria-current={isCurrent ? 'location' : undefined}

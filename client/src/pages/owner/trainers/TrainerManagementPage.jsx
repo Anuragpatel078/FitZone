@@ -32,6 +32,7 @@ import {
 } from '../../../services/trainersApiContract'
 import { resolveMediaUrl } from '../../../services/mediaUrl'
 import { ROUTES } from '../../../routes/routeConfig'
+import useModalAccessibility from '../../../hooks/useModalAccessibility'
 import './TrainerManagementPage.css'
 
 const PAGE_SIZE = 12
@@ -468,6 +469,8 @@ const formatDate = (value) => {
 }
 
 function TrainerManagementPage() {
+  const editorDialogRef = useRef(null)
+  const confirmationDialogRef = useRef(null)
   const [page, setPage] = useState(1)
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
@@ -636,22 +639,12 @@ function TrainerManagementPage() {
     }
 
     const previousOverflow = document.body.style.overflow
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape' && !isSaving && !isUpdatingStatus) {
-        setEditorMode(null)
-        setEditingTrainerId('')
-        setConfirmationTrainer(null)
-      }
-    }
-
     document.body.style.overflow = 'hidden'
-    window.addEventListener('keydown', handleKeyDown)
 
     return () => {
       document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', handleKeyDown)
     }
-  }, [editorMode, confirmationTrainer, isSaving, isUpdatingStatus])
+  }, [editorMode, confirmationTrainer])
 
   const openCreateEditor = () => {
     setNotice(null)
@@ -679,6 +672,21 @@ function TrainerManagementPage() {
       setEditingTrainerId('')
     }
   }
+
+  useModalAccessibility(
+    Boolean(editorMode),
+    editorDialogRef,
+    closeEditor,
+  )
+  useModalAccessibility(
+    Boolean(confirmationTrainer),
+    confirmationDialogRef,
+    () => {
+      if (!isUpdatingStatus) {
+        setConfirmationTrainer(null)
+      }
+    },
+  )
 
   const handleFormChange = (event) => {
     const { name, value } = event.target
@@ -997,6 +1005,7 @@ function TrainerManagementPage() {
             aria-labelledby="owner-trainer-modal-title"
             aria-modal="true"
             className="owner-trainer-modal"
+            ref={editorDialogRef}
             role="dialog"
           >
             <header className="owner-trainer-modal__header">
@@ -1248,6 +1257,7 @@ function TrainerManagementPage() {
             aria-labelledby="owner-trainer-confirm-title"
             aria-modal="true"
             className="owner-trainer-confirm"
+            ref={confirmationDialogRef}
             role="alertdialog"
           >
             <span className="owner-trainer-eyebrow">Confirm status change</span>

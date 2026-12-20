@@ -612,7 +612,7 @@ export const createMediaService = ({
     const currentTime = new Date(now());
     const cutoff = new Date(currentTime.getTime() - normalizedAge);
 
-    const candidates = await MediaAssetModel.find({
+    const filter = {
       provider: "cloudinary",
       createdAt: { $lte: cutoff },
       $and: [
@@ -627,15 +627,32 @@ export const createMediaService = ({
           ],
         },
       ],
-    })
-      .select("_id owner provider url publicId lifecycle pendingWrites createdAt deletionLeaseUntil")
-      .sort({ createdAt: 1, _id: 1 })
-      .limit(normalizedBatch)
-      .lean();
+    };
+
+    // Keep the deletion budget independent of the number of referenced assets.
+    async function* candidates() {
+      let cursor;
+      while (true) {
+        const page = await MediaAssetModel.find(cursor ? {
+          ...filter,
+          $or: [
+            { createdAt: { $lt: cursor.createdAt } },
+            { createdAt: cursor.createdAt, _id: { $lt: cursor._id } },
+          ],
+        } : filter)
+          .select("_id owner provider url publicId lifecycle pendingWrites createdAt deletionLeaseUntil")
+          .sort({ createdAt: -1, _id: -1 })
+          .limit(normalizedBatch)
+          .lean();
+        yield* page;
+        cursor = page.at(-1);
+        if (page.length < normalizedBatch || !cursor?.createdAt) return;
+      }
+    }
 
     const report = {
       dryRun: dryRun === true,
-      examined: candidates.length,
+      examined: 0,
       eligible: 0,
       deleted: 0,
       referenced: 0,
@@ -644,7 +661,8 @@ export const createMediaService = ({
       assets: [],
     };
 
-    for (const asset of candidates) {
+    for await (const asset of candidates()) {
+      report.examined += 1;
       if (asset.lifecycle === "deleted") {
         report.skipped += 1;
         continue;
@@ -678,6 +696,7 @@ export const createMediaService = ({
       });
 
       if (dryRun === true) {
+        if (report.eligible >= normalizedBatch) break;
         continue;
       }
 
@@ -723,6 +742,7 @@ export const createMediaService = ({
           entry.outcome = "failed";
         }
       }
+      if (report.eligible >= normalizedBatch) break;
     }
 
     return report;

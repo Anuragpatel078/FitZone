@@ -4,6 +4,7 @@ import apiClient, { onSessionExpired } from './apiClient.js'
 
 test('API client keeps credentialed requests and the versioned base path', () => {
   assert.equal(apiClient.defaults.withCredentials, true)
+  assert.equal(apiClient.defaults.allowAbsoluteUrls, false)
   assert.match(apiClient.defaults.baseURL, /\/api\/v1$/)
   assert.equal(
     apiClient.getUri({ url: '/auth/login' }),

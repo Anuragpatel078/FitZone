@@ -195,7 +195,7 @@
 
 .landing-section__heading h2,
 .landing-about__intro h2,
-.landing-contact h2 {
+.landing-contact__title {
   margin-top: var(--space-gutter-sm);
   font-size: var(--text-headline-lg-mobile-size);
   line-height: var(--text-headline-lg-mobile-line-height);
@@ -623,7 +623,7 @@
 
   .landing-section__heading h2,
   .landing-about__intro h2,
-  .landing-contact h2 {
+  .landing-contact__title {
     font-size: var(--text-display-lg-size);
     line-height: var(--text-display-lg-line-height);
   }

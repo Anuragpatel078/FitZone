@@ -563,6 +563,42 @@ test("abandoned media dry-run reports old unreferenced assets without mutation",
   assert.equal(report.assets[0].outcome, "would-delete");
 });
 
+test("abandoned cleanup prioritizes newest candidates so old references do not block them", async () => {
+  const asset = {
+    _id: assetId,
+    provider: "cloudinary",
+    url: "https://cdn.test/newer-orphan.webp",
+    lifecycle: "active",
+    pendingWrites: 0,
+    createdAt: new Date("2025-01-01T00:00:00.000Z"),
+  };
+  let sortOrder;
+  const MediaAssetModel = {
+    find() {
+      return {
+        select() {
+          return this;
+        },
+        sort(order) {
+          sortOrder = order;
+          return this;
+        },
+        limit() {
+          return this;
+        },
+        lean: async () => [asset],
+      };
+    },
+  };
+  const service = createMediaService({
+    MediaAssetModel,
+    isReferenced: async () => false,
+  });
+
+  await service.runAbandonedCleanup({ dryRun: true, batchLimit: 1 });
+  assert.deepEqual(sortOrder, { createdAt: -1, _id: -1 });
+});
+
 test("abandoned media cleanup never deletes referenced or recent assets", async () => {
   const oldReferenced = {
     _id: "507f1f77bcf86cd799439013",
@@ -686,4 +722,33 @@ test("concurrent abandoned cleanup claims one asset once", async () => {
   assert.equal(cloudinaryCalls, 1);
   assert.equal(first.deleted + second.deleted, 1);
   assert.equal(store.asset.lifecycle, "deleted");
+});
+
+test("cleanup pages past a full referenced batch using the creation date and ID", async () => {
+  const createdAt = new Date("2020-01-01");
+  const pages = [];
+  const service = createMediaService({
+    MediaAssetModel: {
+      find(filter) {
+        pages.push(filter);
+        const id = pages.length === 1 ? "b" : "a";
+        return {
+          select() { return this; },
+          sort() { return this; },
+          limit(n) { assert.equal(n, 1); return this; },
+          lean: async () => [{ _id: id, url: id, lifecycle: "active", createdAt }],
+        };
+      },
+    },
+    isReferenced: async (url) => url === "b",
+  });
+  const result = await service.runAbandonedCleanup({ dryRun: true, batchLimit: 1 });
+  assert.equal(pages.length, 2);
+  assert.deepEqual(pages[1].$or, [
+    { createdAt: { $lt: createdAt } }, { createdAt, _id: { $lt: "b" } },
+  ]);
+  assert.equal(result.examined, 2);
+  assert.equal(result.referenced, 1);
+  assert.equal(result.eligible, 1);
+  assert.equal(result.deleted, 0);
 });

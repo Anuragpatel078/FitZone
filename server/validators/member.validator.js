@@ -1,5 +1,6 @@
 import ApiError from "../utils/ApiError.js";
 import { requireBody } from "../utils/authValidation.js";
+import { normalizePhoneNumber } from "../utils/phone.js";
 
 const allowedListQueryKeys = new Set([
   "page",
@@ -232,22 +233,18 @@ export const parseMemberProfileUpdate = (body) => {
   }
 
   if (Object.hasOwn(requestBody, "phone")) {
-    if (
-      requestBody.phone !== null &&
-      (
-        typeof requestBody.phone !== "string" ||
-        requestBody.phone.trim().length > 20
-      )
-    ) {
-      errors.push({
-        field: "phone",
-        message: "Must be a string of at most 20 characters or null.",
-      });
+    if (requestBody.phone === null || requestBody.phone === "") {
+      update.phone = null;
     } else {
-      update.phone =
-        typeof requestBody.phone === "string" && requestBody.phone.trim()
-          ? requestBody.phone.trim()
-          : null;
+      const phone = normalizePhoneNumber(requestBody.phone);
+      if (!phone) {
+        errors.push({
+          field: "phone",
+          message: "Enter a valid phone number with 7 to 15 digits.",
+        });
+      } else {
+        update.phone = phone;
+      }
     }
   }
 

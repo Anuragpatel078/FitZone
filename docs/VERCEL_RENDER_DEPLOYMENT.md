@@ -1,517 +1,187 @@
-# FITZONE Vercel and Render deployment
-
-This is the production deployment path for Vite on Vercel and Express on
-Render using their default provider domains. No deployment is performed by
-these instructions. Replace only the explicitly marked Render service
-placeholder after Render assigns the real service URL.
-
-## Architecture without a custom domain
-
-- Vercel hosts the static React/Vite frontend on its assigned `*.vercel.app`
-  domain.
-- Render runs the Express API on its assigned `*.onrender.com` domain.
-- The browser calls only the Vercel origin at `/api/v1`. Vercel's external
-  rewrite proxies that fixed path to Render, so the browser sees same-origin
-  requests and the existing `Secure`, `HttpOnly`, `SameSite=Strict` cookies
-  remain host-only on the Vercel domain.
-- Vercel also proxies `/uploads/...` to Render to preserve legacy local media
-  references while files still exist on the Render instance.
-- MongoDB Atlas stores application data; Render Key Value stores distributed
-  rate-limit counters. Cloudinary stores new public image uploads, Resend
-  delivers account email, and Razorpay handles checkout.
-
-The Render destination in [client/vercel.json](../client/vercel.json) is a
-deliberate placeholder: `your-render-service.onrender.com`. Vercel's
-`vercel.json` rewrite destination is static; it does not interpolate Vercel
-environment variables. After creating the Render Web Service, replace that
-hostname in all three proxy destinations with the exact service hostname
-shown by Render, preserving `https://` and the existing paths. Do not put an
-arbitrary request value in the destination or use a wildcard host. The
-placeholder must be replaced before deploying Vercel or the proxy will fail.
-
-An external rewrite acts as a reverse proxy and retains the browser-visible
-Vercel URL. The method, body, query string, request headers and upstream
-response headers (including `Set-Cookie`) are expected to pass through.
-Vercel documents external rewrites as reverse proxies; verify cookie receipt,
-CSRF, request bodies and query handling in a Vercel Preview deployment before
-production. The Render hostname remains publicly reachable directly; the
-proxy is not an authentication boundary and CORS is not a replacement for
-authentication.
-
-## Vercel frontend
-
-Create a Vercel project from this repository with **Root Directory** `client`,
-Vite preset, install command `npm ci`, build command `npm run build`, and
-output directory `dist`. The project-level
-[client/vercel.json](../client/vercel.json) routes `/api/v1` and
-`/api/v1/*` to Render before the SPA fallback, routes legacy `/uploads/*` to
-Render, and sends other paths to `index.html` for React Router navigation.
-API responses are marked `no-store` and external rewrite caching is disabled
-to prevent caching personalized responses.
-
-Set this non-secret, public build variable in Production and Preview:
-
-| Variable | Value | Secret? |
-| --- | --- | --- |
-| `VITE_API_BASE_URL` | `/api/v1` | No; it is embedded in browser code |
-
-Do not set a Render URL or credentials in a `VITE_*` variable. The client
-rejects external API URLs in production so requests cannot bypass the
-same-origin proxy. Production defaults to `/api/v1`, not localhost; local
-development retains `http://localhost:5000/api/v1`.
-The CSP keeps API connections same-origin (plus Razorpay's documented
-integration origins) and allows images only from the app, data/blob URLs,
-Googleusercontent for existing Stitch imagery, and Cloudinary for uploaded
-media. If a deliberately configured image uses another HTTPS host, review and
-allowlist that exact host before using it; do not broaden `img-src` to all
-HTTPS origins.
-
-Preview deployments use the same fixed rewrite target. For a Preview to use
-the production API, add its exact HTTPS Vercel origin to Render's optional
-`CLIENT_ALLOWED_ORIGINS` list. To isolate Preview, use a separate Vercel
-project/configuration whose rewrite points to a staging Render service and
-database: this project's static `vercel.json` cannot select different
-destinations by Vercel environment. Do not use a `*.vercel.app` CORS wildcard.
-Without an explicit exact-origin entry, Preview API calls are rejected by
-CORS.
-
-Vercel documentation:
-
-- [Vite framework](https://vercel.com/docs/frameworks/frontend/vite)
-- [Build configuration](https://vercel.com/docs/builds/configure-a-build)
-- [External rewrites](https://vercel.com/docs/routing/rewrites)
-- [Environment variables](https://vercel.com/docs/environment-variables)
-
-## Render API service
-
-Create a Render **Web Service** from the repository using the Node runtime.
-Set **Root Directory** to `server`, **Build Command** to `npm ci`, and
-**Start Command** to `npm start`. Set Render's `NODE_VERSION` runtime setting
-to a supported Node 24 release. Set the HTTP health-check path to
-`/api/v1/health/ready`.
-
-After service creation, copy its exact `https://<service>.onrender.com`
-hostname into the Vercel rewrite destinations as described above. Set
-`CLIENT_URL` on Render to the exact production Vercel origin, for example
-`https://<project>.vercel.app`, without a trailing slash or path. The app
-uses Render's injected `PORT` and binds to `0.0.0.0`; do not set a fixed port.
-`CLIENT_URL` also supplies the canonical link host for account emails.
-
-### Application environment variable reference
-
-Configure these only in the Render Web Service's Environment page or a
-protected environment group. Values below are formats/placeholders, not
-credentials. Never paste secrets into Vercel or commit them.
-
-| Variable | Required / platform | Secret? | Safe format / where obtained | Needed for |
-| --- | --- | --- | --- | --- |
-| `PORT` | Required at runtime; Render injects it | No | Use Render-provided integer; do not override | Startup |
-| `NODE_ENV` | Required; Render | No | `production` | Startup/security flags |
-| `CLIENT_URL` | Required; Render | No | Exact `https://<project>.vercel.app` origin from Vercel | Startup, CORS, email links |
-| `CLIENT_ALLOWED_ORIGINS` | Optional; Render | No | Comma-separated exact HTTPS origins; Vercel Preview URLs | Preview CORS only |
-| `MONGODB_URI` | Required; Render | **Yes** | Atlas-generated connection URI and least-privilege DB user | Startup/data |
-| `JWT_ACCESS_SECRET` | Required; Render | **Yes** | Random secret, at least 32 characters | Startup/authentication |
-| `JWT_ACCESS_EXPIRES_IN` | Required; Render | No | Duration such as `15m` | Startup/authentication |
-| `COOKIE_NAME` | Required; Render | No | Cookie identifier such as `fitzone_access_token` | Startup/authentication |
-| `CSRF_COOKIE_NAME` | Optional; Render | No | Cookie identifier; defaults to `fitzone_csrf_token` | CSRF |
-| `JWT_ISSUER` | Required; Render | No | Stable non-empty identifier | Startup/token validation |
-| `JWT_AUDIENCE` | Required; Render | No | Stable non-empty identifier | Startup/token validation |
-| `RATE_LIMIT_STORE` | Required in production; Render | No | `redis` | Startup/rate limiting |
-| `REDIS_URL` | Required in production; Render | No credentials; treat host as private | Credential-free `redis://` or `rediss://` URL from Render Key Value | Startup/rate limiting |
-| `REDIS_USERNAME` | Optional by client; required when Key Value auth requires it; Render | No | `default` for authenticated internal Key Value | Redis auth |
-| `REDIS_PASSWORD` | Required in production; Render | **Yes** | Render Key Value Internal Authentication password, 32+ characters | Startup/rate limiting |
-| `REDIS_CONNECT_TIMEOUT_MS` | Optional; Render | No | Positive integer; default `5000` | Redis connection |
-| `TRUST_PROXY_HOPS` | Optional; Render | No | `1` default; do not change without staging header verification | Client-IP rate-limit keys |
-| `MEDIA_STORAGE` | Required in production; Render | No | `cloudinary` | Startup/media |
-| `CLOUDINARY_CLOUD_NAME` | Required for production media; Render | No | Cloudinary dashboard cloud name | Startup/media |
-| `CLOUDINARY_API_KEY` | Required for production media; Render | No; keep server-side | Cloudinary dashboard API key | Startup/media |
-| `CLOUDINARY_API_SECRET` | Required for production media; Render | **Yes** | Cloudinary dashboard API secret | Startup/media |
-| `MEDIA_CLEANUP_MIN_AGE_MS` | Optional; Render/Cron | No | `2592000000` by default (30 days); minimum `3600000` | Abandoned media cleanup |
-| `MEDIA_CLEANUP_BATCH_LIMIT` | Optional; Render/Cron | No | `50` by default; maximum `500` | Abandoned media cleanup |
-| `EMAIL_PROVIDER` | Optional at startup; Render | No | `resend` to enable email; default `none` | Verification/reset email |
-| `RESEND_API_KEY` | Required when `EMAIL_PROVIDER=resend`; Render | **Yes** | Resend API key from its dashboard | Email delivery |
-| `EMAIL_FROM` | Required when email is enabled; Render | No | Verified sender, e.g. `FITZONE <no-reply@your-domain>` | Email delivery |
-| `EMAIL_REPLY_TO` | Optional; Render | No | Valid reply-to address | Email delivery |
-| `CONTACT_RECIPIENT_EMAIL` | Required when `EMAIL_PROVIDER=resend`; Render | No | Verified mailbox or team address that receives public contact forms | Contact form delivery |
-| `CONTACT_RATE_LIMIT_MAX` | Optional; Render | No | Positive integer; default `5` | Contact-form abuse protection |
-| `CONTACT_RATE_LIMIT_WINDOW_MS` | Optional; Render | No | Positive milliseconds; default `900000` | Contact-form abuse protection |
-| `RAZORPAY_KEY_ID` | Required with secret for checkout; Render | No; keep server-side | Razorpay test/live key ID | Checkout |
-| `RAZORPAY_KEY_SECRET` | Required with key ID for checkout; Render | **Yes** | Razorpay dashboard secret | Checkout/provider verification |
-| `RAZORPAY_WEBHOOK_SECRET` | Required for webhook verification; Render | **Yes** | Secret configured for the Razorpay webhook | Payment reconciliation |
-| `LOGIN_RATE_LIMIT_MAX` | Optional; Render | No | Positive integer; default `5` | Login rate limit |
-| `LOGIN_RATE_LIMIT_WINDOW_MS` | Optional; Render | No | Positive milliseconds; default `900000` | Login rate limit |
-| `REGISTRATION_RATE_LIMIT_MAX` | Optional; Render | No | Positive integer; default `5` | Registration rate limit |
-| `REGISTRATION_RATE_LIMIT_WINDOW_MS` | Optional; Render | No | Positive milliseconds; default `900000` | Registration rate limit |
-| `PASSWORD_RESET_RATE_LIMIT_MAX` | Optional; Render | No | Positive integer; default `3` | Password-reset rate limit |
-| `PASSWORD_RESET_RATE_LIMIT_WINDOW_MS` | Optional; Render | No | Positive milliseconds; default `900000` | Password-reset rate limit |
-| `ACCOUNT_LOCKOUT_THRESHOLD` | Optional; Render | No | Positive integer; default `10` | Account lockout |
-| `ACCOUNT_LOCKOUT_DURATION_MS` | Optional; Render | No | Positive milliseconds; default `900000` | Account lockout |
-
-`NODE_VERSION` is a Render runtime setting rather than an application
-variable. The application environment validator reads the variables in this
-table; browser-only Vite configuration is listed separately above.
-
-## Render Key Value / Redis
-
-Create a Render Key Value instance in the same Render region and workspace as
-the API. Render Key Value is Redis-protocol compatible (new instances use
-Valkey); the existing client uses Redis `EVAL`, `INCR`, `PEXPIRE`, and `DEL`
-commands. Prefer the internal URL to avoid external network exposure.
-
-Render Key Value does not require authentication for internal URLs by default.
-Enable **Internal Authentication** before using it for production rate limits.
-The authenticated internal URL includes credentials, but this application
-rejects credentials embedded in `REDIS_URL`: set the credential-free URL in
-`REDIS_URL`, and set the extracted username/password separately in
-`REDIS_USERNAME` and `REDIS_PASSWORD`. Keep the password in Render's secret
-environment-variable store. Check that the generated password satisfies the
-backend's 32-character production minimum.
-
-Render's internal connection URL uses `redis://` and does not provide TLS;
-authentication and the same-region private network protect that connection.
-Do not expose it to external clients.
-
-Use `rediss://` when connecting through Render's external TLS endpoint or
-another managed Redis endpoint requiring TLS. The application does not disable
-TLS certificate verification. External Render Key Value connections require
-external access to be enabled and IP-allowlisted; prefer the internal
-connection instead.
-
-Choose the `noeviction` memory policy so Redis reports write failures instead
-of evicting live rate-limit counters. The API fails closed with a generic 503
-when Redis operations fail. Rate-limit counters have expirations and are not
-business records, but a Key Value restart without persistence resets active
-windows. If that reset is unacceptable, choose a persistence mode supported by
-the selected plan and account for its recovery and restart behavior.
-
-Render Key Value documents:
-
-- [Connection URLs, authentication, and TLS](https://render.com/docs/key-value)
-- [Private networking and same-region services](https://render.com/docs/private-network)
-- [Memory policies and persistence](https://render.com/docs/key-value#configure-your-key-value-instance)
-
-## Resend sender and contact setup
-
-In Resend, create or select the API key that the backend will use and verify
-the sender domain before setting `EMAIL_PROVIDER=resend`. For a sender such as
-`no-reply@example.com`, the `example.com` domain must have the DNS records
-shown by Resend's domain setup page; the exact records depend on that
-provider account and cannot be inferred here. `EMAIL_FROM` must use the exact
-verified sender or a display-name form accepted by the backend, for example
-`FITZONE <no-reply@example.com>`.
-
-Set `CONTACT_RECIPIENT_EMAIL` to the server-side mailbox or team mailbox that
-should receive public contact submissions. This value is not derived from
-browser input and is not a Vite `VITE_*` variable. `EMAIL_REPLY_TO` is optional;
-the contact endpoint sets it to the submitter's validated email address so the
-receiving team can reply directly. If `EMAIL_PROVIDER=resend`, both the
-sender and contact recipient must be configured or Render startup validation
-rejects the configuration.
-
-Use Resend test mode or a non-production mailbox first. Verify sender domain
-DNS, API-key permissions, receiving inbox access, timeout behavior, and
-provider rejection handling in staging before production launch.
-
-## Cookies, CSRF, and CORS
-
-The browser contacts the Vercel origin for API calls, so browser-to-API
-requests are same-origin even though Vercel proxies them to Render. Axios
-continues to use `withCredentials: true`. Render's `CLIENT_URL` must be the
-exact production Vercel origin only: scheme and host, without a path, trailing
-slash, credentials, query, or fragment. Email links also use this canonical
-origin.
-
-Production access and CSRF cookies are `Secure`, `HttpOnly`, and
-`SameSite=Strict`; the API does not set a `Domain` attribute. The browser
-therefore stores the host-only cookie for the Vercel hostname that it contacted.
-The Vercel-to-Render proxy must preserve the upstream `Set-Cookie` response
-headers; verify this in Preview before enabling production login.
-
-The frontend obtains a CSRF token from `/api/v1/auth/csrf-token`; the token is
-returned in the JSON body while its cookie remains `HttpOnly`. Mutating
-authenticated requests send the same token in `X-CSRF-Token`. A same-origin
-proxy preserves this cookie/header flow without weakening cookie flags.
-
-Render permits the exact `CLIENT_URL` plus any exact origins in the optional
-`CLIENT_ALLOWED_ORIGINS` comma-separated list. Leave this list empty if only
-production should access the API. If Preview is needed, add only a stable,
-exact HTTPS Vercel preview origin or use an isolated staging Render service.
-Never allow `*.vercel.app`, `*`, or arbitrary origins. The old direct
-Vercel-to-Render browser architecture would have been cross-site for the
-default `vercel.app` and `onrender.com` domains and incompatible with
-`SameSite=Strict`; the proxy is why the defaults now work.
-
-## Proxy and client-IP verification
-
-Production defaults to one trusted hop; do not copy the old two-hop
-EC2/Nginx configuration. With Vercel's external rewrite in front of Render,
-the complete forwarded-header chain is provider-dependent. Keep
-`TRUST_PROXY_HOPS=1` until staging verifies the actual chain; never increase it
-based only on the number of named providers. Express must not trust an
-arbitrary leftmost client-supplied `X-Forwarded-For` entry.
-
-Vercel documents that external rewrites forward visitor-identification headers
-such as `X-Forwarded-For`, `X-Real-IP`, and `X-Forwarded-Host`. Render then
-adds its own service ingress. The final header overwrite/append behavior and
-resulting `req.ip` are **not verified for this deployment**. Before production,
-test the exact chain in staging using spoofed forwarded prefixes from multiple
-clients, and confirm the resulting rate-limit keys do not use attacker-chosen
-values. Do not expose a diagnostic endpoint or log raw forwarded headers. If
-the exact chain cannot be proven safe, treat IP limits as a coarse secondary
-control and do not increase proxy trust.
-
-References:
-
-- [Render Web Services: TLS termination and port binding](https://render.com/docs/web-services)
-- [Express: running behind proxies](https://expressjs.com/en/guide/behind-proxies.html)
-
-## Notification setup
-
-Notifications require no new provider or environment variable. They are stored
-in MongoDB and are scoped by the authenticated member or owner and, where
-applicable, by owned gym. Payment, invoice, attendance, and registration
-events use unique source keys so retries and duplicate webhooks do not create
-duplicate records.
-
-The notification indexes are created from the Mongoose models and should be
-included in normal application startup. No Redis or external queue is
-required. Notification creation is deliberately post-commit and
-failure-tolerant: an unavailable notification write is logged as a generic
-operational failure and does not roll back a completed payment or membership.
-Notification writes remain retryable/deduplicated through their source keys,
-but no background retry worker is configured; a database outage that lasts
-through the post-commit attempt may require a verification/webhook retry or
-manual reconciliation. This is a limitation, not silent success.
-
-Member APIs:
-
-- `GET /api/v1/member/notifications?page=1&limit=20`
-- `PATCH /api/v1/member/notifications/:notificationId/read`
-- `PATCH /api/v1/member/notifications/read-all`
-
-Owner APIs:
-
-- `GET /api/v1/dashboard/notifications?page=1&limit=20`
-- `PATCH /api/v1/dashboard/notifications/:notificationId/read`
-- `PATCH /api/v1/dashboard/notifications/read-all`
-
-All reads use the session identity and all mutations require CSRF. Owner
-records are limited to notifications for the owner or gyms the owner currently
-owns.
-
-## Abandoned media cleanup
-
-Automatic cleanup is an operational, script-only process. It is not exposed
-through an application or public API route. Run it from the Render Web Service
-shell or, preferably, from a separate Render Cron Job using the same repository,
-root directory `server`, build command `npm ci`, and command:
-
-```text
-npm run cleanup:media
-```
-
-For a one-time check, use `npm run cleanup:media -- --dry-run`. The dry-run
-reports eligible, referenced, failed, and skipped assets without changing
-MongoDB or calling Cloudinary. Add `--batch 50` and `--age-ms 2592000000` only
-when an explicit temporary override is required. The default age is 30 days
-and the default batch is 50 assets.
-
-Render environment variables:
-
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| `MEDIA_CLEANUP_MIN_AGE_MS` | Optional | Minimum Cloudinary asset age in milliseconds; default `2592000000` (30 days), minimum `3600000` |
-| `MEDIA_CLEANUP_BATCH_LIMIT` | Optional | Maximum assets examined per run; default `50`, maximum `500` |
-
-The cleanup job uses the existing Cloudinary credentials and MongoDB URI:
-`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, and
-`MONGODB_URI`. Cloudinary credentials remain server-only secrets.
-
-Before enabling a schedule:
-
-1. Deploy and verify uploads and assignments.
-2. Run the dry-run during a low-risk maintenance window and review its counts.
-3. Confirm no referenced asset is reported eligible.
-4. Run a small live batch with `npm run cleanup:media -- --batch 10`.
-5. Verify old registry records become `deleted` and Cloudinary delivery no
-   longer expects them.
-6. Then enable a weekly Render Cron Job, beginning with one small batch.
-
-Candidates must be older than the configured threshold, have zero pending
-assignment writes, and be active or in an expired deletion lease. Candidate
-reference checks include users, trainers, gyms, CMS draft/published content,
-gym logos and covers. Any still-referenced record is retained. Deletion claims
-lease the registry row for one minute, so concurrent cleanup workers cannot
-double-delete or assign a deleting asset.
-
-If Cloudinary deletion fails or the registry update fails, the asset remains
-in a retryable `deleting` state with an expired/short lease. Re-run the same
-job after confirming Cloudinary credentials and connectivity. Reconciliation
-calls Cloudinary only after the registry claim and reference re-check succeed.
-Deleted registry tombstones are retained and excluded from future candidate
-queries.
-
-Do not remove the cron job or use a shorter-than-24-hour threshold until the
-operator has verified reference coverage and backup recovery procedures.
-
-## Media storage
-
-New uploads use an authenticated, CSRF-protected API endpoint. The server
-accepts JPEG, PNG, and WebP files up to 5 MiB, validates and decodes the image,
-resizes it to fit within 2,000 pixels, re-encodes it as WebP, and stores it in
-Cloudinary. Cloudinary `secure_url` and `public_id` are kept in the backend
-media registry; existing profile, gym, trainer, and CMS image fields remain
-plain URL strings, so their API response contracts are unchanged. Existing
-HTTPS URLs remain accepted by the API contract. Browser rendering is still
-restricted by the Vercel CSP to same-origin, Googleusercontent, and
-Cloudinary; other external hosts require a reviewed exact CSP entry.
-
-Set `MEDIA_STORAGE=cloudinary` and the three Cloudinary variables on the
-Render API service only. Never set them as Vercel variables or `VITE_*`
-values. Local Node development defaults to `MEDIA_STORAGE=local`; new local
-images are written under `server/uploads`, and the Vite dev server proxies
-legacy `/uploads/...` requests to the API. Compose keeps its shared uploads
-volume and Nginx static route for legacy/self-hosted files, while new Compose
-uploads use Cloudinary.
-
-Existing `/uploads/...` values are not rewritten or deleted automatically.
-The Vercel `/uploads/:path*` rewrite proxies those paths to Render, preserving
-compatibility only while the matching file is present there. Render Web
-Services have ephemeral local storage, so before moving any remaining legacy
-paths to Render:
-
-1. Inventory all `/uploads/...` values in profile, gym, trainer, and CMS image
-   fields, including both CMS draft and published content.
-2. Back up the database and legacy uploads volume. Match each URL to its file
-   and confirm the image before migration; do not fetch arbitrary URLs from the
-   database on the server.
-3. Upload each confirmed file through the authenticated FITZONE image upload
-   flow, then replace the exact old URL using the existing owner/member
-   settings or CMS flow. Publish CMS sections only when intended.
-4. Verify public pages and member/owner profiles on the Vercel domain. Keep the
-   legacy volume backup until all references are migrated and rollback is no
-   longer needed.
-
-Replacing or clearing an image only removes a registered stored image when no
-User, Trainer, Gym, CMS draft, or CMS published field still references its URL.
-Direct deletion similarly returns a conflict while the image remains in use.
-
-## Known feature completion boundaries
-
-The existing public membership, member/owner management, trainer, attendance,
-CMS publication, payment verification, and media API flows are implemented in
-the repository and covered by local unit/contract tests. Those tests do not
-verify live Atlas, Redis, Resend, Razorpay, Cloudinary, or Vercel behavior.
-
-The following are not complete end-to-end features and must not be presented
-as working until implemented and tested:
-
-- The public contact inquiry form validates fields locally but does not submit
-  or deliver a message. The UI explicitly warns that nothing is sent.
-- Payment verification and webhook reconciliation issue one invoice
-  transactionally with membership activation. Members and gym owners can view
-  invoices within their authorization scope and use the print view to save a
-  PDF. Server-generated PDFs are not implemented. Invoice numbering is unique
-  but random/non-sequential, and tax/discount calculation is not configured;
-  owners must confirm jurisdictional invoice requirements, legal billing
-  details, and tax treatment with an accountant before live billing.
-- Member notifications can be listed, but the reviewed application has no
-  operational notification producer or mark-as-read endpoint.
-- An uploaded media asset can remain registered if a user abandons a form
-  before saving it. The API prevents deletion while referenced, but no
-  automatic abandoned-upload sweeper exists; monitor and clean up only through
-  the authorized media lifecycle after verifying references.
-
-## Ordered deployment guide
-
-`/api/v1/health/ready` returns 200 only when MongoDB and the rate-limit store
-are ready, and returns a generic 503 otherwise. Configure it as Render's HTTP
-health-check path; failed readiness prevents a new instance from receiving
-traffic and can cause unhealthy instances to be restarted. Do not use the
-liveness endpoint `/api/v1/health` as the deployment readiness check.
-
-1. **MongoDB Atlas:** create a database and least-privilege application user.
-   Confirm backups and a tested restore path. Use the Atlas-generated SRV URI
-   for a replica set because payment activation uses transactions. Defer
-   network access rules until the Render service exists; do not use a broad
-   `0.0.0.0/0` rule as a shortcut.
-2. **Payment indexes:** before enabling payments, back up the database, check
-   for duplicate/conflicting records, then run `npm run ensure:payment-indexes`
-   from `server` against the intended database with an authorized operator.
-   The command verifies transaction topology and provisions unique checkout,
-   webhook, and invoice indexes. Do not run it against production until
-   backups, duplicate review, permissions, and a maintenance window are
-   confirmed. It is not run automatically by startup.
-3. **Render Key Value:** create it in the same region as the Web Service,
-   enable Internal Authentication, and configure `noeviction`. Set
-   credential-free `REDIS_URL`, `REDIS_USERNAME`, and `REDIS_PASSWORD`
-   separately on the Web Service. Persistence affects active rate-limit
-   windows; it is not application data.
-4. **Render Web Service:** create a Node Web Service with root `server`, build
-   `npm ci`, start `npm start`, Node 24, and health check
-   `/api/v1/health/ready`. Let Render supply `PORT`, then verify the current
-   outbound IP options for your Render plan and allow the necessary egress
-   range(s) in Atlas. If the plan cannot support the required allowlisting,
-   select an appropriate network option before proceeding; do not open Atlas
-   to `0.0.0.0/0`.
-5. **Obtain the real Render URL:** copy the service hostname shown in Render.
-6. **Create the Vercel project:** set root `client`, Vite preset, install
-    `npm ci`, build `npm run build`, and output `dist`. Record its exact
-    production `*.vercel.app` origin for Render's `CLIENT_URL`. Do not enable
-    production traffic before the proxy destination is replaced.
-7. In [client/vercel.json](../client/vercel.json), replace
-   `your-render-service.onrender.com` in each of the three proxy destinations
-   with that hostname. Keep `https://`, the `/api/v1` and `/uploads` paths,
-   and do not add a trailing slash. This is the required placeholder
-   replacement; no service URL is prefilled or guessed here.
-8. **Configure Render variables:** set `NODE_ENV=production`,
-   `CLIENT_URL` to the exact Vercel production origin, `MONGODB_URI`, strong
-   JWT settings, `RATE_LIMIT_STORE=redis`, Redis credentials, and
-   Cloudinary settings. Add exact Preview origins only if intentionally
-   supported.
-9. **Vercel variables:** set `VITE_API_BASE_URL=/api/v1` for Production and
-   Preview. This is a public path, not a secret. The Render URL belongs only
-   in `vercel.json`, never in a `VITE_*` setting.
-10. **Deploy and verify:** deploy the Render service and Vercel frontend, then
-    verify `/api/v1/health` through the Vercel origin. Confirm readiness in
-    Render and that nested SPA routes refresh correctly.
-11. **Preview verification:** use a stable Preview origin and an isolated
-   staging database/service when possible. Add only its exact origin to
-   `CLIENT_ALLOWED_ORIGINS`. Verify API response caching is disabled and
-   direct SPA route refresh works.
-12. **Authentication verification:** in a browser, check registration, email
-    verification, login, logout, CSRF token acquisition and a protected
-    mutation. Confirm the access and CSRF `Set-Cookie` flags are
-    `Secure; HttpOnly; SameSite=Strict`, cookies belong to the Vercel host,
-    and no cookie/header disappears across the rewrite.
-13. **Cloudinary:** create/configure the account and set its server-side
-    cloud name, API key, and API secret in Render. Test upload, replacement,
-    deletion, and public delivery in staging. Back up and manually migrate any
-    legacy `/uploads` references; see [Media storage](#media-storage).
-14. **Resend:** verify the sender domain and its DNS records, then set the
-    Resend key and sender on Render. Add `CONTACT_RECIPIENT_EMAIL` for the
-    verified mailbox or team address that receives public contact forms.
-    Verify the receiving address as required by the mailbox provider and test
-    verification, password-reset, and contact messages using non-production
-    accounts. The browser never supplies or changes the recipient.
-15. **Razorpay test mode:** set the test key pair and webhook secret on Render,
-    configure the webhook URL as
-    `https://<render-service>.onrender.com/api/v1/webhooks/razorpay`, and test
-    signature validation, duplicate delivery, reconciliation, and membership
-    activation.
-16. **Production gate:** do not enable live payments until Atlas backups,
-    index provisioning, Redis failure behavior, client-IP forwarding, cookie
-    and CSRF behavior, email, Cloudinary, webhook delivery, recovery, and
-    rollback have passed staging checks.
-
-Vercel and Render support rollback to earlier successful deployments. A code
-rollback does not restore MongoDB data, rotate changed secrets back, or
-automatically undo external provider configuration. Use backward-compatible
-database changes, maintain tested Atlas backups/restore procedures, and track
-the active Vercel deployment, Render deploy, environment changes, and webhook
-configuration together. Render's rollback behavior and deploy health checks
-are documented at [Rollbacks](https://render.com/docs/rollbacks) and
-[Health Checks](https://render.com/docs/health-checks).
+# Deploy FITZONE on Vercel and Render
+
+Use the provider-assigned `vercel.app` and `onrender.com` addresses. The website needs no custom domain. A verified **email sender** is a separate requirement for sending to other people.
+
+Start with an isolated staging project, database, cache, Cloudinary product environment and Razorpay Test Mode. The [environment reference](ENVIRONMENT_VARIABLES.md) includes copyable templates. Work through the [release checklist](DEPLOYMENT_CHECKLIST.md) in order. A working local build does not certify any hosted provider.
+
+## What is ready in the repository
+
+- Vite builds the React application. Same-origin browser requests go to `/api/v1`. Vercel forwards them to one fixed server, then falls back to the SPA for other page routes. The API sets `Cache-Control: no-store` before parsing or rate limiting. Both API rewrite rules also request no caching.
+- Express binds `0.0.0.0` on Render's injected `PORT`. Startup connects the rate-limit store and MongoDB before listening. `SIGTERM` and `SIGINT` stop new requests, allow connections to drain, force remaining connections closed after 25 seconds if needed and disconnect both clients. Check this during a staging restart.
+- The owner setup script, payment index utility, contact delivery, recipient-only notifications, CMS, transactional payment verification and image cleanup are in the server. Nothing in this guide deploys automatically.
+- One public gym is supported. Do not create another to test this installation. The owner portal is login-only.
+
+## Dashboard settings at a glance
+
+| Service | Choose | Set |
+|---|---|---|
+| Render Web Service | Git repo, Node runtime, root `server` | Build `npm ci`, start `npm start`, health path `/api/v1/health/ready`, supported Node 24 patch, injected port |
+| Vercel | Same repo, Vite preset, root `client` | Install `npm ci`, build `npm run build`, output `dist`, Node 24.x, `VITE_API_BASE_URL=/api/v1` |
+| Atlas | A transaction-capable cluster and dedicated named database | Database user scoped to this database, restricted IP access, TLS, backups |
+| Render Key Value | Same workspace and region as API | Enable internal authentication, choose `noeviction`, prefer the private endpoint |
+| Cloudinary | Isolated product environment | Server API key and secret with upload and deletion access, cloud name |
+| Resend | Sending API key and authorized From address | Gym mailbox for contact, optional monitored reply address |
+| Razorpay | Test Mode | Test key pair, separate webhook signing secret, captured and failed payment events |
+
+## Ordered installation
+
+### 1. Prepare the Git repository
+
+Review `git status --short` and `git diff --check`. Verify that `git ls-files client/package.json client/package-lock.json server/package.json server/package-lock.json client/vercel.json` lists all five files. Include reviewed new JS, tests and docs when you prepare the deployment revision. Keep real environment files, uploads, node_modules and build output out of Git. Make that reviewed revision available to both hosts. Their builds read Git, not an uncommitted workstation. Use the same revision on both hosts. Check the lockfiles with `npm ci` in clean checkouts of each directory.
+
+### 2. Create Atlas and a database user
+
+Create a staging cluster in Atlas near the Render region. Select a replica set or supported sharded deployment with transactions. Pick a dedicated database name such as `fitzone_stage`. Collections are created at initialization. Create a **database user**, separate from Atlas dashboard access, with read/write and required collection/index permissions scoped to that database. Scope any extra migration privileges to the maintenance window. In Connect → Drivers choose Node.js and copy the SRV URI privately. Insert the actual database name before the query, percent-encode username and password components, and retain TLS. Check backups and restore access. See [Atlas connections](https://www.mongodb.com/docs/atlas/connect-to-database-deployment/).
+
+### 3. Configure database networking
+
+Set up the Atlas project IP access list. Allow a temporary trusted administrative IP only if needed. Finish the API allowlist at step 10 when Render shows outbound ranges. Avoid unrestricted access. If using an independent Cron Job, allow its outbound ranges too. Shared Render ranges make the database credential and its narrow scope particularly important.
+
+### 4. Create Render Key Value
+
+In the Render Dashboard choose New → Key Value. Pick the same workspace and region as the API. In Connections enable **Internal Authentication** before attaching clients. Select `noeviction` so limit counters are not silently evicted. Review availability, persistence and memory alerts. A cache reset resets IP counters. Account locks persist in MongoDB. See [Render Key Value](https://render.com/docs/key-value).
+
+### 5. Obtain Redis settings
+
+In Connect select Internal. Split the supplied authenticated URL privately. Keep its actual scheme, host, port and database in `REDIS_URL`. Append `/0` when the URL lacks a path. Put the decoded ACL user, often `default`, in `REDIS_USERNAME` and the decoded password in `REDIS_PASSWORD`. Do not paste userinfo into the URL. Require a provider-issued password of at least 32 characters. If the provider value fails validation, use a compatible authenticated endpoint. Never pad a password or lower validation.
+
+An internal `redis://` connection uses the private network without transport TLS. If TLS is required use a supported `rediss://` endpoint, such as Render's external connection restricted to the service egress IPs. Preserve certificate verification. Never send credentials over public plaintext Redis. Select `RATE_LIMIT_STORE=redis`. Production refuses in-memory limits. Staged checks must include a shared counter across processes, restart, connection failure and recovery.
+
+### 6. Configure Cloudinary
+
+Create or select an isolated product environment. Copy the cloud name, API key and matching secret from [Cloudinary API settings](https://cloudinary.com/documentation/node_integration) into Render. Choose `MEDIA_STORAGE=cloudinary`. The API processes JPEG, PNG and WebP images and stores WebP under `fitzone/<NODE_ENV>/images`. Use distinct staging credentials because hosted staging also uses production mode. Test upload, replacement, retained references and final removal. Follow [legacy migration and cleanup](#legacy-migration-and-cleanup) before retiring any existing storage.
+
+### 7. Configure Resend
+
+Create a sending key and verify an existing domain or subdomain you control in [Resend Domains](https://resend.com/docs/dashboard/domains/introduction). Add the requested DNS records, verify them and select a sender on that domain. An assigned Vercel site address supplies no such DNS control. Set `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, `EMAIL_FROM` and `CONTACT_RECIPIENT_EMAIL`. A valid `EMAIL_REPLY_TO` is optional. Contact mail goes to the configured inbox with the visitor as reply address.
+
+For a private smoke test, [Resend's testing domain](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain) permits only the Resend account's own mailbox. Use `onboarding@resend.dev` as the test sender, that mailbox as the contact recipient and only that mailbox for the registration and reset test. Use an authorized sender and controlled recipients for broader staging. Provider acceptance does not prove inbox delivery. Check inbox, bounce logs, link origin and token expiry.
+
+With `EMAIL_PROVIDER=none` no mail is sent. A member can register but remains unverified and cannot use protected member features or purchase. Registration reports an unavailable delivery. Resend and forgot-password responses remain generic to avoid account enumeration. Contact delivery reports failure. Do not set verification flags manually to simulate delivery.
+
+### 8. Prepare Razorpay Test Mode
+
+Use Razorpay Dashboard → Test Mode → API Keys. Generate the test pair, save the secret securely and confirm the ID starts with `rzp_test_`. Generate a different random webhook signing secret. Keep all three in the server secret store. Do not configure live keys. Review [Standard Checkout](https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps/) and [webhook setup](https://razorpay.com/docs/webhooks/setup-edit-payments/). Keep the three settings unset together on first boot if index preparation is pending.
+
+### 9. Create the Render Web Service
+
+Choose New → Web Service, connect the reviewed repo and select the intended branch. Use the settings table above. Choose the same region as Key Value, use a plan with the required availability and private terminal access or arrange the trusted terminal in step 17. Set a supported exact Node 24 patch via Render `NODE_VERSION`, for example `24.24.0`. Confirm what the build actually uses. Leave `PORT` to Render. Keep auto-deploy disabled during coordinated setup. A provider-triggered initial build can fail validation before the remaining settings exist. Do not direct users to that build. See [Render Web Services](https://render.com/docs/web-services), [Node versions](https://render.com/docs/node-version) and [deploy controls](https://render.com/docs/deploys).
+
+### 10. Copy the assigned Render hostname
+
+Copy just the host from the service URL, with no scheme, path or trailing slash. In Render → service → Connect → Outbound copy every listed CIDR into the Atlas IP access list. Confirm network and database access before continuing. See [Render outbound IPs](https://render.com/docs/outbound-ip-addresses).
+
+### 11. Reserve the Vercel project URL
+
+Create or reserve the project in the Vercel team using a project without automatic Git deployment until step 16. An empty project can be created with `vercel project create <name>` from the [Vercel CLI](https://vercel.com/docs/cli/project). Use the actual stable production domain shown in Settings → Domains. If it needs to be assigned, use the available provider-assigned `vercel.app` domain for this project. Do not assume the hostname from the Git name or use a transient preview URL. Avoid exposing the placeholder build. Connect the Git repo only when the reviewed configuration is ready. See [Vercel projects](https://vercel.com/docs/projects/managing-projects).
+
+### 12. Configure the frontend origin on Render
+
+Set `CLIENT_URL=https://<actual-vercel-host>` with no trailing slash. It is the canonical CORS and email link origin. Leave `CLIENT_ALLOWED_ORIGINS` empty unless another exact trusted HTTPS origin is necessary. Avoid wildcard preview origins. A static rewrite points previews to the same backend. Use a separate staging project and isolated API, database and credentials for preview testing. CORS cannot isolate a backend from all non-browser clients.
+
+### 13. Complete the Render environment
+
+Use the [Render template and variable table](ENVIRONMENT_VARIABLES.md#render-web-service-template). Enter secrets in the service environment. Generate an independent JWT secret privately. Use distinct session and CSRF cookie names. Set `NODE_ENV=production` on hosted staging too. Omit `TRUST_PROXY_HOPS` during the controlled measurement described below. Its software default is not evidence of the correct network topology. Keep public traffic disabled until the path is verified. Do not put secrets in build commands, CLI arguments or Git. If deferring payment configuration, leave all three fields absent until step 18.
+
+### 14. Replace exactly three destinations
+
+Edit [client/vercel.json](../client/vercel.json). Replace only `your-render-service.onrender.com` in the following `destination` strings with the same actual hostname. Leave `https://` and the entire path untouched.
+
+| Entry | Source | Destination pattern |
+|---|---|---|
+| `rewrites[0]` | `/api/v1` | `https://<render-host>/api/v1` |
+| `rewrites[1]` | `/api/v1/:path*` | `https://<render-host>/api/v1/:path*` |
+| `rewrites[2]` | `/uploads/:path*` | `https://<render-host>/uploads/:path*` |
+
+Keep the SPA fallback last. Check `git grep -n your-render-service.onrender.com -- client/vercel.json` returns no matches after replacement. Make the updated configuration part of the reviewed Git deployment revision. There is no frontend Render URL variable. The same host goes in the Razorpay dashboard at step 19. See [Vercel rewrites](https://vercel.com/docs/routing/rewrites).
+
+### 15. Configure the Vercel build
+
+In the Vercel project select the table's root, Vite preset, commands, output and Node major. Set only `VITE_API_BASE_URL=/api/v1` for the target environment. Verify installation includes build-time dev dependencies. See [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite) and [supported Node versions](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions).
+
+### 16. Deploy API first, then frontend
+
+Deploy the Web Service from the selected revision. On the assigned Render URL check `GET /api/v1/health` for liveness and `GET /api/v1/health/ready` for readiness. Expect HTTP 200. The latter returns 503 when MongoDB or the configured Redis connection is unavailable. Aliases `/api/health` and `/api/health/ready` work directly on Render. Use the versioned readiness path for the [Render health check](https://render.com/docs/health-checks). It does not check indexes, transaction support, provider keys, or delivery.
+
+Connect and deploy the reviewed Vercel revision. Confirm the actual stable origin still matches `CLIENT_URL`. Request `/api/v1/health/ready` through Vercel and expect JSON, never React HTML. Verify both [ingress paths](#proxy-cookies-and-rate-limits). Stay in private staging until the remaining steps pass.
+
+### 17. Provision the first owner and gym
+
+Do this once, before opening registration. Use a private interactive [Render service shell](https://render.com/docs/ssh) if available. Otherwise use a trusted interactive terminal on the reviewed server revision with `npm ci` complete, an approved Atlas source IP and `MONGODB_URI` injected into the process by your secret manager. In either case work in `server`. The command reads no dotenv file. Confirm the account, environment, cluster and explicit application database name privately. Do not record the terminal or use a job log to collect a password.
+
+1. Confirm authority to create this owner and verify control of the proposed email address. Prepare the legal gym name and complete billing address.
+2. Run `npm run setup:initial`. Enter owner name, owner email, gym name, street address, city, state, postal code and country. This read-only preview checks inputs, database topology and existing installation, owner, email and gym records. It creates no indexes or collections. Stop if it reports an existing record. Use the existing administrator or account recovery instead.
+3. On that same target, run `npm run setup:initial -- --apply`. Enter the fields again and type the exact database name. Enter the private owner password twice at the hidden prompts. Use a password manager. The validator requires uppercase, lowercase, number and special character, at least eight characters and at most 72 UTF-8 bytes. Never put it in an argument, configuration file or seed.
+4. Apply verifies a unique user email index, hashes the password using the app helper, then inserts the installation marker, active owner and gym together in one transaction. The marker has a fixed primary key. A competing initializer cannot create another pair. A failed transaction can leave the email index in place. If output is interrupted, run preview and check the records before any further action. Never delete the marker to repeat setup.
+5. Open `/login` on the Vercel origin. Select **Owner**, sign in and check `/owner/dashboard` and Settings. Confirm the sole gym belongs to this account. The command does not grant an email-verification flag or add public owner signup. It creates no sample users, plans, payments or published copy.
+6. Save contact and billing details in Settings. Create an available plan in Membership Plans using duration in days and a positive INR price with at most two decimals. In Website Content publish the plan. Save About and Facilities drafts, preview privately and explicitly publish the intended sections. Active trainers need a separate publication toggle. The settings facilities list and published CMS cards are separate. Verify `/plans`, `/about`, `/facilities`, `/trainers` and `/contact` anonymously.
+
+### 18. Prepare payment indexes
+
+Keep checkout and incoming hooks disabled during migration. Confirm the database target, back up data and index definitions, verify restore access, check privileges and pause writers. Run `npm run ensure:payment-indexes` in the configured server environment. It checks transaction topology and duplicates before creating indexes. The only legacy replacement permitted is the plain nonunique `payments.membership_1`. It attempts restoration if rebuilding fails. This is a write operation. A custom or conflicting constraint requires review. On error stop, inspect for duplicates or conflicting definitions and reconcile with provider records. Do not delete payments or invoices to clear an error. Retry the command and inspect all eight indexes in Atlas.
+
+| Collection | Required unique keys | Scope |
+|---|---|---|
+| payments | `razorpayOrderId` and `razorpayPaymentId` separately | Both sparse |
+| payments | `user + idempotencyKey` | String keys only |
+| payments | `membership` | Pending payments only |
+| memberships | `user + gym + membershipPlan` | Pending memberships only |
+| razorpaywebhookevents | `eventId` | All events |
+| invoices | `payment` and `invoiceNumber` separately | All invoices |
+
+Check the normal model indexes too, including unique user emails, sparse notification source keys and contact idempotency hashes. Readiness alone does not certify them. After a successful check set the three **test** payment fields on Render and restart if they were deferred.
+
+### 19. Configure payment webhooks and reconciliation
+
+In Razorpay Test Mode add the HTTPS webhook at `https://<actual-render-host>/api/v1/webhooks/razorpay`. Use the assigned Render hostname, not the Vercel proxy. Select `payment.captured` and `payment.failed` and enter exactly the separate `RAZORPAY_WEBHOOK_SECRET`. Confirm delivery status in the provider dashboard. No JWT or CSRF cookie belongs on this server-to-server request. The handler authenticates the raw request body and deduplicates by event ID.
+
+A verified member starts `POST /api/v1/checkout/orders` with the plan ID and an idempotency key. The server computes paise. Cancel and retry reuse the order. The callback posts to `/api/v1/checkout/verify`. The server validates the signature against the stored order and secret, fetches provider state and checks IDs, currency, amount and capture. A signed webhook can finish the same transaction. Verified capture starts the full purchased duration and commits the payment, membership and invoice together. Replays must return one invoice. A failed attempt cannot downgrade a completed payment.
+
+**Before taking money** verify member name and email, plan name, gym name and street, city, state, postal code and country. The invoice freezes those details. Missing billing data rolls back initial activation. Restore correct source data and retry the existing signed verification or provider delivery. Never issue another charge to repair an invoice. Review [payment operations](../server/PAYMENTS.md) for transaction recovery.
+
+**Captured conflict procedure**
+
+1. Tell the member not to pay again. Restrict further processing of the disputed order. Retain order, payment and event IDs, amount, currency, timestamp and the member, gym and plan identifiers in a private case record. Never record signatures, credentials or cookies.
+2. Compare the Razorpay test dashboard with the matching Payment, Membership, Invoice and webhook event records. For an overlapping verified capture the Payment retains its provider ID, remains pending and has `reconciliationRequired=true`. The conflicting membership stays pending without a new invoice. Repeated verification returns a conflict. An unacknowledged delivery may be retried.
+3. Distinguish a committed payment awaiting idempotent invoice recovery from a captured payment on hold. Check for any other active term for that same member, gym and plan. Do not clear flags, change dates manually, grant an extension, issue a refund or delete records as a retry mechanism.
+4. Escalate the documented case to the authorized operator for a business decision. There is no automatic conflict resolver or renewal policy. Reconcile the authorized outcome against the provider ledger and access records, retain the audit trail and verify no duplicate invoice or access was created.
+
+### 20. Verify the hosted release
+
+Run every staging check in [the checklist](DEPLOYMENT_CHECKLIST.md). Record release IDs, timestamps and sanitized results. Check desktop, 390 px and 360 px widths. Confirm a real test-mode SDK opens under the deployed policy. It permits the checkout script from `checkout.razorpay.com`, API and checkout frames, exact payment connection hosts, Cloudinary delivery from `res.cloudinary.com` and the existing Google image/font hosts. Review any extra origin against provider evidence before narrowly allowing it. Never loosen CSP to all HTTPS. No browser smoke test with a mocked SDK proves the real integration.
+
+### 21. Roll back and recover
+
+Record the previous frontend and API revisions, variable versions, index definitions and backup identifiers before rollout. If an error occurs, stop new checkouts and public onboarding, preserve logs and provider event IDs, and roll back to a compatible pair of Vercel and Render revisions. Keep a compatible verified webhook receiver available for in-flight payments. Restore the matching rewrite targets, CORS origin and configuration privately. A Git rollback does not restore external data, secret versions or indexes.
+
+For database or media corruption stop affected writers and cleanup, restore to a separate recovery target first and reconcile provider captures that occurred after the backup. Obtain operator approval before changing the live target. Never restore over newer payments without reconciliation. Verify cookies, both health paths, rate limits, a payment replay and invoice uniqueness before reopening. If an account secret is compromised rotate it through the provider and revalidate affected sessions or integrations.
+
+## Proxy, cookies and rate limits
+
+Browser path is Vercel → fixed external HTTPS rewrite → Render ingress → Express. Server-to-server webhook traffic and direct health checks reach Render without Vercel. The public Render origin can receive direct requests. CORS is a browser policy and does not authenticate a client. The frontend uses Axios credentials and the same-origin prefix. Both production cookies must be host-only on the Vercel origin, `HttpOnly`, `Secure`, `SameSite=Strict` and root path. Logout invalidates the token version and clears the matching session cookie. The CSRF endpoint issues a cookie and returns the corresponding token for `X-CSRF-Token`. A missing or stale token must fail a protected write. Never log either value.
+
+**Do not guess proxy hops.** Production Express permits one or two numeric hops and defaults to one. Development and tests disable trust. In restricted staging, inspect the edge forwarding configuration and temporary access-controlled diagnostics for the socket peer, sanitized forwarded address sequence, Express `req.ip` and observed limiter grouping. Compare two known independent client networks on both paths, including requests with untrusted forwarding headers. Verify the trusted edges replace or remove incoming, client-controlled values. Do not add a public diagnostic endpoint. Remove the diagnostics after testing.
+
+Select `TRUST_PROXY_HOPS` only if the measured value identifies the true client for both paths without accepting a client-supplied address. A shorter direct path can make a larger numeric setting unsafe. If neither setting is correct for all reachable routes, block rollout and change ingress policy or implement verified proxy trust before retesting. Do not rely on a CORS list or a claimed Vercel header for trust. See [Express proxy guidance](https://expressjs.com/en/guide/behind-proxies.html).
+
+Check Vercel preserves methods, paths, query parameters, multiple Set-Cookie headers, request cookies, CSRF and idempotency headers, response status and body. Test protected GET, POST, PATCH and DELETE on disposable staging objects. Check that expired sessions return 401 and other roles 403. Inspect `Cache-Control` and cache indicators on success and error responses across two accounts. Sensitive responses must never be served as shared cache hits. See [Vercel external-origin cache behavior](https://vercel.com/changelog/vercels-cdn-now-respects-cache-control-headers-from-external-origins-by-default).
+
+## Legacy migration and cleanup
+
+Render service files are ephemeral. The third Vercel rewrite preserves `/uploads/...` paths only when the target actually has those bytes. It cannot recover files from an old Docker volume.
+
+1. Inventory old paths in user profiles, trainer images, logos, covers and CMS drafts and published sections. Back up the database, media registry and legacy volume. Match paths to trusted files and record old-to-new mappings. Do not fetch arbitrary URLs from the database.
+2. Use the authorized authenticated upload and assignment flow for the correct owner or member. Update the intended fields, preserve other references and republish CMS changes only when approved. Verify the asset, permissions, dimensions and public pages. Keep backups and the old volume through rollback.
+3. Preview cleanup in `server` with `npm run cleanup:media -- --dry-run`. Defaults are 30 days and 50 eligible images. The command scans pages beyond referenced assets. It excludes pending assignments and current leases and checks user, trainer, gym and CMS references. Dry run reports counts without deleting objects. Inspect the registry separately if a count is unexpected.
+4. Optional after backup and explicit operational approval, test a small disposable staging batch with `npm run cleanup:media -- --batch 5`. A live run deletes eligible Cloudinary assets and retains registry tombstones. Check provider errors, expiring deletion leases and retry outcomes. Do not schedule it until the preview, retention policy and restoration procedure are understood.
+5. For an optional [Render Cron Job](https://render.com/docs/cronjobs), use the same repo, region, root `server`, Node runtime, `npm ci` build and server environment. Start with command `npm run cleanup:media -- --dry-run` and a weekly UTC schedule such as `0 3 * * 0`. Confirm Atlas access, env validation including a job-local port and counts. Switch to `npm run cleanup:media` only when approved. Alert on nonzero exits or failed counts. A normal web service runs no periodic cleanup.
+
+## Decisions outside deployment configuration
+
+- No public owner enrollment, second public gym, automatic renewal, automatic refund or override of an overlapping active membership. An ended term permits a separate new checkout.
+- Invoices are browser-printable snapshots with nonsequential unique numbers, zero configured discount and tax, and no server-generated PDF. Confirm business, tax, numbering, legal terms, privacy and retention requirements before accepting live money.
+- Generic `/api/v1/users` and manual `PATCH /api/v1/memberships/:membershipId` remain unsupported (501). Existing owner/member screens use the scoped routes. Membership activation is performed by payment verification.
+- Notifications are in-app, per recipient, with read and mark-all controls. No external push service is required. Contact delivery uses Resend. A successful submission is not a ticketing workflow.
 
 ## Self-hosted Docker configuration
 

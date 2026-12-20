@@ -89,3 +89,18 @@ legal name/address, tax registration and tax treatment, any buyer billing
 address requirements, and discounts with an accountant for the applicable
 jurisdiction before treating these receipts as statutory tax invoices. Do not
 enable live billing until required business configuration is implemented.
+
+## Overlap and captured conflicts
+
+Checkout rejects a second overlapping term for the same user, gym and plan.
+Activation uses the purchased duration starting when verified, independent of
+pending order age. The transaction checks overlap again. An overlapping
+capture retains its provider payment ID on the pending Payment with
+`reconciliationRequired=true`. It grants no new membership and creates no
+invoice. A retry returns a conflict even after the other term expires.
+
+Tell the member to avoid another payment. Match the provider capture to the
+order, event IDs, local payment, membership and any existing invoice. Escalate
+for an authorized, recorded decision. Never clear the hold, alter dates or
+refund automatically. The [deployment guide](../docs/VERCEL_RENDER_DEPLOYMENT.md#19-configure-payment-webhooks-and-reconciliation)
+describes the full procedure and the separate invoice rollback retry path.

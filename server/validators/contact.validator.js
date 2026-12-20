@@ -1,19 +1,20 @@
 import crypto from "crypto";
 import ApiError from "../utils/ApiError.js";
+import { normalizePhoneNumber } from "../utils/phone.js";
 
 const EMAIL_PATTERN =
   /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
-const PHONE_PATTERN = /^[+()\d\s-]+$/;
 const IDEMPOTENCY_KEY_PATTERN = /^[A-Za-z0-9_-]{16,128}$/;
-const UNSAFE_TEXT_PATTERN =
+const UNSAFE_HEADER_TEXT_PATTERN =
   /[\r\n\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f<>]/;
+const UNSAFE_MESSAGE_PATTERN = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f<>]/;
 
 const requirePlainText = (value, field, maxLength) => {
   if (
     typeof value !== "string"
     || value.trim().length === 0
     || value.trim().length > maxLength
-    || UNSAFE_TEXT_PATTERN.test(value)
+    || UNSAFE_HEADER_TEXT_PATTERN.test(value)
   ) {
     throw new ApiError(400, `Invalid ${field}.`);
   }
@@ -46,15 +47,8 @@ export const parseContactSubmission = (body, idempotencyKeyHeader) => {
 
   let phone = null;
   if (body.phone !== undefined && body.phone !== null && body.phone !== "") {
-    if (
-      typeof body.phone !== "string"
-      || !PHONE_PATTERN.test(body.phone)
-    ) {
-      throw new ApiError(400, "Invalid phone number.");
-    }
-    phone = body.phone.trim().replace(/[ \t]+/g, " ");
-    const digitCount = phone.replace(/\D/g, "").length;
-    if (digitCount < 7 || digitCount > 15 || phone.length > 24) {
+    phone = normalizePhoneNumber(body.phone);
+    if (!phone) {
       throw new ApiError(400, "Invalid phone number.");
     }
   }
@@ -68,11 +62,16 @@ export const parseContactSubmission = (body, idempotencyKeyHeader) => {
     typeof body.message !== "string"
     || body.message.trim().length < 10
     || body.message.trim().length > 1000
-    || UNSAFE_TEXT_PATTERN.test(body.message)
+    || UNSAFE_MESSAGE_PATTERN.test(body.message)
   ) {
     throw new ApiError(400, "Invalid message.");
   }
-  const message = body.message.trim().replace(/[ \t]+/g, " ");
+  const message = body.message
+    .replace(/\r\n?/g, "\n")
+    .trim()
+    .split("\n")
+    .map((line) => line.replace(/[ \t]+/g, " ").trim())
+    .join("\n");
 
   if (
     typeof idempotencyKeyHeader !== "string"

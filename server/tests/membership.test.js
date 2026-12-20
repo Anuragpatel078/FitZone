@@ -472,7 +472,7 @@ test("membership service and routes expose no payment or membership status mutat
 
   assert.equal(responseStatus, 501);
   assert.equal(responseBody.success, false);
-  assert.match(responseBody.message, /verified payment workflow/i);
+  assert.match(responseBody.message, /not supported through this endpoint/i);
 });
 
 test("effective membership uses a half-open interval and filters after deriving status", async () => {

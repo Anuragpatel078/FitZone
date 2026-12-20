@@ -1,5 +1,6 @@
 import ApiError from "../utils/ApiError.js";
 import { requireBody } from "../utils/authValidation.js";
+import { normalizePhoneNumber } from "../utils/phone.js";
 
 const objectIdPattern = /^[a-f\d]{24}$/i;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -106,17 +107,16 @@ const parsePhone = (value, field, errors) => {
     return phone;
   }
 
-  const digitCount = phone.replace(/\D/g, "").length;
-
-  if (!/^[+()\d.\-\s]+$/.test(phone) || digitCount < 7) {
+  const normalizedPhone = normalizePhoneNumber(phone);
+  if (!normalizedPhone) {
     errors.push({
       field,
-      message: "Enter a valid phone number.",
+      message: "Enter a valid phone number with 7 to 15 digits.",
     });
     return undefined;
   }
 
-  return phone;
+  return normalizedPhone;
 };
 
 const parseEmail = (value, field, errors) => {

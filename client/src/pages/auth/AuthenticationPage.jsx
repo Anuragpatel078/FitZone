@@ -12,6 +12,7 @@ import {
 import useAuth from '../../context/useAuth'
 import { Button, Card, FormField } from '../../components/ui'
 import { ROUTES } from '../../routes/routeConfig'
+import { isValidPhoneNumber } from '../../utils/phone'
 import { consumeMemberPasswordChangeNotice } from '../../services/memberProfile.service'
 import SafeImage from '../public/landing/SafeImage'
 import './AuthenticationPage.css'
@@ -129,8 +130,8 @@ function AuthenticationPage() {
       errors.email = 'Enter a valid email address.'
     }
 
-    if (!registerValues.phone.trim()) {
-      errors.phone = 'Phone number is required.'
+    if (!isValidPhoneNumber(registerValues.phone)) {
+      errors.phone = 'Enter a valid phone number with 7 to 15 digits.'
     }
 
     if (!validatePassword(registerValues.password)) {

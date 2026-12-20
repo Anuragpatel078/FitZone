@@ -19,7 +19,7 @@ const contactSubmissionSchema = new mongoose.Schema(
     phone: {
       type: String,
       trim: true,
-      maxlength: 24,
+      maxlength: 20,
       default: null,
     },
     subject: {

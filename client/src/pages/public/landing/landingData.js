@@ -3,10 +3,6 @@ import { trainerProfiles } from '../../../data/trainerProfiles'
 export const landingData = {
   gym: {
     name: 'FITZONE',
-    address: '740 Indiranagar 100 Feet Road, Bengaluru 560038',
-    phone: '+91 80 4120 8890',
-    email: 'hello@fitzoneclub.in',
-    hours: 'Mon – Sun: 05:00 – 23:00',
   },
   hero: {
     eyebrow: 'Transform your limits.',
