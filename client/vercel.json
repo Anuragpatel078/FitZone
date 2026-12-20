@@ -3,15 +3,15 @@
   "rewrites": [
     {
       "source": "/api/v1",
-      "destination": "https://your-render-service.onrender.com/api/v1"
+      "destination": "https://fitzone-api-p2yx.onrender.com/api/v1"
     },
     {
       "source": "/api/v1/:path*",
-      "destination": "https://your-render-service.onrender.com/api/v1/:path*"
+      "destination": "https://fitzone-api-p2yx.onrender.com/api/v1/:path*"
     },
     {
       "source": "/uploads/:path*",
-      "destination": "https://your-render-service.onrender.com/uploads/:path*"
+      "destination": "https://fitzone-api-p2yx.onrender.com/uploads/:path*"
     },
     {
       "source": "/(.*)",
